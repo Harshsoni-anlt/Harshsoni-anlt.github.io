@@ -1,9 +1,7 @@
 ---
 order: 3.5
 chapter: kyndryl
-title: Regulated-environment platforms & accelerators
-status: contributing
-size: short
-built: Multilingual document pipelines (OCR, translation, structured extraction) on on-prem and cloud platforms for regulated environments, GPU inference with vLLM and quantization, packaged as reusable frameworks and accelerators. Technical delivery lead and mentor on the team.
-stack: [vLLM, OCR, Translation models, On-prem GPU]
+title: Document pipelines and accelerators for regulated environments
+built: Multilingual document pipelines (OCR, translation, structured extraction) on on-prem and cloud platforms; GPU inference with vLLM, quantization and distributed processing; reusable frameworks and accelerators. Technical delivery lead and mentor.
+stack: [vLLM, OCR, On-prem GPU]
 ---

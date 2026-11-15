@@ -2,77 +2,53 @@ import { defineCollection } from 'astro:content'
 import { glob } from 'astro/loaders'
 import { z } from 'astro/zod'
 
-// The four columns of the method grid. Short evidence text, filled only where it's true.
-const traits = z
-  .object({
-    measure: z.string().optional(), // risk measured first
-    cantTell: z.string().optional(), // honest "can't tell"
-    localGate: z.string().optional(), // free local gate before API spend
-    byod: z.string().optional(), // bring your own data
-  })
-  .default({})
-
-// Open-source systems. Shipping a new project = adding one file here; the list row, the method-grid
-// row, the case page, the level count, profile.json and llms.txt all regenerate from it.
+// Open-source systems. One file = one strip on the home page, one case-study page at /work/<file>/,
+// and one entry in the résumé, profile.json and llms.txt. Facts come from 00_plan/PORTFOLIO_V6_CONTENT.md.
+// Text fields may use `backticks` for code; nothing else is parsed.
 const quests = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/quests' }),
   schema: z.object({
     order: z.number(),
     title: z.string(),
-    status: z.enum(['cleared', 'in-progress']),
-    shipped: z.coerce.date().optional(),
-    tagline: z.string(),
-    quest: z.string(),
-    modality: z.enum(['text', 'video', 'audio', 'image', 'data']),
-    headline: z.string(), // the one measured line shown in the index row
-    line: z.string(), // the one line shown on the home page
-    xp: z.array(z.object({ value: z.string(), label: z.string() })).min(1), // measured results only
-    limitation: z.string().optional(),
-    boss: z.object({ name: z.string(), story: z.string() }).optional(),
-    featured: z.boolean().default(false),
-    traits,
+    status: z.enum(['shipped', 'measuring']), // measuring = measured, not built; never counted as shipped
+    date: z.coerce.date(), // shipped, or the day it was measured
+    kicker: z.string(), // modality
+    tagline: z.string(), // for the case-study <title>: "FieldNote — speech to a structured record"
+    ask: z.string(), // one sentence: what you ask it
+    number: z.object({
+      value: z.string(),
+      what: z.string(), // unit and meaning
+      n: z.string(), // sample size
+      measured: z.boolean().default(true), // false = a count, not a measurement: no marker
+    }),
+    limit: z.string(), // shown in the same block as the number
     stack: z.array(z.string()),
-    tags: z.array(z.string()).default([]),
-    cost: z.string().optional(),
     repo: z.string().optional(),
-    demo: z.string().optional(),
-    linkedin: z.string().url().optional(),
+    demo: z.boolean().default(false), // public/demos/<id>{.mp4,.jpg,-loop.mp4,-loop.jpg}
+    demoCredit: z.string().optional(),
+    problem: z.string(),
+    measured: z.array(z.string()),
+    decisions: z.array(z.string()),
+    bug: z.object({ title: z.string(), story: z.string() }),
+    limits: z.array(z.string()),
+    open: z.array(z.string()),
     resumeLine: z.string(),
   }),
 })
 
 // Day-job work. No client names, ever: "a regulated bank", not the bank's name.
+// Wording from 00_plan/PORTFOLIO_EVIDENCE.md only; status only where the evidence states one.
 const work = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/work' }),
   schema: z.object({
     order: z.number(),
     chapter: z.enum(['kyndryl', 'upl']),
     title: z.string(),
-    status: z.enum(['production', 'uat', 'contributing', 'shipped']).optional(), // unset until Harsh confirms it
-    size: z.enum(['lead', 'short', 'ledger']),
-    metric: z.string().optional(), // big numeral in the UPL ledger
-    metricNote: z.string().optional(),
-    problem: z.string().optional(),
-    constraint: z.string().optional(),
+    status: z.enum(['in production', 'in UAT', 'contributing']).optional(),
+    metric: z.string().optional(),
     built: z.string(),
     stack: z.array(z.string()).default([]),
-    traits,
   }),
 })
 
-// Frontier field log: what's been tested on real data, and what's being tracked.
-const log = defineCollection({
-  loader: glob({ pattern: '*.md', base: './src/content/log' }),
-  schema: z.object({
-    date: z.coerce.date(),
-    title: z.string(),
-    model: z.string().optional(),
-    kind: z.enum(['tested', 'tracking']),
-    result: z.string(),
-    tag: z.string().optional(),
-    home: z.boolean().default(true),
-    repo: z.string().optional(),
-  }),
-})
-
-export const collections = { quests, work, log }
+export const collections = { quests, work }

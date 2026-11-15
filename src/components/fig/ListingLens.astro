@@ -1,0 +1,40 @@
+---
+// 10_repos/listing-lens/docs/BRIEF.md "The real risk is blur" and backend/quality.py: one photo (bottle.jpg),
+// brand-field confidence and Laplacian-variance sharpness per condition; gate floor BLUR_MIN_SHARPNESS = 200.
+const rows = [
+  { name: 'Original', tab: 'Original', brand: 'Niksun', conf: 0.99, sharp: '3,864', gate: 'lets it through', ok: true },
+  { name: 'Heavily blurred', tab: 'Blurred', brand: 'Unknown', conf: 0.1, sharp: '1.6', gate: 'refuses it', ok: false },
+  { name: '12% brightness', tab: 'Dark (12%)', brand: 'Niksun', conf: 0.98, sharp: '56.7', gate: 'refuses it too, though it read fine', ok: false },
+]
+const say = (r: (typeof rows)[number]) =>
+  `${r.name}: brand read as “${r.brand}” at ${r.conf.toFixed(2)} confidence. Sharpness ${r.sharp}; at its floor of 200 the local gate ${r.gate}.`
+---
+<figure class="fig" data-x>
+  <div class="ll">
+    <div class="ll-photo">
+      <img src="/images/bottle.jpg" width="640" height="480" loading="lazy" decoding="async" alt="The measured sample photo: a black Niksun water bottle on a garden ledge." />
+    </div>
+    <div class="ll-side">
+      <fieldset class="seg ctl" style="--cols:3" hidden>
+        <legend>Photo</legend>
+        {rows.map((r, i) => (
+          <>
+            <input class="vh" type="radio" name="ll-state" id={`ll-${i}`} checked={i === 0} />
+            <label for={`ll-${i}`}>{r.tab}</label>
+          </>
+        ))}
+      </fieldset>
+      <ol class="meters">
+        {rows.map((r, i) => (
+          <li class:list={{ on: i === 0 }} data-say={say(r)}>
+            <p><span>{r.name}</span><span><b>{r.brand}</b> {r.conf.toFixed(2)}</span></p>
+            <span class="meter"><span class="draw-x" style={`--v:${r.conf}`}></span></span>
+            <p class="sharp">Sharpness {r.sharp} · <span class={r.ok ? 'holds' : 'breaks'}>gate {r.gate}</span></p>
+          </li>
+        ))}
+      </ol>
+    </div>
+  </div>
+  <p class="vh" aria-live="polite" data-out>{say(rows[0])}</p>
+  <figcaption>Brand confidence on one photo, from the measured run; your browser applies the blur and darkening here. Photo: “Niksun stainless steel water bottle”, Jonathan Schilling, <a href="https://commons.wikimedia.org/wiki/File:Niksun_stainless_steel_water_bottle.jpg">Wikimedia Commons</a>, <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>, resized.</figcaption>
+</figure>

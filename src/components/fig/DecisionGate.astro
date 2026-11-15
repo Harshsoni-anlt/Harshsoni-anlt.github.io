@@ -1,0 +1,50 @@
+---
+// Copied from 10_repos/decision-gate/results/comparison_cloud_flashlite.json → "gate" (n = 300; cloud-only 0.877).
+// That folder is not a repo the site can read in CI, so the rows live here. Do not interpolate between them.
+interface Props { table?: boolean }
+const { table = false } = Astro.props
+const N = 300, CLOUD = 0.877
+const gate = [
+  { t: 0.5, kept: 0.953, acc: 0.864, comb: 0.857 },
+  { t: 0.6, kept: 0.873, acc: 0.897, comb: 0.873 },
+  { t: 0.7, kept: 0.8, acc: 0.921, comb: 0.88 },
+  { t: 0.8, kept: 0.68, acc: 0.961, comb: 0.897 },
+  { t: 0.9, kept: 0.453, acc: 0.978, comb: 0.89 },
+  { t: 0.95, kept: 0.25, acc: 0.96, comb: 0.877 },
+  { t: 0.98, kept: 0.003, acc: 1.0, comb: 0.877 },
+  { t: 0.99, kept: 0.0, acc: null, comb: 0.877 },
+]
+const DEFAULT = 3
+const pct = (x: number) => (x > 0 && x < 0.01 ? `${(x * 100).toFixed(1)}%` : `${Math.round(x * 100)}%`)
+const say = (g: (typeof gate)[number]) => {
+  const k = Math.round(g.kept * N)
+  if (!k) return `At ${g.t}: nothing is kept local; every message goes to the cloud (${CLOUD.toFixed(3)}).`
+  const vs = g.comb > CLOUD ? 'above' : g.comb < CLOUD ? 'below' : 'the same as'
+  const right = Math.round(g.acc! * k)
+  return `At ${g.t}: ${k} of ${N} messages (${(g.kept * 100).toFixed(1).replace('.0', '')}%) answered locally, ${k > 1 ? `with both calls right on ${right} of the ${k} (${(g.acc! * 100).toFixed(1).replace('.0', '')}%)` : `and it had both calls right (n = 1, too few to mean anything)`}. Combined, ${g.comb.toFixed(3)} both right, ${vs} cloud-only (${CLOUD.toFixed(3)}).`
+}
+---
+<figure class="fig" data-x>
+  <div class="cols gate" style={`--n:${gate.length}`}>
+    {gate.map((g, i) => (
+      <div class:list={['col', { on: i === DEFAULT }]} data-say={say(g)} data-label={`threshold ${g.t}`}>
+        <span class="val">{pct(g.kept)}</span>
+        <span class="track"><span class="bar draw-y" style={`--v:${g.kept}`}></span></span>
+        <span class="lab">{g.t}</span>
+      </div>
+    ))}
+  </div>
+  <p class="axis">Confidence threshold <span aria-hidden="true">→</span> stricter</p>
+  <input class="step ctl" type="range" min="0" max={gate.length - 1} step="1" value={DEFAULT} style={`--n:${gate.length}`} aria-label="Confidence threshold" aria-valuetext={`threshold ${gate[DEFAULT].t}`} hidden />
+  <p class="out" aria-live="polite" data-out>{say(gate[DEFAULT])}</p>
+  {table && (
+    <table class="tbl">
+      <caption class="vh">The gate at each measured threshold</caption>
+      <thead><tr><th scope="col">Threshold</th><th scope="col">Kept local</th><th scope="col">Both right, kept</th><th scope="col">Combined</th></tr></thead>
+      <tbody>
+        {gate.map(g => <tr><th scope="row">{g.t}</th><td>{Math.round(g.kept * N)} ({pct(g.kept)})</td><td>{g.acc === null ? '—' : `${Math.round(g.acc * Math.round(g.kept * N))} of ${Math.round(g.kept * N)} (${g.acc.toFixed(3)})`}</td><td>{g.comb.toFixed(3)}</td></tr>)}
+      </tbody>
+    </table>
+  )}
+  <figcaption>Share of 300 messages answered locally at each measured threshold. “Right” means both calls right; cloud-only scores 0.877. The 0.8 threshold was chosen on these same messages.</figcaption>
+</figure>

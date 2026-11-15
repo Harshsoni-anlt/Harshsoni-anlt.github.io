@@ -1,0 +1,13 @@
+---
+// The measured number, its unit, its sample and its limit: always one block, same size text.
+import type { CollectionEntry } from 'astro:content'
+import { md } from '../lib/site'
+interface Props { q: CollectionEntry<'quests'> }
+const { number: num, limit } = Astro.props.q.data
+---
+<div class="evidence">
+  <p class:list={['num', { plain: !num.measured }]}>{num.measured ? <mark>{num.value}</mark> : num.value}</p>
+  <p class="ev-what" set:html={md(num.what)} />
+  <p class="ev-n" set:html={md(num.n)} />
+  <p class="limit"><b>Limit:</b> <span set:html={md(limit)} /></p>
+</div>

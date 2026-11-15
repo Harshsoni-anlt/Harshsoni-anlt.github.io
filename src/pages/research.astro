@@ -1,0 +1,45 @@
+---
+import Base from '../layouts/Base.astro'
+import { profile } from '../data/profile'
+import { research, KIND, KIND_NOTE } from '../data/research'
+import { md } from '../lib/site'
+---
+<Base title={`What I’ve studied — measured, applied, read · ${profile.name}`} description="Research by area, each item labelled for what it is: measured, applied at work, built in the open, or read about. Every measured item says whether a script or a table backs it, and states its limit.">
+  <main id="content" class="wrap">
+    <header class="cs-head">
+      <p class="kicker">Research</p>
+      <h1>What I’ve studied</h1>
+      <p class="s-ask">By area. Each item is labelled for what it is, and every measured one gives its number, how it was measured and its limit.</p>
+      <dl class="kinds">
+        {(Object.keys(KIND) as (keyof typeof KIND)[]).map(k => <div><dt class:list={['r-kind', k]}>{KIND[k]}</dt><dd>{KIND_NOTE[k]}</dd></div>)}
+      </dl>
+    </header>
+    {research.map(a => (
+      <section class="area" aria-labelledby={`a-${a.area.replace(/\W+/g, '-').toLowerCase()}`}>
+        <div>
+          <h2 id={`a-${a.area.replace(/\W+/g, '-').toLowerCase()}`}>{a.area}</h2>
+          {a.note && <p class="note">{a.note}</p>}
+        </div>
+        <ul class="r-items">
+          {a.items.map(it => (
+            <li>
+              <p class:list={['r-kind', it.kind]}>{KIND[it.kind]}</p>
+              <div class="r-body">
+                <p class="r-claim" set:html={md(it.claim)} />
+                {(it.how || it.limit || it.href) && (
+                  <p class="r-meta">
+                    {it.how && <span set:html={md(it.how) + ' '} />}
+                    {it.limit && <span><b>Limit:</b> {it.limit} </span>}
+                    {it.href && <a href={it.href}>{it.link}</a>}
+                  </p>
+                )}
+              </div>
+              {it.num && <p class="r-num">{it.kind === 'measured' ? <mark>{it.num}</mark> : it.num}</p>}
+            </li>
+          ))}
+        </ul>
+      </section>
+    ))}
+    <p class="earlier">Earlier work: data-science learning projects from 2021, on <a href={profile.github}>GitHub</a>.</p>
+  </main>
+</Base>

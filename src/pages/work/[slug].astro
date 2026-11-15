@@ -1,0 +1,88 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content'
+import Base from '../../layouts/Base.astro'
+import Evidence from '../../components/Evidence.astro'
+import Figure from '../../components/Figure.astro'
+import { profile } from '../../data/profile'
+import { fmtDate, md, repoUrl, sortQuests, STATUS_MEASURING } from '../../lib/site'
+
+export async function getStaticPaths() {
+  return sortQuests(await getCollection('quests')).map(q => ({ params: { slug: q.id }, props: { q } }))
+}
+const { q } = Astro.props as { q: CollectionEntry<'quests'> }
+const d = q.data
+const repo = repoUrl(q)
+const DEMO: Record<string, { w: number; h: number }> = {
+  'fieldnote-voice': { w: 1280, h: 800 },
+  'video-incident-intel': { w: 1280, h: 800 },
+  'listing-lens': { w: 1280, h: 800 },
+  'warehouseops-ai': { w: 1280, h: 670 },
+}
+const demo = d.demo ? DEMO[q.id] : undefined
+const when = d.status === 'shipped' ? `Shipped ${fmtDate(d.date)}` : `Measured ${fmtDate(d.date)}`
+---
+<Base title={`${d.title} — ${d.tagline} · ${profile.name}`} description={d.ask.replace(/`/g, '')}>
+  <main id="content" class="wrap">
+    <header class="cs-head">
+      <p class="kicker">{d.kicker} · {when}</p>
+      {d.status === 'measuring' && <p class="s-status">{STATUS_MEASURING}</p>}
+      <h1 style={`view-transition-name: t-${q.id}`}>{d.title}</h1>
+      <p class="s-ask" set:html={md(d.ask)} />
+      <ul class="links s-links">
+        {repo && <li><a href={repo}>Repo on GitHub <span aria-hidden="true">↗</span></a></li>}
+        {!repo && <li class="muted">No repo yet: this is a measurement, not a product.</li>}
+      </ul>
+    </header>
+
+    {demo && (
+      <section class="cs-video" id="demo" aria-label="Demo">
+        <video controls playsinline preload="none" poster={`/demos/${q.id}.jpg`} width={demo.w} height={demo.h} src={`/demos/${q.id}.mp4`}>
+          <a href={`/demos/${q.id}.mp4`}>Download the demo video</a>
+        </video>
+        <p>The demo, recorded in the app. No sound.{d.demoCredit && <> {d.demoCredit}</>}</p>
+      </section>
+    )}
+
+    <section class="cs-sec" aria-labelledby="h-problem">
+      <h2 id="h-problem">The problem</h2>
+      <div class="prose"><p set:html={md(d.problem)} /></div>
+    </section>
+
+    <section class="cs-sec" aria-labelledby="h-measured">
+      <h2 id="h-measured">{q.id === 'warehouseops-ai' ? 'What I tested' : 'What I measured'}</h2>
+      <div class="cs-fig">
+        <div class="prose">{d.measured.map(p => <p set:html={md(p)} />)}</div>
+        <Evidence q={q} />
+        <Figure id={q.id} full />
+      </div>
+    </section>
+
+    <section class="cs-sec" aria-labelledby="h-decisions">
+      <h2 id="h-decisions">Decisions</h2>
+      <div class="prose"><ul>{d.decisions.map(p => <li set:html={md(p)} />)}</ul></div>
+    </section>
+
+    <section class="cs-sec" aria-labelledby="h-bug">
+      <h2 id="h-bug">The bug that taught me something</h2>
+      <div class="prose">
+        <p><b>{d.bug.title}.</b> <span set:html={md(d.bug.story)} /></p>
+      </div>
+    </section>
+
+    <section class="cs-sec" id="limits" aria-labelledby="h-limits">
+      <h2 id="h-limits">Limits</h2>
+      <div class="prose"><ul>{d.limits.map(p => <li set:html={md(p)} />)}</ul></div>
+    </section>
+
+    <section class="cs-sec" aria-labelledby="h-open">
+      <h2 id="h-open">What’s open</h2>
+      <div class="prose">
+        <ul>{d.open.map(p => <li set:html={md(p)} />)}</ul>
+        <p>
+          {repo ? <a href={repo}>Clone it from GitHub <span aria-hidden="true">↗</span></a> : <span class="muted">No repo yet.</span>}
+          {' · '}<a href="/#systems">All systems</a>
+        </p>
+      </div>
+    </section>
+  </main>
+</Base>

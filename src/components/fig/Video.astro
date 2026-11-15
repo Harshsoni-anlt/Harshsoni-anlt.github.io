@@ -1,0 +1,65 @@
+---
+// 10_repos/video-incident-intel/README.md "Measured on real footage": exact frame counts per clip (a table in the
+// README; no checked-in script prints it). One dot per frame, 100 to a row. Filter share = 1 − sent/sampled.
+interface Props { table?: boolean }
+const { table = false } = Astro.props
+const clips = [
+  { name: 'All four clips', tab: 'All four', decoded: 1446, sampled: 50, sent: 17 },
+  { name: 'Collision', tab: 'Collision', decoded: 451, sampled: 16, sent: 2 },
+  { name: 'Box pickup', tab: 'Pickup', decoded: 418, sampled: 14, sent: 3 },
+  { name: 'Fire', tab: 'Fire', decoded: 277, sampled: 10, sent: 3 },
+  { name: 'Near-miss', tab: 'Near-miss', decoded: 300, sampled: 10, sent: 9 },
+]
+type Clip = (typeof clips)[number]
+const PER = 100
+const n = (x: number) => x.toLocaleString('en-US')
+const filt = (c: Clip) => Math.round((1 - c.sent / c.sampled) * 100)
+const samp = (c: Clip) => (100 - (c.sampled / c.decoded) * 100).toFixed(1)
+const say = (c: Clip) =>
+  `${c.name}: ${n(c.decoded)} frames decoded, ${c.sampled} sampled at 1 fps, ${c.sent} sent to the model. The motion filter removed ${filt(c)}% of the sampled frames.`
+const grid = (count: number) => {
+  const full = Math.floor(count / PER), rest = count % PER
+  return { full, rest, h: (full + (rest ? 1 : 0)) * 4 }
+}
+const id = table ? 'vc' : 'vh' // unique ids whether the figure is on the home page or the case study
+---
+<figure class="fig" data-x>
+  <fieldset class="seg ctl" style={`--cols:${clips.length}`} hidden>
+    <legend>Clip</legend>
+    {clips.map((c, i) => (
+      <>
+        <input class="vh" type="radio" name={`${id}-clip`} id={`${id}-${i}`} checked={i === 0} />
+        <label for={`${id}-${i}`}>{c.tab}</label>
+      </>
+    ))}
+  </fieldset>
+  {clips.map((c, i) => (
+    <div class:list={['state', { on: i === 0 }]} data-say={say(c)}>
+      {([['Decoded', c.decoded, ''], ['Sampled at 1 fps', c.sampled, `${samp(c)}% fewer`], ['Sent to the model', c.sent, `filter removed ${filt(c)}%`]] as const).map(([label, count, delta], r) => {
+        const g = grid(count)
+        const pid = `${id}-dots-${i}-${r}`
+        return (
+          <div class:list={['dots', { sent: r === 2 }]}>
+            <p><span>{label}</span><span><b>{n(count)}</b>{delta && <span class="delta"> · {delta}</span>}</span></p>
+            <svg class="draw-clip" viewBox={`0 0 ${PER * 4} ${g.h}`} aria-hidden="true">
+              <defs><pattern id={pid} width="4" height="4" patternUnits="userSpaceOnUse"><circle cx="2" cy="2" r="1.35" fill="currentColor" /></pattern></defs>
+              {g.full > 0 && <rect width={PER * 4} height={g.full * 4} fill={`url(#${pid})`} />}
+              {g.rest > 0 && <rect y={g.full * 4} width={g.rest * 4} height="4" fill={`url(#${pid})`} />}
+            </svg>
+          </div>
+        )
+      })}
+    </div>
+  ))}
+  <p class="vh" aria-live="polite" data-out>{say(clips[0])}</p>
+  {table && (
+    <table class="tbl">
+      <caption class="vh">Frames per clip</caption>
+      <thead><tr><th scope="col">Clip</th><th scope="col">Decoded</th><th scope="col">Sampled</th><th scope="col">Sent</th><th scope="col">Filter removed</th></tr></thead>
+      <tbody>
+        {clips.slice(1).map(c => <tr><th scope="row">{c.name}</th><td>{n(c.decoded)}</td><td>{c.sampled}</td><td>{c.sent}</td><td>{filt(c)}%</td></tr>)}
+      </tbody>
+    </table>
+  )}
+  <figcaption>One dot per frame. The counts are a table in the repo’s README; no script prints it yet.</figcaption>
+</figure>

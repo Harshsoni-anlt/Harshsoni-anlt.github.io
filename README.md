@@ -1,22 +1,53 @@
 # Harsh Soni: portfolio
 
-One page: a sticky identity column (name, role, one line, the next role I'm after, Résumé · Email · LinkedIn · GitHub)
-beside a scrolling column of About, Experience, Open source, and Awards & education. Text links only, no buttons.
-A plain résumé page prints cleanly for recruiters in a hurry.
+A lab notebook, not a résumé. One page says what I do and what I hold myself to, then puts a real object next to
+every claim: each belief links to the system that obeys it, and each system shows its measured number, the sample it
+was measured on, and its limit, in the same block. One case-study page per system at `/work/<name>/`.
 
-Static [Astro](https://astro.build) site, one dependency, a few hundred bytes of JavaScript (the section nav's scroll-spy).
-No backend, no trackers. Every word is in the HTML before any script runs; the one entrance fade is CSS and switches off
-under reduced motion.
+Static [Astro](https://astro.build) site. No UI framework, one stylesheet, about 1 KB of JavaScript on the home page.
+Every word and every number is in the HTML before any script runs; motion only adds.
 
-## Adding a project
+## Motion, and what you get without it
 
-Add one Markdown file to `src/content/quests/` (open source), `src/content/work/` (day job, no client
-names) or `src/content/log/` (a model tested). The schemas in `src/content.config.ts` say what goes in
-each. The home rows, résumé page, `profile.json` and `llms.txt` regenerate. A poster at
-`public/demos/<file-name>.jpg` shows as the project's thumbnail.
+| What | How | Without it (no JS, reduced motion, older browser) |
+|---|---|---|
+| Annotated statement | SVG strokes revealed once, left to right, with a `clip-path` animation | Strokes already drawn |
+| Diagrams draw as you scroll | CSS `animation-timeline: view()` inside `@supports` | Finished diagram |
+| One explorable per system | ~1 KB of vanilla JS over the measured rows only | Static chart with every value labelled |
+| Demo loops | Poster first; video created only when half in view | Poster; full demo on the case-study page |
+| Home ↔ case study | Cross-document view transitions, opt-in inlined in `<head>` | Normal page load |
 
-- `xp` holds measured results only, each with a number behind it.
-- `scripts/contrast.mjs` and `scripts/check-html.mjs` run in CI after the build; either failing blocks the deploy.
+## Palette
+
+Graphite paper, blue-black ink, a highlighter used only behind measured numbers. Green and red appear only as
+status, always with a word.
+
+| Token | Light | Dark |
+|---|---|---|
+| bg / surface | `#F5F5F1` / `#EBEAE4` | `#101114` / `#18191E` |
+| text / muted | `#14151A` / `#55565E` | `#ECEBE6` / `#A09FA6` |
+| accent (ink) | `#2F3C9E` | `#8DA4F0` |
+| marker | `#FAE29B` | `#DCC27A` |
+| holds / breaks | `#1C6E43` / `#AD2A1F` | `#62C08A` / `#F0897C` |
+
+Type: Newsreader (statements), Inter (text), JetBrains Mono (numbers), self-hosted, Latin subset only.
+
+## Adding a system
+
+Add one Markdown file to `src/content/quests/` (the schema in `src/content.config.ts` lists every field: the number,
+its sample, its limit, the case-study sections). Add its figure to `src/components/fig/` and register it in
+`src/components/Figure.astro`. Demo files go in `public/demos/<name>{.mp4,.jpg,-loop.mp4,-loop.jpg}`.
+Day-job work goes in `src/content/work/` (no client names); career facts live in `src/data/profile.ts`.
+
+## Checks (CI runs both after the build; either failing blocks the deploy)
+
+- `node scripts/contrast.mjs`: every colour pair the site uses, light and dark, computed (text ≥ 4.5:1, marks ≥ 3:1).
+- `node scripts/check-html.mjs`: on the built site, without JS: every system's number and limit in one block,
+  every internal link and anchor resolves, one h1 and a skip link per page, alt text, `preload="none"` on video,
+  nothing hidden in CSS, home JS ≤ 3 KB, and nothing forbidden (phone, AI-assistant mentions, the reference
+  architecture's vendor, "one platform", freelancing, Decision Gate counted as shipped).
+
+`scripts/og.html` is the source of `public/og.jpg`; the command to re-render it is at its top.
 
 ## Run it
 
@@ -25,16 +56,3 @@ npm install
 npm run dev     # http://localhost:4321
 npm run build   # static site in dist/
 ```
-
-Set `SITE` to the public URL if it isn't https://harshsoni-anlt.github.io.
-
-## What's where
-
-| Path | What |
-|---|---|
-| `src/data/profile.ts` | Name, role, About, experience, awards, education |
-| `src/content/quests/*.md` | One file per open-source project |
-| `src/pages/index.astro` | The home page |
-| `src/pages/resume.astro` | Recruiter view (prints cleanly to PDF) |
-| `src/pages/log.astro` | Field log: new models tested on real data |
-| `src/pages/profile.json.ts`, `llms.txt.ts` | Machine-readable profile for screeners and AI tools |

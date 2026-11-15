@@ -1,39 +1,40 @@
 ---
-order: 3
+order: 1
 title: FieldNote
-status: cleared
-shipped: 2026-08-09
-tagline: Speak a field note, get a structured record. You define the fields; every value cites the audio it was heard in. Hindi and Hinglish.
-quest: The person who knows is halfway up a ladder. The form gets typed later, from memory, badly.
-modality: audio
-xp:
-  - value: "−5 dB"
-    label: SNR with all 6 fields still correct
-  - value: "1 / 6"
-    label: fields correct at −10 dB, so a local noise gate refuses instead
-  - value: "~32"
-    label: tokens per second of audio, one call for transcript and fields
+status: shipped
+date: 2026-08-09
+kicker: Speech
+tagline: speech to a structured record
+ask: Speak a field note in Hindi, English or both, and get a structured record. You define the fields, and every value links to the stretch of audio it was heard in.
+number:
+  value: "6/6"
+  what: fields right with the noise louder than the speech (−5 dB SNR). At −10 dB it got 1 of 6, so a local gate refuses.
+  n: One note, synthetic voice, 14 conditions. The repo’s script re-runs 10 of them (down to 0 dB); −5 to −15 dB are a README table from an extended run.
+limit: Every test used a synthetic voice (macOS `say`); it hasn’t been tested on a person on a real site.
 stack: [Gemini Flash-Lite, numpy, SQLite, FastAPI, React, Vite]
-tags: [voice, hindi]
-cost: ₹0
 repo: Harshsoni-anlt/fieldnote-voice
-resumeLine: Voice-to-structured-record tool for Hindi and Hinglish field notes; measured reliable to −5 dB SNR and added a local noise gate after finding the model invents rather than errors below that.
-boss:
-  name: The recording that couldn't play itself back
-  story: Recorded notes failed to decode because the browser's recording container carried no duration. Uploads worked the whole time, which is why it hid. Fixed by capturing raw PCM.
-headline: "6/6 fields correct down to −5 dB noise (synthetic speech)."
-featured: true
-limitation: "Below −10 dB it refuses instead of inventing. Not yet tested on a real voice; every test so far used synthetic speech."
-traits:
-  measure: "SNR sweep"
-  cantTell: "not heard"
-  localGate: "noise gate"
-  byod: "your form"
-line: "Speak a field note in Hindi or Hinglish and get a structured record, with each value linked to the audio it came from."
+demo: true
+problem: The person who knows what happened is standing in front of it with gloves on, halfway up a ladder. The system that needs the information wants a typed form. So it gets typed later from memory, badly, or it stays a voice note in a group chat nobody can search.
+measured:
+  - Before writing product code I checked the risky assumptions against the live API. One call can transcribe a note and fill a schema (a 19.3-second note took 1,106 tokens, prompt and output included, and 7.1 seconds). A field the note never mentions comes back empty, not invented. And the per-field timestamps match speech windows measured from the audio itself, not just plausible-looking ones.
+  - Then I degraded one known note the ways a site does (pink noise, a reverberant room, a phone band, clipping, and combinations) and re-read it, 14 conditions in all. All six fields held down to −5 dB SNR, with the noise louder than the speech. `scripts/robustness.py` in the repo re-runs the 10 conditions down to 0 dB; the −5, −10 and −15 dB rows come from an extended run that isn’t in the checked-in script.
+  - At −10 dB it got one field right, and it didn’t fail. It invented. “Aisle four, bay seven” came back as “apartment 4 day care”, stated as confidently as a correct answer.
+decisions:
+  - A local noise gate checks every recording before any API call and refuses the ones that collapse (1 of 6 fields or worse). It is biased toward letting audio through. Refusing good audio makes the app useless, while a noisy note that passes comes with a warning, and every value can be played back.
+  - The first gate, a percentile SNR estimate, could not tell −5 dB from −10 dB. Speech rises and falls at the syllable rate and broadband noise doesn’t, so the gate measures how much of the loudness envelope sits in the 2–16 Hz band.
+  - Your form becomes the response schema at request time, with a per-form site vocabulary. Without it, “pallet” was heard as “toilet”.
+  - The browser decodes and resamples to 16 kHz WAV, so the server never needs ffmpeg.
+bug:
+  title: The recording that couldn’t play itself back
+  story: Recorded notes failed to decode, because the browser’s recording container carried no duration. Uploads worked the whole time, and uploading was the only path I was testing, which is why it hid. Fixed by capturing raw PCM from the audio graph, so there is no container to parse.
+limits:
+  - One note, one synthetic voice, 14 conditions from one source clip, and the gate’s thresholds were set on that same small set. It catches “you can’t trust this”; it doesn’t grade audio.
+  - The checked-in script stops at 0 dB. The −5, −10 and −15 dB results are a table in the README from an extended run, so they can’t be re-run from the repo yet.
+  - Not yet tested on a real human voice.
+  - A model is not a stenographer. It miscounts and it is confident when wrong, which is why each value sits next to its audio.
+  - Single user, SQLite, no auth. The offline path isn’t wired up; it returns a clear error instead of pretending.
+open:
+  - Record real people on a real site and run the same sweep on those notes.
+  - Check the extended sweep (−5 to −15 dB) into the script, so the headline rows re-run.
+resumeLine: Voice-to-structured-record tool for Hindi and Hinglish field notes. Measured 6/6 fields correct down to −5 dB SNR on one note in a synthetic voice (14 conditions; the repo’s script re-runs the 10 down to 0 dB); below that the model invents, so a local noise gate refuses those recordings.
 ---
-
-- Your form becomes the response schema at request time, so you decide the fields.
-- Each value links to the audio window it came from; click to hear the evidence.
-- Per-form site vocabulary: without it "pallet" was heard as "toilet"; with it, correctly.
-- Below about −10 dB the model doesn't fail, it invents ("aisle four, bay seven" became "apartment 4 day care"). A local noise gate on the speech envelope refuses those recordings before any API call.
-- The browser decodes and resamples to 16 kHz WAV, so the server never needs ffmpeg.

@@ -2,7 +2,6 @@
 order: 7
 chapter: upl
 title: Customer churn model
-size: ledger
-built: A Random Forest model on SAP sales data that flags customer segments at risk of churning, and sized a potential 8–12% revenue uplift for retention.
-stack: [Random Forest, SAP, Power BI]
+built: A Random Forest model on SAP data that found an 8–12% potential revenue uplift.
+stack: [Random Forest, SAP]
 ---

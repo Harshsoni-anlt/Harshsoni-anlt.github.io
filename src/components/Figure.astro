@@ -1,0 +1,21 @@
+---
+// One evidence figure per system, drawn from that system's own measured numbers.
+import FieldNote from './fig/FieldNote.astro'
+import Video from './fig/Video.astro'
+import ListingLens from './fig/ListingLens.astro'
+import WarehouseOps from './fig/WarehouseOps.astro'
+import DecisionGate from './fig/DecisionGate.astro'
+
+interface Props { id: string; full?: boolean }
+const { id, full = false } = Astro.props
+const FIGS: Record<string, any> = {
+  'fieldnote-voice': FieldNote,
+  'video-incident-intel': Video,
+  'listing-lens': ListingLens,
+  'warehouseops-ai': WarehouseOps,
+  'decision-gate': DecisionGate,
+}
+const Fig = FIGS[id]
+if (!Fig) throw new Error(`No figure for ${id}`)
+---
+<Fig table={full} />

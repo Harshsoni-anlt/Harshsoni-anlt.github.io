@@ -1,60 +1,59 @@
-// Every fact here traces to 00_plan/PORTFOLIO_EVIDENCE.md. No client names, no phone number.
-// Copy agreed in the v5 war room (00_plan/references/WAR_ROOM.md).
+// Every fact here traces to 00_plan/PORTFOLIO_EVIDENCE.md (career) or 00_plan/PORTFOLIO_V6_CONTENT.md.
+// No client names, no phone number, nothing about freelancing.
 export const profile = {
   name: 'Harsh Soni',
   role: 'Forward Deployed Engineer at Kyndryl',
   location: 'Bengaluru',
-  intro: 'I build AI systems for real businesses and take them from proof of concept to production.',
+  statement: 'I make AI work inside real businesses, and build it to say when it doesn’t know.',
   next: 'Next: FDE, AI engineer or AI architect, building with frontier AI.',
   description:
-    'Forward Deployed Engineer at Kyndryl. I build AI systems for real businesses and take them from proof of concept to production.',
+    'Forward Deployed Engineer at Kyndryl, Bengaluru. I make AI work inside real businesses, and build it to say when it doesn’t know.',
   email: 'harshsoni.hsw@gmail.com',
   github: 'https://github.com/Harshsoni-anlt',
   linkedin: 'https://www.linkedin.com/in/harsh--soni/',
   resume: '/resume/',
 
   about: [
-    'I love working in technology. I build, ship and architect AI systems, with over five years in data and AI since my Master of Analytics at the Tata Institute of Social Sciences (TISS), Mumbai.',
-    'At Kyndryl I take on RFQs, proposals and client consulting, design the AI architecture and ship it. At UPL, as a data scientist for four years, I won a UPL OpenAg Award for my demand-forecasting work.',
-    'I also contribute to open source. This year I’ve shipped four AI systems in public, with a fifth in progress.',
+    'I build, ship and architect AI systems: over five years in data and AI, counting internships from December 2020, during my Master of Analytics at the Tata Institute of Social Sciences (TISS), Mumbai.',
+    'At Kyndryl I work with clients to turn business problems into AI solution architectures, take on RFQs, proposals and consulting, and take the work from proof of concept to production. At UPL, as a data scientist for four years, I won a UPL OpenAg Award for my demand-forecasting work.',
+    'In 2026 I shipped four AI systems in the open, with a fifth being measured.',
   ],
 
   experience: [
     {
-      when: '2026 — Now',
-      title: 'Forward Deployed Engineer (Lead II)',
       id: 'kyndryl',
+      when: '2026 — now',
       org: 'Kyndryl',
-      url: 'https://www.kyndryl.com',
-      line: 'My account-opening automation for a regulated bank runs in production, and a GenAI triage layer for credit-card service requests is in UAT. I also work on Kyndryl’s internal multi-agent platform: orchestration, task planning and pluggable tools.',
-      tags: ['AWS Textract', 'AWS Bedrock', 'Agentic AI', 'vLLM'],
+      title: 'Lead II, Forward Deployed Engineer',
+      place: 'Bengaluru (hybrid) · Jan 2026 – present',
+      line: 'I partner with clients to turn business problems into AI solution architectures, take on RFQs, proposals and consulting, and take proofs of concept to production across LLMs, agentic AI, RAG, document intelligence and MLOps.',
+      short: 'Client problems into AI solution architectures; RFQs, proposals and consulting; proofs of concept to production.',
     },
     {
-      when: '2022 — 2026',
-      title: 'Data Scientist, Digital & Analytics CoE',
       id: 'upl',
+      when: '2022 — 2026',
       org: 'UPL',
-      url: 'https://www.upl-ltd.com',
-      line: 'I built demand forecasting for 23,000+ SKUs in 9 global regions; it raised forecast accuracy 30–35% and added USD 3M in sales. Then GenAI tools for regulatory dossiers and text-to-SQL. As technical lead, I mentored three data scientists and interns.',
-      tags: ['Azure Databricks', 'MLflow', 'Azure OpenAI', 'LangChain'],
+      title: 'Data Scientist, Digital & Analytics CoE',
+      place: 'Bengaluru and Mumbai · Jan 2022 – Jan 2026',
+      line: 'Technical lead; I mentored a team of three data scientists and interns.',
     },
     {
-      when: 'Jun — Aug 2021',
-      title: 'Data Science Intern',
       id: 'hpcl',
+      when: '2021',
       org: 'Hindustan Petroleum Corporation Limited (HPCL)',
-      url: 'https://www.hindustanpetroleum.com',
-      line: 'I built an NLP model with semantic search in R, 88% accurate, and a Shiny dashboard HR managers used to explore survey themes. I later extended it into my TISS dissertation.',
-      tags: ['R', 'NLP', 'Semantic search', 'Shiny'],
+      title: 'Data Science Intern',
+      place: 'Mumbai · Jun – Aug 2021',
+      line: 'A vector-space NLP model with semantic search in R, 88% accuracy, and a Shiny dashboard HR managers used to explore survey themes and form teams. I later extended it into my TISS dissertation.',
+      short: 'NLP with semantic search in R (88% accuracy) and a Shiny dashboard for HR survey themes; extended into my TISS dissertation.',
     },
     {
-      when: 'Dec 2020 — Feb 2021',
-      title: 'Data Analytics Intern',
       id: 'hcl',
+      when: '2020 — 21',
       org: 'HCL Foundation',
-      url: 'https://www.hclfoundation.org',
-      line: 'I analysed COVID-19’s social, economic and psychological impact on beneficiaries of the Uday programme, and built the dashboard and recommendations from it.',
-      tags: ['Survey analytics', 'Dashboards'],
+      title: 'Data Analytics Intern',
+      place: 'Dec 2020 – Feb 2021',
+      line: 'COVID-19’s social, economic and psychological impact on beneficiaries of the Uday programme: respondent profiling, an interactive dashboard and recommendations.',
+      short: 'COVID-19’s impact on Uday programme beneficiaries: profiling, a dashboard, recommendations.',
     },
   ],
 
@@ -62,40 +61,42 @@ export const profile = {
     {
       when: '2024 — 25',
       title: 'UPL OpenAg Awards · Winner',
-      line: 'The “Win win win” award in the Living the Values Awards, for my AI demand-forecasting project, with a Certificate of Excellence signed by UPL’s Chairman & Group CEO.',
-      image: { src: '/images/upl-openag-award-2025.jpg', thumb: '/images/upl-openag-award-2025-crop.jpg', w: 899, h: 700, alt: 'UPL OpenAg Awards 2024–2025 trophy reading “Harsh Soni, Winner” beside a UPL Certificate of Excellence' },
+      line: 'The “Win win win” award in the Living the Values Awards, with a Certificate of Excellence signed by UPL’s Chairman & Group CEO, for my AI demand-forecasting project.',
+      image: { src: '/images/upl-openag-award-2025-640.jpg', full: '/images/upl-openag-award-2025.jpg', w: 640, h: 498, alt: 'UPL OpenAg Awards 2024–2025 trophy reading “Harsh Soni, Winner” beside a UPL Certificate of Excellence' },
     },
     {
       when: '2025',
       title: 'Databricks GenAI Innovation Award',
-      line: 'I was part of the UPL team that received it.',
+      line: 'Part of the UPL team recognised with it.',
     },
     {
       when: 'May 2026',
-      title: 'Kyndryl at the ETCIO Annual Conclave 2026',
-      line: 'I represented Kyndryl at the company’s booth, 21–24 May, Grand Hyatt Goa.',
-      image: { src: '/images/etcio-conclave-2026.jpg', w: 1000, h: 1000, alt: 'Kyndryl and ETCIO card: Meet me at Kyndryl Booth, Harsh Soni, Forward Deployed Engineer, ETCIO Annual Conclave 2026, Goa' },
+      title: 'ETCIO Annual Conclave 2026',
+      line: 'At the Kyndryl booth, 21–24 May, Grand Hyatt Goa.',
+      image: { src: '/images/etcio-conclave-2026-640.jpg', full: '/images/etcio-conclave-2026.jpg', w: 640, h: 640, alt: 'Kyndryl and ETCIO card: Meet me at Kyndryl Booth, Harsh Soni, Forward Deployed Engineer, ETCIO Annual Conclave 2026, Goa' },
     },
-    {
-      when: 'Aug 2026',
-      title: 'Forward Deployed Engineer – Foundation, Kyndryl',
-      line: 'Also: TensorFlow Developer Specialization (DeepLearning.AI); RS & GIS Applications (ISRO – Indian Institute of Remote Sensing).',
-    },
+  ],
+
+  certifications: [
+    { when: 'Aug 2026', title: 'Forward Deployed Engineer – Foundation', org: 'Kyndryl' },
+    { title: 'TensorFlow Developer Specialization', org: 'DeepLearning.AI' },
+    { when: 'Nov 2020', title: 'RS & GIS Applications', org: 'ISRO – Indian Institute of Remote Sensing' },
   ],
 
   education: [
     {
-      when: '2020 — 2022',
+      when: '2020 — 22',
       title: 'Master of Analytics, Financial Econometrics',
       org: 'Tata Institute of Social Sciences (TISS), Mumbai',
-      line: 'Dissertation: an NLP system for HR survey analytics, extended from my HPCL internship.',
+      line: 'Dissertation: an NLP-based HR survey analytics system, extended from my HPCL internship.',
     },
     {
-      when: '2017 — 2020',
+      when: '2017 — 20',
       title: 'B.Com (Hons.), Economic Administration & Financial Management',
       org: 'University of Kota',
     },
   ],
 
-  footer: 'Harsh Soni, Bengaluru. Off the clock: running, and road trips from Kerala to Braj.',
+  // "running" removed: unconfirmed (PORTFOLIO_V6_CONTENT.md §5 item 5).
+  footer: 'Harsh Soni, Bengaluru. Off the clock: road trips from Kerala to Braj.',
 } as const

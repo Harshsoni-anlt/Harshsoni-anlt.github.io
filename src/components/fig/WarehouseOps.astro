@@ -1,0 +1,21 @@
+---
+// 10_repos/warehouse-ops-agent/README.md: example question (l.10), six agents, the substring-routing bug and its fix.
+const agents = ['Inventory', 'Equipment', 'Operations', 'Safety', 'Forecasting', 'Documents']
+---
+<figure class="fig">
+  <ol class="flow">
+    <li><span class="k">Question</span><span class="v q">“Where are the Acme Steel Bolts stored?”</span></li>
+    <li><span class="k">Planner</span><span class="v">Scores whole words and shows the terms it matched</span></li>
+    <li>
+      <span class="k">Six agents</span>
+      <ul class="agents">
+        {agents.map(a => (
+          <li class:list={{ hit: a === 'Inventory', was: a === 'Documents' }}>{a}</li>
+        ))}
+      </ul>
+      <span class="v breaks-note"><span class="breaks">Before the fix:</span> “Bolts” contained <code>bol</code> (bill of lading), so stock questions went to the document agent.</span>
+    </li>
+    <li><span class="k">Answer</span><span class="v">From SQL rows in your own data, not from the model</span></li>
+  </ol>
+  <figcaption>The path a stock question takes; the line is the route the answer follows. 29 regression tests pin the routing traps.</figcaption>
+</figure>
