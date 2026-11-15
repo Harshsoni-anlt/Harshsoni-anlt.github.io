@@ -1,0 +1,46 @@
+---
+import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content'
+import Base from '../../layouts/Base.astro'
+import { profile } from '../../data/profile'
+import { openQuestions } from '../../data/research'
+import { NOTE_TYPE, fmtDate, iso, plain, sortNotes } from '../../lib/site'
+
+export async function getStaticPaths() {
+  const notes = sortNotes(await getCollection('notes'))
+  return notes.map((n, i) => ({ params: { slug: n.id }, props: { n, newer: notes[i - 1], older: notes[i + 1] } }))
+}
+const { n, newer, older } = Astro.props as { n: CollectionEntry<'notes'>; newer?: CollectionEntry<'notes'>; older?: CollectionEntry<'notes'> }
+const d = n.data
+const { Content } = await render(n)
+const sys = d.system ? await getEntry('quests', d.system) : undefined
+if (d.system && !sys) throw new Error(`Note ${n.id}: no system ${d.system}`)
+const q = d.question ? openQuestions.find(o => o.id === d.question) : undefined
+if (d.question && !q) throw new Error(`Note ${n.id}: no open question ${d.question}`)
+---
+<Base title={`${d.title} · ${profile.name}`} description={plain(d.summary)}>
+  <main id="content" class="wrap">
+    <article class="note">
+      <header class="cs-head">
+        <p class="kicker">Note</p>
+        <h1>{d.title}</h1>
+        <dl class="note-meta">
+          <div><dt>Work</dt><dd><time datetime={iso(d.workDate)}>{fmtDate(d.workDate)}</time></dd></div>
+          <div><dt>Written</dt><dd><time datetime={iso(d.writtenDate)}>{fmtDate(d.writtenDate)}</time></dd></div>
+          <div><dt>Type</dt><dd>{NOTE_TYPE[d.type]}</dd></div>
+          {d.n && <div><dt>Sample</dt><dd>{d.n}</dd></div>}
+          <div><dt>Status</dt><dd>{d.status === 'open' ? 'Open' : 'Settled'}</dd></div>
+          {q && <div><dt>Question</dt><dd><a href={`/research/#${q.id}`}>{q.q}</a></dd></div>}
+          {sys && <div><dt>System</dt><dd><a href={`/work/${sys.id}/`}>{sys.data.title}</a></dd></div>}
+        </dl>
+      </header>
+      <div class="prose note-body"><Content /></div>
+    </article>
+    <nav class="note-nav" aria-label="More notes">
+      <ul class="links">
+        {older && <li><a href={`/notes/${older.id}/`}><span aria-hidden="true">←</span> Older<span class="vh">: {older.data.title}</span></a></li>}
+        {newer && <li><a href={`/notes/${newer.id}/`}>Newer<span class="vh">: {newer.data.title}</span> <span aria-hidden="true">→</span></a></li>}
+        <li><a href="/notes/">All notes</a></li>
+      </ul>
+    </nav>
+  </main>
+</Base>

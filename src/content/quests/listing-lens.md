@@ -6,6 +6,7 @@ date: 2026-08-22
 kicker: Image
 tagline: photo to marketplace listing
 ask: Photograph a product and get a marketplace listing in English and Hindi. You define the fields, and each one says whether the photo actually confirms it.
+found: "Blur, not darkness, breaks extraction; asked per field, it flags what the photo can’t confirm."
 number:
   value: "0.99 → 0.10"
   what: brand confidence, sharp photo vs heavily blurred (brand “Unknown”). At 12% brightness it still read 0.98.
@@ -13,7 +14,27 @@ number:
 limit: Blur was tested on one photo, and the sharpness floor (200) is a placeholder from three; by its own numbers it would also refuse the dark photo, which read fine.
 stack: [Gemini Flash-Lite, OpenCV, SQLite, FastAPI, React, TypeScript]
 repo: Harshsoni-anlt/listing-lens
-demo: true
+featured: true
+media: { w: 1280, h: 800, small: true, alt: "Listing Lens: a photo of a water bottle, an English and Hindi description, and listing fields each marked confirmed or not confirmed" }
+# Bench demo: src/components/fig/ListingLens.astro (docs/BRIEF.md "The real risk is blur", backend/quality.py floor 200).
+demo:
+  tab: Blurry photo
+  prompt: Spoil the photo.
+  control: { kind: choice, label: Photo }
+  stimulus:
+    kind: image
+    src: /images/bottle.jpg
+    w: 640
+    h: 480
+    alt: "The measured sample photo: a black Niksun water bottle on a garden ledge."
+    credit: "Your browser applies the blur and darkening, as in the measured run. Photo: “Niksun stainless steel water bottle”, Jonathan Schilling, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Niksun_stainless_steel_water_bottle.jpg), [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/), resized."
+  labels: { metric: Its confidence }
+  steps:
+    - { label: Original, answer: "Brand: Niksun", verdict: right, metric: "0.99", check: "Sharpness 3,864: lets it through.", checkVerdict: pass }
+    - { label: Blurred, name: Heavily blurred, stimulus: { filter: blur(9px) }, answer: "Brand: Unknown", verdict: lowered, metric: "0.10", check: "Sharpness 1.6: refuses it.", checkVerdict: refuse }
+    - { label: Dark, name: 12% brightness, stimulus: { filter: brightness(.12) }, answer: "Brand: Niksun", verdict: right, metric: "0.98", check: "Sharpness 56.7: refuses it too, though it read fine.", checkVerdict: strict }
+  sample: One photo, synthetic blur and darkening.
+  limit: Blur was tested on one photo, and the sharpness floor (200) is a placeholder from three; by its own numbers it would also refuse the dark photo, which read fine.
 problem: A small seller has a product and a phone. What they don’t have is twenty minutes per item to write a title, a category and a description, and then a Hindi version for the customers who’ll read it in Hindi.
 measured:
   - Before any product code, three Creative Commons photos (a bottle, a backpack, a grinder) went through the live API. Asking for a `visible_in_photo` flag on every field stopped it inventing specs. Capacity and waterproofing came back unconfirmed on all three, and the backpack’s brand came back “Unknown” at 0.10 instead of a guessed name.

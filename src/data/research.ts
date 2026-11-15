@@ -1,9 +1,109 @@
-// "What I've studied": every item is one of four honest kinds (PORTFOLIO_V6_CONTENT.md §4).
+// The research question, what has been found against it, what is open, and the by-area index.
+// Every number traces to the content inventory; the notes named here carry the full sources.
+
+// (WarehouseOps and FieldNote posts, the FieldNote and Listing Lens READMEs, the Listing Lens brief and post text.)
+export const why = [
+  'Most AI demos die the moment they meet a customer’s data. I’m a forward deployed engineer, and the job is making AI work inside someone’s actual operation, with their actual constraints.',
+  'I measured how noisy a spoken note can get before it fails. On one note in a synthetic voice, it holds to −5 dB signal-to-noise. Past −10 dB it does not error, it invents: “aisle four, bay seven” came back as “apartment 4 day care”, stated as confidently as a correct answer. So it checks the noise floor first and refuses rather than guessing.',
+  'With photos, I measured what actually breaks a rushed phone photo, rather than assuming. Not darkness. Blur is what destroys it. So a local sharpness check runs before the photo is ever sent, for free.',
+  'A system that states what it can’t see is more useful than one that guesses convincingly.',
+]
+
+// The four findings, organised by the question rather than by project. `kind` is 'measured' (number on the
+// highlighter, with n) or 'built' (a label, no highlighter). Each keeps its limit in the same row.
+export type Finding = {
+  id: string; topic: string; claim: string; kind: 'measured' | 'built'
+  num: string; what: string; n: string; limit: string
+  note: string; system: string; fig?: boolean
+}
+export const findings: Finding[] = [
+  {
+    id: 'f-noise', topic: 'Noisy audio', kind: 'measured', fig: true,
+    claim: 'When a spoken note gets too noisy, the model doesn’t error. It invents, as confidently as a right answer.',
+    num: '6/6 → 1/6', what: 'fields right at −5 dB SNR, then at −10 dB; 0/6 at −15 dB. A local gate now refuses those recordings.',
+    n: 'One note, synthetic voice, 12 conditions.',
+    limit: 'Every test used a synthetic voice; it hasn’t been tested on a person on a real site.',
+    note: '2026-08-09-noise-invents', system: 'fieldnote-voice',
+  },
+  {
+    id: 'f-blur', topic: 'Blurred photos', kind: 'measured', fig: true,
+    claim: 'Blur breaks extraction from a photo; darkness doesn’t. A free local sharpness check tells them apart before the call.',
+    num: '0.99 → 0.10', what: 'brand confidence, sharp vs heavily blurred; 0.98 at 12% brightness. Asked per field “is this visible?”, capacity and waterproofing stayed unconfirmed on 3 of 3 photos.',
+    n: 'One photo for blur and darkness (synthetic); three for the visible flag.',
+    limit: 'One photo, synthetic blur. Only the brand was scored, and there the model did lower its confidence (0.99 → 0.10); whether it does on other fields wasn’t measured. The sharpness floor (200) is a placeholder from three photos.',
+    note: '2026-08-11-blur-not-darkness', system: 'listing-lens',
+  },
+  {
+    id: 'f-confidence', topic: 'A small model’s own confidence', kind: 'measured', fig: true,
+    claim: 'A small local model’s own confidence could do the refusing: keeping the messages it is sure of and passing the rest to the cloud scores level with cloud-only.',
+    num: '68%', what: 'of messages that would stay local at 0.8 confidence, 96.1% of them with both calls right. Combined 0.897, against 0.877 cloud-only.',
+    n: '300 Banking77 messages, one dataset.',
+    limit: 'The 0.8 threshold was chosen on the same 300 messages it was scored on, and the 2-point gap is 6 messages: parity, not a win. Scored offline from two result files; the hand-off isn’t built.',
+    note: '2026-10-30-local-confidence-gate', system: 'decision-gate',
+  },
+  {
+    id: 'f-absence', topic: 'An empty frame', kind: 'built',
+    claim: '“No” is not “nobody there”: absence needs its own answer.',
+    num: 'n/a', what: 'a third answer beside yes and no, for a frame a check doesn’t apply to. Without it, a hi-vis check on an empty clip filed a high-severity incident.',
+    n: 'Built in the open, not measured.',
+    limit: 'One check in one system; I haven’t counted how often a plain yes/no misreads an empty frame.',
+    note: '2026-08-01-absence-needs-an-answer', system: 'video-incident-intel',
+  },
+]
+
+// Five open questions from the systems' own limits.
+// `raised` = when the work that raised it happened. Notes point here by `id`.
+export const openQuestions = [
+  {
+    id: 'q-voice', raised: '2026-08-09', status: 'Next',
+    q: 'Does the noise gate hold on a real human voice, on a real site?',
+    why: 'Every test so far used a synthetic voice.',
+    answer: 'Record real people on a real site and run the same sweep on their notes.',
+  },
+  {
+    id: 'q-sharpness', raised: '2026-08-22', status: 'Open',
+    q: 'Where should the sharpness floor sit for real phone photos?',
+    why: 'At 200 it would refuse the dark photo (56.7) that read fine, and it does refuse a real, usable sample (149.5).',
+    answer: 'Real phone photos, sharp and shaken, scored against what the model then gets right.',
+  },
+  {
+    id: 'q-calibration', raised: '2026-10-30', status: 'Starting 16 Nov',
+    q: 'Does the decision model’s confidence stay calibrated on messier text, with the threshold picked on held-out messages?',
+    why: 'The 0.8 threshold was chosen on the same 300 Banking77 messages it was scored on.',
+    answer: 'Re-score with a threshold chosen on held-out messages, then a second dataset: Hinglish, or real tickets.',
+  },
+  {
+    id: 'q-cctv', raised: '2026-08-01', status: 'Open',
+    q: 'Is real overnight CCTV closer to the 88% clip or the 10% clip?',
+    why: 'I’ve said it looks more like the first; I haven’t measured it. The four clips are synthetic.',
+    answer: 'The motion filter run over real overnight footage; the app already reports each user’s own saving.',
+  },
+  {
+    id: 'q-blank-doc', raised: '2026-07-26', status: 'Open',
+    q: 'Does a document with no readable text get a confident score?',
+    why: 'One did: 4.2 out of 5, auto-approved, until WarehouseOps was changed to flag it for review.',
+    answer: 'Scanned and image-only documents run through the scorer, counting how many get a confident score.',
+  },
+]
+
+export const wrongIf = [
+  'If the model’s own flags or stated confidence catch the invented values as well as a check outside it does, the check adds nothing. On the blurred photo, brand confidence did fall to 0.10, so this is live.',
+  'If thresholds set on one synthetic voice and three photos refuse good real inputs or pass bad ones, a cheap check doesn’t catch it first in practice. So far it only has on my samples.',
+  'If, with the threshold chosen on held-out messages, the messages a model keeps are no more accurate than the ones it passes on, its confidence can’t do the refusing.',
+  'If a model invents as often on clean inputs as on degraded ones, nothing on the input side can catch it.',
+]
+
+// Reading, not run. Nothing here is my measurement.
+export const reading = [
+  { title: 'Traub et al. 2024', line: 'on selective-prediction metrics: how a model that may abstain should be scored.' },
+  { title: 'SURE-Voice (2026)', line: 'on filtering speech evidence before a speech model is called: a front end that decides whether audio holds intelligible speech at all.' },
+]
+
+// "By area": every item is one of four honest kinds (the content inventory §4).
 //   measured = I ran it; each item says what backs it: a script in the repo, a table in its README, or scripts not yet published
 //   work = applied at work (evidence file; nothing reproducible here) · built = found while building an open-source app
 //   reading = read, not run
-// `num` gets the highlighter only when kind is 'measured'. `top` marks the one item per area shown on the home page,
-// with `short` as its one-line version and `n` as its sample.
+// `num` gets the highlighter only when kind is 'measured'.
 export type Kind = 'measured' | 'work' | 'built' | 'reading'
 export const KIND: Record<Kind, string> = {
   measured: 'Measured',
@@ -18,17 +118,14 @@ export const KIND_NOTE: Record<Kind, string> = {
   reading: 'Read about, not run.',
 }
 
-type Item = {
-  kind: Kind; claim: string; num?: string; how?: string; limit?: string; href?: string; link?: string
-  top?: boolean; short?: string; n?: string
-}
+type Item = { kind: Kind; claim: string; num?: string; how?: string; limit?: string; href?: string; link?: string }
 
 export const research: { area: string; note?: string; items: Item[] }[] = [
   {
     area: 'Documents & OCR',
     note: 'I haven’t published an OCR benchmark. The document work here is delivery, not a study.',
     items: [
-      { kind: 'work', top: true, short: 'Textract OCR pipeline for a regulated bank’s account opening', num: 'In production', claim: 'Account-opening automation for a regulated bank: a Textract OCR pipeline with form-type detection, validation, encryption and a downstream push. In production.' },
+      { kind: 'work', num: 'In production', claim: 'Account-opening automation for a regulated bank: a Textract OCR pipeline with form-type detection, validation, encryption and a downstream push. In production.' },
       { kind: 'work', claim: 'Multilingual document pipelines (OCR, translation, structured extraction) on on-prem and cloud platforms for regulated environments.' },
       { kind: 'work', claim: 'Regulatory dossier automation at UPL with OCR, Azure OpenAI and LangChain.', num: 'USD 23,000 saved' },
       { kind: 'built', claim: 'A document with no readable text scored 4.2/5 and was auto-approved, a false success. WarehouseOps now flags it for review and says why.', limit: 'WarehouseOps reads text PDFs only; it has no OCR.', href: '/work/warehouseops-ai/', link: 'WarehouseOps AI' },
@@ -38,14 +135,14 @@ export const research: { area: string; note?: string; items: Item[] }[] = [
     area: 'Agentic AI',
     items: [
       { kind: 'work', claim: 'Contributing to Kyndryl’s internal multi-agent platform: orchestration, task planning, pluggable tools.' },
-      { kind: 'built', top: true, short: 'A substring router sent stock questions to the document agent; whole-word scoring fixed it', n: 'a count, not a measurement', claim: 'A planner over six agents and 19 MCP tools. The router matched keywords as substrings and sent stock questions to the document agent; whole-word scoring fixed it.', num: '29 regression tests', limit: 'Guardrails are configured but lightly tested. No agent benchmark yet.', href: '/work/warehouseops-ai/', link: 'WarehouseOps AI' },
+      { kind: 'built', claim: 'A planner over six agents and 19 MCP tools. The router matched keywords as substrings and sent stock questions to the document agent; whole-word scoring fixed it.', num: '29 regression tests', limit: 'Guardrails are configured but lightly tested. No agent benchmark yet.', href: '/work/warehouseops-ai/', link: 'WarehouseOps AI' },
       { kind: 'reading', claim: '“The harness is the product, not the model”: skills, agent memory, cost control and guardrails on tool calls, from the October 2026 releases and repos.', limit: 'Vendor and community reports.' },
     ],
   },
   {
     area: 'NLP',
     items: [
-      { kind: 'measured', top: true, short: 'How well a local 3B model’s probabilities separate fraud, against a cloud model', n: '300 messages, one dataset', claim: 'Fraud detection and routing on bank-support messages: how well a local 3B model’s probabilities separate fraud, against a cloud model’s stated confidence.', num: 'AUROC 0.971 vs 0.985', how: 'Scripts run on my laptop, not published yet (no repo). Calibration error 0.058 local, 0.032 cloud.', limit: '300 Banking77 messages, one dataset.', href: '/work/decision-gate/', link: 'Decision Gate' },
+      { kind: 'measured', claim: 'Fraud detection and routing on bank-support messages: how well a local 3B model’s probabilities separate fraud, against a cloud model’s stated confidence.', num: 'AUROC 0.971 vs 0.985', how: 'Scripts run on my laptop, not published yet (no repo). Calibration error 0.058 local, 0.032 cloud.', limit: '300 Banking77 messages, one dataset.', href: '/work/decision-gate/', link: 'Decision Gate' },
       { kind: 'work', claim: 'LLM Text-to-SQL at UPL: semantic search, prompt engineering, SQL generation and a summarised answer.' },
       { kind: 'work', claim: 'Vector-space NLP with semantic search in R at HPCL (2021), extended into my TISS dissertation on HR survey analytics.' },
     ],
@@ -53,23 +150,23 @@ export const research: { area: string; note?: string; items: Item[] }[] = [
   {
     area: 'Speech',
     items: [
-      { kind: 'measured', top: true, short: 'Fields read correctly from a spoken note as noise rises; below −10 dB it invents', n: 'one note, synthetic voice', claim: 'Field extraction from a spoken note holds all six fields down to −5 dB SNR, then gets 1 of 6 at −10 dB and 0 at −15 dB. Below about −10 dB it invents rather than errors.', num: '6/6 at −5 dB', how: 'Script and table: `scripts/robustness.py` re-runs the 10 conditions down to 0 dB; the −5, −10 and −15 dB rows are a README table from an extended run the script doesn’t include yet.', limit: 'One note, synthetic voice, 14 conditions.', href: '/work/fieldnote-voice/', link: 'FieldNote' },
-      { kind: 'measured', claim: 'A percentile SNR estimate could not tell −5 dB from −10 dB. The share of loudness-envelope energy at the 2–16 Hz syllable rate could, on the measured conditions.', how: 'Table: the measured values sit in the comments of the repo’s `backend/audio.py`; no script re-derives them.', limit: 'A coarse gate set on a small synthetic set, not a grade.', href: '/work/fieldnote-voice/', link: 'FieldNote' },
+      { kind: 'measured', claim: 'Field extraction from a spoken note holds all six fields down to −5 dB SNR, then gets 1 of 6 at −10 dB and 0 at −15 dB. Below about −10 dB it invents rather than errors.', num: '6/6 at −5 dB', how: 'Script and table: `scripts/robustness.py` re-runs 10 conditions down to 0 dB; the −5, −10 and −15 dB rows come from an extended run that isn’t in the checked-in script.', limit: 'One note in a synthetic voice, 12 conditions in the README’s results table.', href: '/notes/2026-08-09-noise-invents/', link: 'The note' },
+      { kind: 'measured', claim: 'A percentile SNR estimate could not tell −5 dB from −10 dB. The share of loudness-envelope energy at the 2–16 Hz syllable rate could, on the measured conditions.', how: 'Table: the measured values sit in the comments of the repo’s `backend/audio.py`; no script re-derives them.', limit: 'A coarse gate set on a small synthetic set, not a grade.', href: '/notes/2026-08-09-envelope-gate/', link: 'The note' },
     ],
   },
   {
     area: 'Vision',
     items: [
-      { kind: 'measured', top: true, short: 'Blur, not darkness, breaks extraction: brand confidence sharp vs heavily blurred', n: 'one photo', claim: 'Blur, not darkness, breaks extraction. Brand confidence 0.99 on a sharp photo, 0.10 heavily blurred, 0.98 at 12% brightness.', num: '0.99 → 0.10', how: 'Table in the repo’s brief; no script re-runs the blur test yet.', limit: 'One photo, synthetic blur.', href: '/work/listing-lens/', link: 'Listing Lens' },
+      { kind: 'measured', claim: 'Blur, not darkness, breaks extraction. Brand confidence 0.99 on a sharp photo, 0.10 heavily blurred, 0.98 at 12% brightness.', num: '0.99 → 0.10', how: 'Table in the repo’s brief; no script re-runs the blur test yet.', limit: 'One photo, synthetic blur.', href: '/notes/2026-08-11-blur-not-darkness/', link: 'The note' },
       { kind: 'measured', claim: 'With a visible-in-photo flag per field, capacity and waterproofing came back unconfirmed instead of invented.', num: '3 of 3 photos', how: 'Script: `scripts/measure_extraction_risk.py`.', limit: 'Three photos.', href: '/work/listing-lens/', link: 'Listing Lens' },
-      { kind: 'measured', claim: 'Sampling plus a local motion filter: the filter’s share of the remaining frames ranged from 10% to 88% by clip.', num: '17 of 1,446 frames sent', how: 'Table in the README; no script prints it yet. The filter runs locally, so the counts are exact.', limit: 'Four synthetic clips.', href: '/work/video-incident-intel/', link: 'Video Incident Intelligence' },
+      { kind: 'measured', claim: 'Sampling plus a local motion filter: the filter’s share of the remaining frames ranged from 10% to 88% by clip.', num: '17 of 1,446 frames sent', how: 'Table in the README; no script prints it yet. The filter runs locally, so the counts are exact.', limit: 'Four synthetic clips.', href: '/notes/2026-08-01-sampling-vs-filter/', link: 'The note' },
     ],
   },
   {
     area: 'Small models, local vs cloud',
     items: [
-      { kind: 'measured', top: true, short: 'A 3B model on a laptop answers the confident messages itself and escalates the rest', n: '300 messages, threshold picked on them', claim: 'A 3B decision model on a laptop answered most messages itself and escalated the rest; combined accuracy 0.897 against 0.877 cloud-only (both calls right).', num: '68% kept local', how: 'Scripts run on my laptop, not published yet (no repo). M1 Pro, 633 ms per message at p50; 96.1% of the kept messages had both calls right.', limit: 'Threshold picked on the same 300 messages; parity, not a win.', href: '/work/decision-gate/', link: 'Decision Gate' },
-      { kind: 'measured', claim: 'Gemini 3.8 Flash on the free tier took 203.8 s for one five-message call; Flash-Lite took 2.5 s.', num: '203.8 s vs 2.5 s', how: 'Scripts run on my laptop, not published yet (no repo).', limit: 'One call each, free tier.', href: '/work/decision-gate/', link: 'Decision Gate' },
+      { kind: 'measured', claim: 'A 3B decision model on a laptop would answer most messages itself and escalate the rest; combined accuracy 0.897 against 0.877 cloud-only (both calls right).', num: '68% kept local', how: 'Scripts run on my laptop, not published yet (no repo). M1 Pro, 633 ms per message at p50; 96.1% of the kept messages had both calls right.', limit: 'Threshold picked on the same 300 messages; parity, not a win.', href: '/notes/2026-10-30-local-confidence-gate/', link: 'The note' },
+      { kind: 'measured', claim: 'Gemini 3.8 Flash on the free tier took 203.8 s for one five-message call; Flash-Lite took 2.5 s.', num: '203.8 s vs 2.5 s', how: 'Scripts run on my laptop, not published yet (no repo).', limit: 'One call each, free tier.', href: '/notes/2026-10-30-free-tier-latency/', link: 'The note' },
       { kind: 'reading', claim: 'Small open models (LFM3-1.7B, Gemma 4 E2B and E4B, Qwen3.5-4B) and one embedding space for text, image, audio and video (EmbeddingGemma 2).', limit: 'Vendor-reported numbers; not run here yet.' },
     ],
   },

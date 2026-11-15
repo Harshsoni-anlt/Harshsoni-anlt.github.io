@@ -6,11 +6,35 @@ date: 2026-10-30
 kicker: Decisions
 tagline: a local model first, the cloud for the hard calls
 ask: A small model on the laptop makes the routine calls on a bank support inbox (is this possibly fraud, and which of seven teams owns it) and hands the ones it isn’t sure of to a cloud model.
+found: "A 3B model’s own confidence would keep 68% of 300 messages local, at parity with cloud-only."
 number:
   value: "68%"
   what: of messages answered locally at 0.8 confidence, 96.1% of them with both calls right (fraud flag and team). Combined 0.897, against 0.877 all-cloud.
   n: 300 Banking77 messages, one dataset.
 limit: "The 0.8 threshold was picked on the same 300 messages, and the 2-point gap is 6 messages: parity, with 68% of messages never sent to the cloud, not a win."
+featured: true
+# Bench demo: the eight measured thresholds in src/components/fig/DecisionGate.astro (results/comparison_cloud_flashlite.json
+# → "gate", n = 300, cloud-only 0.877). Counts are the figure's own rounding: kept = round(share × 300), right = round(acc × kept).
+# Every combined score is within 2 points (6 messages) of cloud-only, the gap the limit calls parity, so each step
+# reads "level" (or "same" where it is exactly 0.877); the exact figures stay in the answer line.
+demo:
+  tab: Small model
+  prompt: Lower the confidence bar.
+  control: { kind: range, label: Threshold, low: keeps more, high: stricter }
+  stimulus: { kind: bar, left: kept local, right: sent to the cloud }
+  labels: { answer: Combined result, check: The gate, metric: Kept local }
+  start: 3
+  steps:
+    - { label: "0.5", name: Threshold 0.5, stimulus: { split: [286, 14] }, answer: "0.857 both right, against 0.877 cloud-only.", verdict: level, metric: 95%, check: "Keeps 286, both calls right on 247; sends 14 to the cloud.", checkVerdict: route }
+    - { label: "0.6", name: Threshold 0.6, stimulus: { split: [262, 38] }, answer: "0.873 both right, against 0.877 cloud-only.", verdict: level, metric: 87%, check: "Keeps 262, both calls right on 235; sends 38 to the cloud.", checkVerdict: route }
+    - { label: "0.7", name: Threshold 0.7, stimulus: { split: [240, 60] }, answer: "0.880 both right, against 0.877 cloud-only.", verdict: level, metric: 80%, check: "Keeps 240, both calls right on 221; sends 60 to the cloud.", checkVerdict: route }
+    - { label: "0.8", name: Threshold 0.8, stimulus: { split: [204, 96] }, answer: "0.897 both right, against 0.877 cloud-only.", verdict: level, metric: 68%, check: "Keeps 204, both calls right on 196; sends 96 to the cloud.", checkVerdict: route }
+    - { label: "0.9", name: Threshold 0.9, stimulus: { split: [136, 164] }, answer: "0.890 both right, against 0.877 cloud-only.", verdict: level, metric: 45%, check: "Keeps 136, both calls right on 133; sends 164 to the cloud.", checkVerdict: route }
+    - { label: "0.95", name: Threshold 0.95, stimulus: { split: [75, 225] }, answer: "0.877 both right, the same as cloud-only.", verdict: same, metric: 25%, check: "Keeps 75, both calls right on 72; sends 225 to the cloud.", checkVerdict: route }
+    - { label: "0.98", name: Threshold 0.98, stimulus: { split: [1, 299] }, answer: "0.877 both right, the same as cloud-only.", verdict: same, metric: 0.3%, check: "Keeps 1, right on it (n = 1, too few to mean anything); sends 299 to the cloud.", checkVerdict: route }
+    - { label: "0.99", name: Threshold 0.99, stimulus: { split: [0, 300] }, answer: "0.877 both right, the same as cloud-only.", verdict: same, metric: 0%, check: Keeps none; every message goes to the cloud., checkVerdict: route }
+  sample: 300 Banking77 messages, one dataset.
+  limit: "The 0.8 threshold was picked on the same 300 messages, and the 2-point gap is 6 messages: parity, with 68% of messages never sent to the cloud, not a win."
 stack: [Liquid d1-3B, transformers on Apple GPU, Gemini Flash-Lite, Python]
 problem: Routine yes/no and routing decisions don’t need a frontier model on every message, and some messages shouldn’t leave the machine at all. The test case is a bank support inbox with two decisions per message.
 measured:

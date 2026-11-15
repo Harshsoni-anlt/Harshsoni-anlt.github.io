@@ -1,5 +1,8 @@
 ---
-// One evidence figure per system, drawn from that system's own measured numbers.
+// One evidence figure per system: its own diagram when it has one, else the bench drawn from its `demo` block,
+// else nothing (the case study's number, sample and limit still stand on their own).
+import { getEntry } from 'astro:content'
+import Bench from './Bench.astro'
 import FieldNote from './fig/FieldNote.astro'
 import Video from './fig/Video.astro'
 import ListingLens from './fig/ListingLens.astro'
@@ -16,6 +19,6 @@ const FIGS: Record<string, any> = {
   'decision-gate': DecisionGate,
 }
 const Fig = FIGS[id]
-if (!Fig) throw new Error(`No figure for ${id}`)
+const q = Fig ? undefined : await getEntry('quests', id)
 ---
-<Fig table={full} />
+{Fig ? <Fig table={full} /> : q?.data.demo && <Bench systems={[q]} level={3} link={false} />}

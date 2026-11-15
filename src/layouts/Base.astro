@@ -1,6 +1,7 @@
 ---
 import '../styles/site.css'
 import { profile } from '../data/profile'
+import { NAV } from '../lib/site'
 // Latin subsets only, self-hosted. The first screen needs the serif and the sans, so only those are preloaded.
 import serif from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url'
 import sans from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
@@ -9,6 +10,7 @@ import mono from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin
 interface Props { title: string; description: string; home?: boolean }
 const { title, description, home = false } = Astro.props
 const canonical = new URL(Astro.url.pathname, Astro.site)
+const here = Astro.url.pathname
 const LATIN = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD'
 const face = (family: string, url: string, w: string) =>
   `@font-face{font-family:'${family}';src:url(${url}) format('woff2');font-weight:${w};font-style:normal;font-display:swap;unicode-range:${LATIN}}`
@@ -25,6 +27,7 @@ const faces = face('Newsreader', serif, '200 800') + face('Inter', sans, '100 90
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+  <link rel="alternate" type="application/rss+xml" title={`${profile.name}: notes`} href="/notes/rss.xml" />
   <meta name="color-scheme" content="light dark" />
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F5F1" />
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101114" />
@@ -44,16 +47,21 @@ const faces = face('Newsreader', serif, '200 800') + face('Inter', sans, '100 90
   <meta name="twitter:image:alt" content={`${profile.name}: ${profile.statement}`} />
   <!-- Inline so the browser sees the cross-document view-transition opt-in before any stylesheet loads. -->
   <style is:inline>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}</style>
+  <!-- Before first paint, so the bench never shows its no-JS layout and then collapses. -->
+  <script is:inline>document.documentElement.classList.add('js')</script>
   <style is:inline set:html={faces}></style>
   <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin />
   <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />
-  <script type="speculationrules" is:inline>{"prefetch":[{"where":{"href_matches":"/work/*"},"eagerness":"moderate"}]}</script>
+  <script type="speculationrules" is:inline>{"prefetch":[{"where":{"or":[{"href_matches":"/work/*"},{"href_matches":"/notes/*"}]},"eagerness":"moderate"}]}</script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
   {!home && (
     <header class="wrap top">
       <a class="back" href="/"><span aria-hidden="true">←</span> {profile.name}</a>
+      <nav aria-label="Sections">
+        <ul class="site-nav">{NAV.map(([label, href]) => <li><a href={href} aria-current={here.startsWith(href) ? 'page' : undefined}>{label}</a></li>)}</ul>
+      </nav>
     </header>
   )}
   <slot />
@@ -74,49 +82,34 @@ const faces = face('Newsreader', serif, '200 800') + face('Inter', sans, '100 90
 </html>
 
 <script>
-  // Explorables. Controls ship `hidden`; without JS the figure is a finished static chart with every value labelled.
-  // Each [data-say] element is one measured state; picking it marks it .on and reads its sentence into <output>.
+  // Explorables and the bench (one script for both). Without JS a figure is a finished static chart and the bench
+  // lists every step; nothing here adds content. Each [data-say] or [data-step] element is one measured state:
+  // picking it marks it (and its tick) .on, reads its sentence into [data-out] if there is one, and copies its
+  // stimulus overrides onto [data-stage] (data-css as custom properties), its data-* into the [data-s] slots, and
+  // marks the figure [data-fail] while the step is one where the model fails.
   for (const f of document.querySelectorAll<HTMLElement>('[data-x]')) {
-    const items = [...f.querySelectorAll<HTMLElement>('[data-say]')]
-    const out = f.querySelector<HTMLElement>('[data-out]')!
+    const items = [...f.querySelectorAll<HTMLElement>('[data-say],[data-step]')]
+    const marks = [...f.querySelectorAll<HTMLElement>('[data-tick]')]
+    const out = f.querySelector<HTMLElement>('[data-out]')
+    const stage = f.querySelector<HTMLElement>('[data-stage]')
     const range = f.querySelector<HTMLInputElement>('input[type=range]')
     const set = (i: number) => {
-      items.forEach((el, j) => el.classList.toggle('on', j === i))
+      const d = items[i].dataset
+      ;[items, marks].forEach(l => l.forEach((el, j) => el.classList.toggle('on', j === i)))
       f.dataset.k = String(i)
-      out.textContent = items[i].dataset.say!
-      range?.setAttribute('aria-valuetext', items[i].dataset.label!)
+      if (out) out.textContent = d.say!
+      range?.setAttribute('aria-valuetext', d.label!)
+      range?.style.setProperty('--p', String(i / (items.length - 1)))
+      if (stage) stage.style.cssText = d.css ?? ''
+      f.querySelectorAll<HTMLElement>('[data-s]').forEach(e => (e.textContent = d[e.dataset.s!] ?? ''))
+      f.toggleAttribute('data-fail', items[i].hasAttribute('data-fail'))
     }
     if (range) range.oninput = () => set(+range.value)
     f.querySelectorAll<HTMLInputElement>('input[type=radio]').forEach((r, j) => (r.onchange = () => set(j)))
     f.querySelectorAll<HTMLElement>('.ctl').forEach(c => (c.hidden = false))
+    f.addEventListener('input', () => (f.dataset.used = ''), { once: true })
   }
-
-  // Demo loops (desktop only; phones keep a readable still): poster first; the muted loop is created only when half
-  // in view and paused out of view; never on reduced motion or save-data. A text button pauses it (WCAG 2.2.2),
-  // and a pause the reader chose sticks.
-  const still = matchMedia('(prefers-reduced-motion: reduce), (max-width: 40rem)').matches || (navigator as any).connection?.saveData
-  if (!still) {
-    const io = new IntersectionObserver(entries => {
-      for (const e of entries) {
-        const box = e.target as HTMLElement & { vis?: boolean; stop?: boolean }
-        box.vis = e.isIntersecting
-        if (box.stop) continue
-        let v = box.querySelector('video')
-        if (!e.isIntersecting) { v?.pause(); continue }
-        if (!v) {
-          const img = box.querySelector('img')!
-          const btn = box.parentElement!.querySelector<HTMLButtonElement>('.loop-btn')!
-          v = Object.assign(document.createElement('video'), { muted: true, loop: true, playsInline: true, poster: img.currentSrc, src: box.dataset.loop!, width: +img.getAttribute('width')!, height: +img.getAttribute('height')! })
-          v.setAttribute('aria-label', img.alt)
-          const video = v
-          video.onplay = video.onpause = () => { btn.firstChild!.textContent = video.paused ? 'Play' : 'Pause' }
-          btn.onclick = () => { box.stop = !video.paused; box.stop ? video.pause() : video.play() }
-          btn.hidden = false
-          box.querySelector('picture')!.replaceWith(v)
-        }
-        v.play().catch(() => {})
-      }
-    }, { threshold: 0.5 })
-    document.querySelectorAll('[data-loop]').forEach(b => io.observe(b))
-  }
+  // Bench tabs: one panel at a time.
+  for (const t of document.querySelectorAll<HTMLInputElement>('[data-tab]'))
+    t.onchange = () => document.querySelectorAll('[data-panel]').forEach(p => p.classList.toggle('on', p.id === t.value))
 </script>

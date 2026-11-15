@@ -1,10 +1,49 @@
 import { defineCollection } from 'astro:content'
 import { glob } from 'astro/loaders'
 import { z } from 'astro/zod'
+import { CHECK, VERDICT } from './lib/site'
 
-// Open-source systems. One file = one strip on the home page, one case-study page at /work/<file>/,
-// and one entry in the résumé, profile.json and llms.txt. Facts come from 00_plan/PORTFOLIO_V6_CONTENT.md.
-// Text fields may use `backticks` for code; nothing else is parsed.
+// Allowed verdicts come from the word-and-tone tables in src/lib/site.ts (VERDICT and CHECK).
+const keys = (o: object) => Object.keys(o) as [string, ...string[]]
+
+// The hands-on demo on the home page's bench (src/components/Bench.astro). Measured states only, in order; the
+// control moves between them and nothing interpolates. Every step, answer and number is transcribed from the
+// system's figure, its quest file or the content inventory. No recorded answer text → the measured score.
+const demo = z.object({
+  tab: z.string(), // tab label, ≤ 2 words
+  prompt: z.string(), // the instruction, imperative, ≤ 6 words
+  hint: z.string().optional(), // beside the control until first use; default "Drag until it breaks" / "Pick one and see"
+  control: z.object({ kind: z.enum(['range', 'choice']), label: z.string(), low: z.string().optional(), high: z.string().optional() }),
+  stimulus: z.discriminatedUnion('kind', [
+    z.object({ kind: z.literal('quote'), label: z.string(), text: z.string() }),
+    z.object({ kind: z.literal('image'), src: z.string(), w: z.number(), h: z.number(), alt: z.string(), credit: z.string().optional() }),
+    z.object({ kind: z.literal('bar'), left: z.string(), right: z.string() }), // per step: split [left, right] counts
+  ]),
+  labels: z.object({ answer: z.string().default('The model'), check: z.string().default('My check'), metric: z.string().optional() }).default({}),
+  start: z.number().int().default(0), // the step shown first: always one where the model is not failing
+  steps: z.array(z.object({
+    label: z.string(), // short, under the control
+    name: z.string().optional(), // longer, beside the stimulus; defaults to label
+    // filter: a CSS filter on an image · split: the bar's two counts · level: 0–1, how much noise is drawn behind a
+    // quote (an ordinal illustration of the step, never printed as a number)
+    stimulus: z.object({ filter: z.string(), split: z.tuple([z.number(), z.number()]), level: z.number().min(0).max(1) }).partial().strict().optional(),
+    answer: z.string(), // what the model returned, or the measured score
+    verdict: z.enum(keys(VERDICT)).optional(), // shown as a word plus colour; omit only when nothing was judged
+    metric: z.string().optional(), // a measured number, on the highlighter
+    check: z.string(), // what the cheap check did
+    checkVerdict: z.enum(keys(CHECK)).optional(),
+  }).strict()).min(2), // strict: an unquoted comma in a YAML {…} row makes a stray key, so fail instead of dropping it
+  sample: z.string(),
+  limit: z.string(),
+}).strict().superRefine((d, ctx) => {
+  const s = d.steps[d.start]
+  if (!s) ctx.addIssue({ code: 'custom', message: `demo start ${d.start} is not a step` })
+  else if (s.verdict && VERDICT[s.verdict as keyof typeof VERDICT][1] === 'bad') ctx.addIssue({ code: 'custom', message: 'demo must start on a step where the model is not failing, so the visitor causes the failure' })
+})
+
+// Open-source systems. One file = one tile on /work/ (and on the home gallery when featured), one case-study page
+// at /work/<file>/, a tab on the home bench when it has a `demo`, and one entry in the résumé, profile.json and
+// llms.txt. Facts come from the content inventory. Text fields may use `backticks` for code; nothing else is parsed.
 const quests = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/quests' }),
   schema: z.object({
@@ -15,6 +54,7 @@ const quests = defineCollection({
     kicker: z.string(), // modality
     tagline: z.string(), // for the case-study <title>: "FieldNote — speech to a structured record"
     ask: z.string(), // one sentence: what you ask it
+    found: z.string(), // one line for the home systems index: what it found
     number: z.object({
       value: z.string(),
       what: z.string(), // unit and meaning
@@ -24,8 +64,11 @@ const quests = defineCollection({
     limit: z.string(), // shown in the same block as the number
     stack: z.array(z.string()),
     repo: z.string().optional(),
-    demo: z.boolean().default(false), // public/demos/<id>{.mp4,.jpg,-loop.mp4,-loop.jpg}
-    demoCredit: z.string().optional(),
+    featured: z.boolean().default(false), // eligible for the home gallery (newest four) and, with a demo, the bench
+    // public/demos/<id>{.jpg,.mp4}: screenshot + video; small: true when <id>-640.jpg exists for the gallery's srcset
+    media: z.object({ alt: z.string(), w: z.number(), h: z.number(), small: z.boolean().default(false) }).optional(),
+    demoCredit: z.string().optional(), // credit for the footage in the video
+    demo: demo.optional(),
     problem: z.string(),
     measured: z.array(z.string()),
     decisions: z.array(z.string()),
@@ -37,7 +80,7 @@ const quests = defineCollection({
 })
 
 // Day-job work. No client names, ever: "a regulated bank", not the bank's name.
-// Wording from 00_plan/PORTFOLIO_EVIDENCE.md only; status only where the evidence states one.
+// Wording from the career evidence file only; status only where the evidence states one.
 const work = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/work' }),
   schema: z.object({
@@ -51,4 +94,33 @@ const work = defineCollection({
   }),
 })
 
-export const collections = { quests, work }
+// Notes: one file = one page at /notes/<file>/. Both dates always show, so a backfilled note never pretends
+// it was written when the work happened. Body ≤ 500 words of markdown; every number must be in
+// the content inventory or the source named in the note's `sources` comment.
+const notes = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/notes' }),
+  schema: z.object({
+    title: z.string(),
+    workDate: z.coerce.date(), // when the work happened
+    writtenDate: z.coerce.date(), // when the note was written
+    type: z.enum(['measured', 'revision', 'reading', 'field', 'built']),
+    n: z.string().optional(), // the sample, in words
+    status: z.enum(['open', 'settled']),
+    question: z.string().optional(), // id of an open question in src/data/research.ts
+    system: z.string().optional(), // quest slug
+    summary: z.string(), // one line, for lists and RSS
+  }),
+})
+
+// Now: one file per dated entry. The home page prints the newest; /now/ keeps the rest below it.
+const now = defineCollection({
+  loader: glob({ pattern: '*.md', base: './src/content/now' }),
+  schema: z.object({
+    date: z.coerce.date(),
+    measuring: z.string(),
+    next: z.string(),
+    reading: z.string(),
+  }),
+})
+
+export const collections = { quests, work, notes, now }

@@ -12,36 +12,34 @@ export async function getStaticPaths() {
 const { q } = Astro.props as { q: CollectionEntry<'quests'> }
 const d = q.data
 const repo = repoUrl(q)
-const DEMO: Record<string, { w: number; h: number }> = {
-  'fieldnote-voice': { w: 1280, h: 800 },
-  'video-incident-intel': { w: 1280, h: 800 },
-  'listing-lens': { w: 1280, h: 800 },
-  'warehouseops-ai': { w: 1280, h: 670 },
-}
-const demo = d.demo ? DEMO[q.id] : undefined
+const demo = d.media
 const when = d.status === 'shipped' ? `Shipped ${fmtDate(d.date)}` : `Measured ${fmtDate(d.date)}`
 ---
 <Base title={`${d.title} — ${d.tagline} · ${profile.name}`} description={d.ask.replace(/`/g, '')}>
-  <main id="content" class="wrap">
+  <main id="content">
+    {demo && (
+      <section class="band b-inv cs-video" id="demo" aria-label="Demo">
+        <div class="wrap">
+        <video style={`view-transition-name: s-${q.id}`} controls playsinline preload="none" poster={`/demos/${q.id}.jpg`} width={demo.w} height={demo.h} src={`/demos/${q.id}.mp4`}>
+          <a href={`/demos/${q.id}.mp4`}>Download the demo video</a>
+        </video>
+        <p>The demo, recorded in the app. No sound.{d.demoCredit && <> {d.demoCredit}</>}</p>
+        </div>
+      </section>
+    )}
+
+    <div class="wrap">
     <header class="cs-head">
       <p class="kicker">{d.kicker} · {when}</p>
       {d.status === 'measuring' && <p class="s-status">{STATUS_MEASURING}</p>}
       <h1 style={`view-transition-name: t-${q.id}`}>{d.title}</h1>
       <p class="s-ask" set:html={md(d.ask)} />
+      <p class="stack">{d.stack.join(' · ')}</p>
       <ul class="links s-links">
         {repo && <li><a href={repo}>Repo on GitHub <span aria-hidden="true">↗</span></a></li>}
         {!repo && <li class="muted">No repo yet: this is a measurement, not a product.</li>}
       </ul>
     </header>
-
-    {demo && (
-      <section class="cs-video" id="demo" aria-label="Demo">
-        <video controls playsinline preload="none" poster={`/demos/${q.id}.jpg`} width={demo.w} height={demo.h} src={`/demos/${q.id}.mp4`}>
-          <a href={`/demos/${q.id}.mp4`}>Download the demo video</a>
-        </video>
-        <p>The demo, recorded in the app. No sound.{d.demoCredit && <> {d.demoCredit}</>}</p>
-      </section>
-    )}
 
     <section class="cs-sec" aria-labelledby="h-problem">
       <h2 id="h-problem">The problem</h2>
@@ -49,7 +47,7 @@ const when = d.status === 'shipped' ? `Shipped ${fmtDate(d.date)}` : `Measured $
     </section>
 
     <section class="cs-sec" aria-labelledby="h-measured">
-      <h2 id="h-measured">{q.id === 'warehouseops-ai' ? 'What I tested' : 'What I measured'}</h2>
+      <h2 id="h-measured">{d.number.measured ? 'What I measured' : 'What I tested'}</h2>
       <div class="cs-fig">
         <div class="prose">{d.measured.map(p => <p set:html={md(p)} />)}</div>
         <Evidence q={q} />
@@ -80,9 +78,10 @@ const when = d.status === 'shipped' ? `Shipped ${fmtDate(d.date)}` : `Measured $
         <ul>{d.open.map(p => <li set:html={md(p)} />)}</ul>
         <p>
           {repo ? <a href={repo}>Clone it from GitHub <span aria-hidden="true">↗</span></a> : <span class="muted">No repo yet.</span>}
-          {' · '}<a href="/#systems">All systems</a>
+          {' · '}<a href="/work/">All work</a>
         </p>
       </div>
     </section>
+    </div>
   </main>
 </Base>

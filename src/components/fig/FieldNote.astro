@@ -31,6 +31,6 @@ const say = (r: (typeof rows)[number]) =>
   <p class="axis">Signal-to-noise ratio, dB <span aria-hidden="true">→</span> noisier</p>
   <input class="step ctl" type="range" min="0" max={rows.length - 1} step="1" value={DEFAULT} style={`--n:${rows.length}`} aria-label="Noise level" aria-valuetext={`${rows[DEFAULT].label} dB`} hidden />
   <p class="vh" aria-live="polite" data-out>{say(rows[DEFAULT])}</p>
-  <p class="callout"><b>At −10 dB it invented:</b> “aisle four, bay seven” came back as “apartment 4 day care”.</p>
+  <p class="callout"><b>At −10 dB it invented:</b> <span class="said">“aisle four, bay seven”</span> came back as <span class="inv">“apartment 4 day care”.</span></p>
   <figcaption>Fields right, out of 6, as noise rises; one note in a synthetic voice.</figcaption>
 </figure>

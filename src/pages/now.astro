@@ -1,0 +1,29 @@
+---
+import { getCollection } from 'astro:content'
+import Base from '../layouts/Base.astro'
+import { profile } from '../data/profile'
+import { fmtDate, iso, md, sortNow } from '../lib/site'
+
+const entries = sortNow(await getCollection('now'))
+---
+<Base title={`Now · ${profile.name}`} description="What I’m measuring, what’s next, and what I’m reading. Dated, with earlier entries kept below.">
+  <main id="content" class="wrap">
+    <header class="cs-head">
+      <h1>Now</h1>
+      <p class="s-ask">What I’m measuring, what’s next and what I’m reading. Each entry is dated, and earlier ones stay below it.</p>
+    </header>
+    <ol class="dated now-all">
+      {entries.map(e => (
+        <li>
+          <p class="d"><time datetime={iso(e.data.date)}>{fmtDate(e.data.date)}</time></p>
+          <dl class="now-lines">
+            <div><dt>Measuring</dt><dd set:html={md(e.data.measuring)} /></div>
+            <div><dt>Next</dt><dd set:html={md(e.data.next)} /></div>
+            <div><dt>Reading</dt><dd set:html={md(e.data.reading)} /></div>
+          </dl>
+        </li>
+      ))}
+    </ol>
+    <p class="earlier">What these touch: <a href="/research/">the question and what’s open</a> · <a href="/notes/">notes</a>.</p>
+  </main>
+</Base>

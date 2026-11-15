@@ -2,19 +2,76 @@ import type { CollectionEntry } from 'astro:content'
 
 type Quest = CollectionEntry<'quests'>
 type Work = CollectionEntry<'work'>
+type Note = CollectionEntry<'notes'>
+type Now = CollectionEntry<'now'>
 
 export const sortQuests = (q: Quest[]) => [...q].sort((a, b) => a.data.order - b.data.order)
 export const sortWork = (w: Work[]) => [...w].sort((a, b) => a.data.order - b.data.order)
+// Newest work first; same day, newest written first, then by file name so the order never wobbles.
+export const sortNotes = (n: Note[]) =>
+  [...n].sort((a, b) => +b.data.workDate - +a.data.workDate || +b.data.writtenDate - +a.data.writtenDate || b.id.localeCompare(a.id))
+export const sortNow = (n: Now[]) => [...n].sort((a, b) => +b.data.date - +a.data.date)
 
 const IST = { timeZone: 'Asia/Kolkata' } as const
 export const fmtDate = (d: Date) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', ...IST })
 export const fmtMonth = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric', ...IST })
+export const iso = (d: Date) => d.toISOString().slice(0, 10)
 
-// Content strings may carry `code`; everything else is escaped. Use with set:html.
+// Content strings may carry `code` and [links](https://…); everything else is escaped. Use with set:html.
 export const md = (s: string) =>
   s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/`([^`]+)`/g, '<code>$1</code>')
-// Plain text for JSON and llms.txt.
-export const plain = (s: string) => s.replace(/`/g, '')
+    .replace(/\[([^\]]+)\]\((https:\/\/[^)\s"]+)\)/g, '<a href="$2">$1</a>')
+// Plain text for JSON, RSS and llms.txt.
+export const plain = (s: string) => s.replace(/`/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1')
 
 export const repoUrl = (q: Quest) => (q.data.repo ? `https://github.com/${q.data.repo}` : undefined)
-export const STATUS_MEASURING = 'In progress — measured, not built'
+export const STATUS_MEASURING = 'In progress: measured, not built'
+
+// Counts always come from the content folder, never typed by hand.
+const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
+export const word = (n: number) => WORDS[n] ?? String(n)
+export const cap = (s: string) => s[0].toUpperCase() + s.slice(1)
+export const tally = (q: Quest[]) => {
+  const shipped = q.filter(x => x.data.status === 'shipped').length
+  const measuring = q.length - shipped
+  return {
+    shipped, measuring,
+    line: `In 2026 I shipped ${word(shipped)} AI systems in the open${measuring ? `, with ${word(measuring)} more being measured` : ''}.`,
+  }
+}
+// Newest first.
+export const byDate = (q: Quest[]) => [...q].sort((a, b) => +b.data.date - +a.data.date)
+
+// Bench verdicts: the word shown and its tone (good = holds colour, bad = breaks colour). The content schema takes
+// its allowed values from these keys, so a new verdict is one line here. A model read-out that is bad, and a check
+// read-out that is not neutral (it refused something), are "loud": a solid block, the event the visitor causes.
+export const VERDICT = {
+  right: ['right', 'good'], invented: ['invented', 'bad'], lowered: ['lowered', 'neutral'], unsure: ['unsure', 'neutral'],
+  na: ['n/a', 'neutral'], level: ['level', 'neutral'], same: ['same', 'neutral'], below: ['below', 'bad'],
+} as const
+export const CHECK = {
+  pass: ['passes', 'neutral'], refuse: ['refuses', 'good'], route: ['routes', 'neutral'], strict: ['too strict', 'bad'],
+} as const
+type Step = { verdict?: string; checkVerdict?: string }
+export const modelLoud = (s: Step) => !!s.verdict && VERDICT[s.verdict as keyof typeof VERDICT][1] === 'bad'
+export const checkLoud = (s: Step) => !!s.checkVerdict && CHECK[s.checkVerdict as keyof typeof CHECK][1] !== 'neutral'
+// Bench tab order: demos where the model fails first, then demos where only the check refuses, then the rest;
+// newest first within each.
+export const failRank = (steps: Step[]) => (steps.some(modelLoud) ? 0 : steps.some(checkLoud) ? 1 : 2)
+
+export const NOTE_TYPE: Record<Note['data']['type'], string> = {
+  measured: 'Measured',
+  revision: 'Revision',
+  reading: 'Reading, not run',
+  field: 'Field note',
+  built: 'Built in the open',
+}
+
+// The site's sections, on every page.
+export const NAV = [
+  ['Work', '/work/'],
+  ['Findings', '/#findings'],
+  ['Notes', '/notes/'],
+  ['Research', '/research/'],
+  ['About', '/about/'],
+] as const

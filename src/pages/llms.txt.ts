@@ -1,33 +1,59 @@
 import { getCollection } from 'astro:content'
 import { profile } from '../data/profile'
-import { plain, repoUrl, sortQuests, sortWork } from '../lib/site'
+import { findings, openQuestions } from '../data/research'
+import { NOTE_TYPE, iso, plain, repoUrl, sortNotes, sortNow, sortQuests, sortWork, tally, word } from '../lib/site'
 
 // The llms.txt convention: a plain summary a language model can read in one fetch.
 export async function GET({ site }: { site: URL }) {
   const quests = sortQuests(await getCollection('quests'))
   const work = sortWork(await getCollection('work'))
+  const notes = sortNotes(await getCollection('notes'))
+  const [now] = sortNow(await getCollection('now'))
   const u = (p: string) => new URL(p, site).href
+  const t = tally(quests)
   const lines = [
     `# ${profile.name}`,
     '',
     `> ${profile.role}, ${profile.location}. ${profile.statement} ${profile.next}`,
     '',
+    `The question under all of it: ${profile.question}`,
+    '',
     ...profile.about,
+    t.line,
     '',
-    '## Work',
-    ...work.map(w => `- ${w.data.chapter === 'kyndryl' ? 'Kyndryl' : 'UPL'}: ${w.data.title}${w.data.status ? ` (${w.data.status})` : ''}${w.data.metric ? `. ${w.data.metric}` : ''}`),
+    `## Now (${iso(now.data.date)})`,
+    `- Measuring: ${plain(now.data.measuring)}`,
+    `- Next: ${plain(now.data.next)}`,
+    `- Reading: ${plain(now.data.reading)}`,
     '',
-    '## Open-source systems (four shipped, one measured but not built)',
+    '## What I have found so far',
+    ...findings.map(f => `- ${f.claim} ${f.kind === 'measured' ? `Measured: ${f.num}` : `Built in the open, not measured: ${f.num}`} ${plain(f.what)} Sample: ${f.n} Limit: ${f.limit} Note: ${u(`/notes/${f.note}/`)}`),
+    '',
+    '## Open questions',
+    ...openQuestions.map(o => `- ${o.q} ${o.why} What would answer it: ${o.answer} Status: ${o.status} (raised ${o.raised}).`),
+    '',
+    '## Notes (newest first; work date, then written date)',
+    ...notes.map(n => `- [${n.data.title}](${u(`/notes/${n.id}/`)}) · ${NOTE_TYPE[n.data.type]} · work ${iso(n.data.workDate)} · written ${iso(n.data.writtenDate)}`),
+    '',
+    `## Open-source systems (${word(t.shipped)} shipped, ${word(t.measuring)} measured but not built)`,
     ...quests.map(q => {
       const name = repoUrl(q) ? `[${q.data.title}](${repoUrl(q)})` : `${q.data.title} (in progress: measured, not built; no repo)`
       return `- ${name}: ${plain(q.data.resumeLine)} Limit: ${plain(q.data.limit)} Case study: ${u(`/work/${q.id}/`)}`
     }),
+    '',
+    '## Work',
+    ...work.map(w => `- ${w.data.chapter === 'kyndryl' ? 'Kyndryl' : 'UPL'}: ${w.data.title}${w.data.status ? ` (${w.data.status})` : ''}${w.data.metric ? `. ${w.data.metric}` : ''}`),
     '',
     '## Awards, events and education',
     ...profile.awards.map(a => `- ${a.title} (${a.when})`),
     ...profile.education.map(e => `- ${e.title}, ${e.org} (${e.when})`),
     '',
     '## Links',
+    `- [Work: every system](${u('/work/')})`,
+    `- [Research](${u('/research/')})`,
+    `- [Notes](${u('/notes/')}) ([RSS](${u('/notes/rss.xml')}))`,
+    `- [Now](${u('/now/')})`,
+    `- [Career, awards and education](${u('/about/')})`,
     `- [Résumé](${u('/resume/')})`,
     `- [Profile JSON](${u('/profile.json')})`,
     `- [GitHub](${profile.github})`,

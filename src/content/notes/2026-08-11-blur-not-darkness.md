@@ -1,0 +1,27 @@
+---
+title: "Blur breaks a photo listing; darkness doesn’t"
+workDate: 2026-08-11
+writtenDate: 2026-11-15
+type: measured
+n: "One photo for blur and darkness; three photos for the visible flag"
+status: open
+question: q-sharpness
+system: listing-lens
+summary: "Brand confidence fell from 0.99 to 0.10 on a blurred photo and held at 0.98 at 12% brightness. A per-field visible flag kept unseeable specs unconfirmed on 3 of 3 photos."
+---
+
+Blur broke extraction from a photo and darkness didn't: on one bottle photo, brand confidence fell from 0.99 to 0.10 when blurred and held at 0.98 at 12% brightness. A per-field `visible_in_photo` flag kept capacity and waterproofing unconfirmed on 3 of 3 photos. Both came from three Creative Commons product photos (a bottle, a backpack, a grinder) run through the live model before I wrote Listing Lens, asking it to fill a field list.
+
+Asking for a `visible_in_photo` flag on every field, not just a value, stopped it inventing specs. Capacity and waterproofing, which a photo almost never proves, came back unconfirmed on all three photos. The backpack's brand came back "Unknown" at 0.10 instead of a guessed name.
+
+The two ways a rushed phone photo goes wrong don't hurt equally. On the bottle photo:
+
+- Original: brand "Niksun" at 0.99
+- Heavily blurred: brand "Unknown" at 0.10
+- 12% brightness: brand "Niksun" at 0.98
+
+Darkness barely moved it. Blur destroyed the brand. On that field the model did lower its confidence; whether it does on the other blurred fields wasn't measured, because only the brand was scored.
+
+Blur is also cheap to catch before the call. Laplacian-variance sharpness was 3,864 on the original, 1.6 blurred and 56.7 dark, so the app's local gate checks sharpness, not exposure.
+
+**Limit.** One photo for blur and darkness, with synthetic Gaussian blur rather than real camera shake. The gate's floor of 200 is a placeholder from these three photos. By its own numbers it would refuse the dark photo, which read fine, and it does refuse a real, usable sample (the grinder, 149.5). The visible flag is the model's own report, not ground truth.

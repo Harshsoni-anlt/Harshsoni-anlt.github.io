@@ -1,23 +1,81 @@
 ---
+import { getCollection } from 'astro:content'
 import Base from '../layouts/Base.astro'
+import Finding from '../components/Finding.astro'
 import { profile } from '../data/profile'
-import { research, KIND, KIND_NOTE } from '../data/research'
-import { md } from '../lib/site'
+import { research, KIND, KIND_NOTE, findings, openQuestions, wrongIf, reading, why } from '../data/research'
+import { fmtDate, md, sortNotes } from '../lib/site'
+
+const notes = sortNotes(await getCollection('notes'))
+const slug = (s: string) => s.replace(/\W+/g, '-').toLowerCase()
 ---
-<Base title={`What I’ve studied — measured, applied, read · ${profile.name}`} description="Research by area, each item labelled for what it is: measured, applied at work, built in the open, or read about. Every measured item says whether a script or a table backs it, and states its limit.">
-  <main id="content" class="wrap">
-    <header class="cs-head">
-      <p class="kicker">Research</p>
-      <h1>What I’ve studied</h1>
-      <p class="s-ask">By area. Each item is labelled for what it is, and every measured one gives its number, how it was measured and its limit.</p>
-      <dl class="kinds">
-        {(Object.keys(KIND) as (keyof typeof KIND)[]).map(k => <div><dt class:list={['r-kind', k]}>{KIND[k]}</dt><dd>{KIND_NOTE[k]}</dd></div>)}
-      </dl>
+<Base title={`Research: one question I keep testing · ${profile.name}`} description={`${profile.question} What I’ve measured against it, what’s open, what would show it wrong, and everything I’ve studied by area.`}>
+  <main id="content">
+    <header class="band b-accent r-head">
+      <div class="wrap cs-head">
+        <p class="kicker">Research</p>
+        <h1 class="q-title">{profile.question}</h1>
+        <p class="s-ask">One question I keep testing. Each system stands alone; what they share is the question.</p>
+      </div>
     </header>
+    <div class="wrap">
+
+    <section class="cs-sec" id="why" aria-labelledby="h-why">
+      <h2 id="h-why">Why this question</h2>
+      <div class="prose">{why.map(p => <p>{p}</p>)}</div>
+    </section>
+
+    <section class="cs-sec" id="measured" aria-labelledby="h-measured">
+      <h2 id="h-measured">What has been measured</h2>
+      <div>{findings.map(f => <Finding f={f} />)}</div>
+    </section>
+
+    <section class="cs-sec" id="open" aria-labelledby="h-open">
+      <h2 id="h-open">What is open</h2>
+      <ol class="dated">
+        {openQuestions.map(o => {
+          const touching = notes.filter(n => n.data.question === o.id)
+          return (
+            <li id={o.id}>
+              <p class="d"><time datetime={o.raised}>{fmtDate(new Date(o.raised))}</time><span class="st">{o.status}</span></p>
+              <div class="oq">
+                <h3>{o.q}</h3>
+                <p class="muted">{o.why}</p>
+                <p><b>What would answer it:</b> {o.answer}</p>
+                {touching.length > 0 && <p class="oq-notes">Notes: {touching.map((n, i) => <>{i > 0 && ' · '}<a href={`/notes/${n.id}/`}>{n.data.title}</a></>)}</p>}
+              </div>
+            </li>
+          )
+        })}
+      </ol>
+    </section>
+
+    <section class="cs-sec" id="wrong" aria-labelledby="h-wrong">
+      <h2 id="h-wrong">What would show it wrong</h2>
+      <div class="prose"><ul>{wrongIf.map(w => <li>{w}</li>)}</ul></div>
+    </section>
+
+    <section class="cs-sec" id="reading" aria-labelledby="h-reading">
+      <h2 id="h-reading">Reading, not run</h2>
+      <div class="prose">
+        <ul>{reading.map(r => <li><b>{r.title}</b> {r.line}</li>)}</ul>
+        <p class="muted">Nothing here is my measurement. One model I read about, d1-3B, I then ran: <a href="/notes/2026-10-30-decision-models/">the note on decision models</a>.</p>
+      </div>
+    </section>
+
+    <section class="cs-sec by-area" id="by-area" aria-labelledby="h-by-area">
+      <h2 id="h-by-area">Everything I’ve studied, by area</h2>
+      <div>
+        <p class="s-ask">Each item is labelled for what it is, and every measured one gives its number, how it was measured and its limit.</p>
+        <dl class="kinds">
+          {(Object.keys(KIND) as (keyof typeof KIND)[]).map(k => <div><dt class:list={['r-kind', k]}>{KIND[k]}</dt><dd>{KIND_NOTE[k]}</dd></div>)}
+        </dl>
+      </div>
+    </section>
     {research.map(a => (
-      <section class="area" aria-labelledby={`a-${a.area.replace(/\W+/g, '-').toLowerCase()}`}>
+      <section class="area" aria-labelledby={`a-${slug(a.area)}`}>
         <div>
-          <h2 id={`a-${a.area.replace(/\W+/g, '-').toLowerCase()}`}>{a.area}</h2>
+          <h3 id={`a-${slug(a.area)}`}>{a.area}</h3>
           {a.note && <p class="note">{a.note}</p>}
         </div>
         <ul class="r-items">
@@ -40,6 +98,6 @@ import { md } from '../lib/site'
         </ul>
       </section>
     ))}
-    <p class="earlier">Earlier work: data-science learning projects from 2021, on <a href={profile.github}>GitHub</a>.</p>
+    </div>
   </main>
 </Base>

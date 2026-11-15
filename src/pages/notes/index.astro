@@ -1,0 +1,28 @@
+---
+import { getCollection } from 'astro:content'
+import Base from '../../layouts/Base.astro'
+import { profile } from '../../data/profile'
+import { NOTE_TYPE, fmtDate, iso, sortNotes } from '../../lib/site'
+
+const notes = sortNotes(await getCollection('notes'))
+---
+<Base title={`Notes · ${profile.name}`} description="Dated notes on when a model invents instead of saying it can’t tell: measurements, revisions, reading and things found while building.">
+  <main id="content" class="wrap">
+    <header class="cs-head">
+      <h1>Notes</h1>
+      <p class="s-ask">Short, dated notes against one question: {profile.question[0].toLowerCase() + profile.question.slice(1)}</p>
+      <p class="muted">Dated by when the work happened; each note also says when it was written. <a href="/notes/rss.xml">RSS</a></p>
+    </header>
+    <ol class="dated note-list all">
+      {notes.map(n => (
+        <li><a href={`/notes/${n.id}/`}>
+          <time class="d" datetime={iso(n.data.workDate)}>{fmtDate(n.data.workDate)}</time>
+          <span>
+            <span class="r-kind">{NOTE_TYPE[n.data.type]}</span> <span class="t">{n.data.title}</span>
+            <span class="sum">{n.data.summary.replace(/`/g, '')}</span>
+          </span>
+        </a></li>
+      ))}
+    </ol>
+  </main>
+</Base>

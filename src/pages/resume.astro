@@ -2,7 +2,7 @@
 import { getCollection } from 'astro:content'
 import Base from '../layouts/Base.astro'
 import { profile } from '../data/profile'
-import { fmtDate, plain, sortQuests, sortWork } from '../lib/site'
+import { fmtDate, plain, sortQuests, sortWork, tally } from '../lib/site'
 
 const quests = sortQuests(await getCollection('quests'))
 const work = sortWork(await getCollection('work'))
@@ -22,7 +22,7 @@ const jobs = profile.experience.map(e => ({ ...e, items: work.filter(w => w.data
 
     <section>
       <h2>Summary</h2>
-      {profile.about.map(p => <p>{p}</p>)}
+      {[...profile.about, tally(quests).line].map(p => <p>{p}</p>)}
     </section>
 
     <section>

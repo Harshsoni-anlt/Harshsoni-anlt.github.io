@@ -6,6 +6,7 @@ date: 2026-08-01
 kicker: Video
 tagline: questions over camera footage
 ask: Ask camera footage a plain-English question. You write the checks, a question plus the shape of answer you expect, and every answer cites the frame it came from.
+found: "Sampling removes 96.5% of frames on any footage; the motion filter’s share depends on the footage, 10–88% by clip."
 number:
   value: "17 of 1,446"
   what: frames reached the model. Sampling to 1 fps removes 96.5% on any footage; a local motion filter then removed 66% of the rest, 10–88% by clip.
@@ -13,7 +14,23 @@ number:
 limit: "The filter’s saving depends on the footage: 10% on continuous action, 88% on a mostly still aisle. Four clips can’t predict yours."
 stack: [Gemini Flash-Lite, OpenCV, numpy, SQLite, FastAPI, React, TypeScript]
 repo: Harshsoni-anlt/video-incident-intel
-demo: true
+featured: true
+media: { w: 1280, h: 800, small: true, alt: "Video Incident Intelligence: warehouse footage with flagged moments on a timeline, a plain-English question answered with timestamps, and the evidence frames" }
+# Bench demo: the per-clip frame counts in src/components/fig/Video.astro (README "Measured on real footage").
+# Nothing about answers was measured per clip, so no step carries a verdict.
+demo:
+  tab: Camera frames
+  prompt: Pick a clip.
+  control: { kind: choice, label: Clip }
+  stimulus: { kind: bar, left: sent to the model, right: dropped by the motion filter }
+  labels: { answer: Sent to the model, check: Motion filter, metric: Filter removed }
+  steps:
+    - { label: Collision, stimulus: { split: [2, 14] }, answer: 2 of 451 frames., metric: 88%, check: Drops 14 of the 16 frames sampled at 1 fps. }
+    - { label: Pickup, name: Box pickup, stimulus: { split: [3, 11] }, answer: 3 of 418 frames., metric: 79%, check: Drops 11 of the 14 frames sampled at 1 fps. }
+    - { label: Fire, stimulus: { split: [3, 7] }, answer: 3 of 277 frames., metric: 70%, check: Drops 7 of the 10 frames sampled at 1 fps. }
+    - { label: Near-miss, stimulus: { split: [9, 1] }, answer: 9 of 300 frames., metric: 10%, check: Drops 1 of the 10 frames sampled at 1 fps. }
+  sample: 4 synthetic warehouse clips, 1080p at 30 fps; the counts are a table in the README.
+  limit: "The filter’s saving depends on the footage: 10% on continuous action, 88% on a mostly still aisle. Four clips can’t predict yours."
 demoCredit: The footage in the demo is from a public synthetic warehouse dataset, credited in the repo’s README.
 problem: Cameras record everything and answer nothing. Footage gets watched once, after something has already gone wrong. Ten hours at 30 fps is about 1.1 million frames, far more than a free-tier model will take.
 measured:

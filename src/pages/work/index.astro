@@ -1,0 +1,36 @@
+---
+// Every system, shipped first and then in progress, newest first within each, in the home gallery's tile.
+import { getCollection } from 'astro:content'
+import Base from '../../layouts/Base.astro'
+import Tile from '../../components/Tile.astro'
+import { profile } from '../../data/profile'
+import { byDate, tally } from '../../lib/site'
+
+const quests = byDate(await getCollection('quests'))
+const groups = [
+  { id: 'shipped', title: 'Shipped', items: quests.filter(q => q.data.status === 'shipped') },
+  { id: 'in-progress', title: 'In progress', items: quests.filter(q => q.data.status !== 'shipped') },
+].filter(g => g.items.length)
+const { line } = tally(quests)
+---
+<Base title={`Work · ${profile.name}`} description={`Every open-source system, each with its case study, measured number, sample and limit. ${line}`}>
+  <main id="content">
+    <div class="wrap">
+      <header class="cs-head">
+        <p class="kicker">Work</p>
+        <h1>Every system, newest first</h1>
+        <p class="s-ask">{line} Each stands alone, with its own case study: what it measured, the sample, and the limit.</p>
+      </header>
+    </div>
+    <div class="band b-inv work-band">
+      <div class="wrap">
+        {groups.map(g => (
+          <section class:list={['work-group', { minor: g.id === 'in-progress' }]} id={g.id} aria-labelledby={`h-${g.id}`}>
+            <h2 id={`h-${g.id}`} class="label">{g.title} ({g.items.length})</h2>
+            <ol class="gallery">{g.items.map(q => <Tile q={q} />)}</ol>
+          </section>
+        ))}
+      </div>
+    </div>
+  </main>
+</Base>

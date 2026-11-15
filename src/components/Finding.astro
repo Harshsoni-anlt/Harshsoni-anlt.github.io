@@ -1,0 +1,48 @@
+---
+// One finding: the claim, the number (highlighted only when measured) with its sample, the limit, links to the
+// note and the system. As a row (/research/, optionally with the system's figure beside it), or with `tile` the
+// home page's uniform number-led tile. Either way the number, its sample and its limit sit in one evidence block.
+import { getEntry } from 'astro:content'
+import Figure from './Figure.astro'
+import { KIND, type Finding } from '../data/research'
+import { md } from '../lib/site'
+
+interface Props { f: Finding; fig?: boolean; tile?: boolean }
+const { f, fig = false, tile = false } = Astro.props
+const sys = await getEntry('quests', f.system)
+if (!sys) throw new Error(`Finding ${f.id}: no system ${f.system}`)
+const measured = f.kind === 'measured'
+const showFig = fig && f.fig
+---
+{tile ? (
+  <article class="finding tile" id={f.id} aria-labelledby={`h-${f.id}`}>
+    <p class="kicker">{f.topic} · <span class:list={['f-kind', f.kind]}>{KIND[f.kind]}</span></p>
+    <div class="evidence">
+      <p class:list={['num', { plain: !measured }]}>{measured ? <mark>{f.num}</mark> : f.num}</p>
+      <h3 id={`h-${f.id}`}>{f.claim}</h3>
+      <p class="ev-cap"><span class="ev-n">{f.n}</span> <span class="limit"><b>Limit:</b> {f.limit}</span></p>
+    </div>
+    <ul class="links f-links">
+      <li><a href={`/notes/${f.note}/`}>The note<span class="vh">: {f.topic}</span></a></li>
+      <li><a href={`/work/${f.system}/`}>{sys.data.title} <span aria-hidden="true">→</span></a></li>
+    </ul>
+  </article>
+) : (
+  <article class:list={['finding', { 'has-fig': showFig }]} id={f.id} aria-labelledby={`h-${f.id}`}>
+    <div class="f-text">
+      <p class="kicker">{f.topic} · <span class:list={['f-kind', f.kind]}>{KIND[f.kind]}</span></p>
+      <h3 id={`h-${f.id}`}>{f.claim}</h3>
+      <div class="evidence">
+        <p class:list={['num', { plain: !measured }]}>{measured ? <mark>{f.num}</mark> : f.num}</p>
+        <p class="ev-what" set:html={md(f.what)} />
+        <p class="ev-n">{f.n}</p>
+        <p class="limit"><b>Limit:</b> {f.limit}</p>
+      </div>
+      <ul class="links f-links">
+        <li><a href={`/notes/${f.note}/`}>The note<span class="vh">: {f.topic}</span></a></li>
+        <li><a href={`/work/${f.system}/`}>{sys.data.title} <span aria-hidden="true">→</span></a></li>
+      </ul>
+    </div>
+    {showFig && <div class="f-fig"><Figure id={f.system} /></div>}
+  </article>
+)}

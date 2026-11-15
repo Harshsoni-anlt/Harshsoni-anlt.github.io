@@ -1,10 +1,11 @@
-// Every fact here traces to 00_plan/PORTFOLIO_EVIDENCE.md (career) or 00_plan/PORTFOLIO_V6_CONTENT.md.
-// No client names, no phone number, nothing about freelancing.
+// Every fact here traces to the career evidence file (career) or the content inventory.
+// No client names, no phone number.
 export const profile = {
   name: 'Harsh Soni',
   role: 'Forward Deployed Engineer at Kyndryl',
   location: 'Bengaluru',
   statement: 'I make AI work inside real businesses, and build it to say when it doesn’t know.',
+  question: 'When does a model invent instead of saying it can’t tell, and can a cheap check outside the model catch it first?',
   next: 'Next: FDE, AI engineer or AI architect, building with frontier AI.',
   description:
     'Forward Deployed Engineer at Kyndryl, Bengaluru. I make AI work inside real businesses, and build it to say when it doesn’t know.',
@@ -16,7 +17,7 @@ export const profile = {
   about: [
     'I build, ship and architect AI systems: over five years in data and AI, counting internships from December 2020, during my Master of Analytics at the Tata Institute of Social Sciences (TISS), Mumbai.',
     'At Kyndryl I work with clients to turn business problems into AI solution architectures, take on RFQs, proposals and consulting, and take the work from proof of concept to production. At UPL, as a data scientist for four years, I won a UPL OpenAg Award for my demand-forecasting work.',
-    'In 2026 I shipped four AI systems in the open, with a fifth being measured.',
+    // The count line ("In 2026 I shipped …") is added from the content folder by tally() in src/lib/site.ts.
   ],
 
   experience: [
@@ -97,6 +98,6 @@ export const profile = {
     },
   ],
 
-  // "running" removed: unconfirmed (PORTFOLIO_V6_CONTENT.md §5 item 5).
+  // "running" removed: unconfirmed (the content inventory §5 item 5).
   footer: 'Harsh Soni, Bengaluru. Off the clock: road trips from Kerala to Braj.',
 } as const

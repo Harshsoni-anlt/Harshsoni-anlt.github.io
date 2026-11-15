@@ -6,6 +6,7 @@ date: 2026-07-26
 kicker: Agents
 tagline: answers from your own warehouse data
 ask: Ask about stock, equipment, safety or demand in plain language, or upload your own CSVs and it answers about your warehouse. Stock figures come from SQL rows, not from the model.
+found: "Stock answers come from your SQL rows; a scanned PDF it can’t read is flagged, not reported as a success."
 number:
   value: "29"
   what: routing regression tests pin the traps a substring router fell into.
@@ -14,7 +15,8 @@ number:
 limit: There is no OCR in this stack. Scanned PDFs don’t extract, and the app says so instead of reporting success.
 stack: [LangGraph, MCP, Groq or Ollama, ChromaDB, SQLite, FastAPI, React]
 repo: Harshsoni-anlt/warehouseops-ai
-demo: true
+featured: true
+media: { w: 1280, h: 670, small: true, alt: "WarehouseOps AI: the assistant answering which items are below reorder point, from the inventory agent, with the source data one click away" }
 problem: Most AI demos die the moment they meet a customer’s data. A warehouse team needs inventory, equipment, safety and forecasting answers that come from its own records, not from what a model guesses.
 measured:
   - This was the first project, built before I started measuring first. The intent router matched keywords as substrings, so “Acme Steel Bolts” matched `bol` (bill of lading) and stock questions were answered by the document agent. I replaced it with whole-word weighted scoring, and 29 regression tests pin the traps.
