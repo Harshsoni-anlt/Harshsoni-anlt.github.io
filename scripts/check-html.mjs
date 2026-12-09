@@ -245,7 +245,7 @@ if (!/OCR[\s\S]*?Applied at work/.test(rt)) fail('/research/: OCR is no longer "
 // 5b. Figures on hold (a number is shown only when a visitor can re-run it from the repo). None may appear on a page
 //     this check owns. They are also listed, without failing, for the pages built from files it does not own: the
 //     project pages and the notes, whose text is kept as written until the hold is settled.
-const HELD = /6\/6|[−-]\s?(5|10) dB|apartment 4 day care|0\.(99|10|98)(?!\d)|0\.897|0\.877|96\.5%|17 of 1,446|(?<![\d.])(68|66|10|88)%(?! accuracy)|\b(29|45) [a-z ]*tests/g
+const HELD = new RegExp((await import('../src/lib/site.ts')).HELD.source, 'g') // one list, kept in src/lib/site.ts
 const handedOn = []
 if (quests.some(q => q.hold)) for (const f of files.filter(f => /\.(html|json|txt|xml)$/.test(f))) {
   const name = f.replace(DIST, '/'), raw = read(f)
