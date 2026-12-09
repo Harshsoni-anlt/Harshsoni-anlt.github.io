@@ -14,7 +14,7 @@ export async function GET({ site }: { site: URL }) {
   const lines = [
     `# ${profile.name}`,
     '',
-    `> ${profile.role}, ${profile.location}. ${profile.statement} ${profile.next}`,
+    `> ${profile.role}, ${profile.location}. ${profile.statement}`,
     '',
     `The question under all of it: ${profile.question}`,
     '',

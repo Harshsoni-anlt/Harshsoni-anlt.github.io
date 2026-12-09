@@ -6,7 +6,6 @@ export const profile = {
   location: 'Bengaluru',
   statement: 'I make AI work inside real businesses, and build it to say when it doesn’t know.',
   question: 'When does a model invent instead of saying it can’t tell, and can a cheap check outside the model catch it first?',
-  next: 'Next: FDE, AI engineer or AI architect, building with frontier AI.',
   description:
     'Forward Deployed Engineer at Kyndryl, Bengaluru. I make AI work inside real businesses, and build it to say when it doesn’t know.',
   email: 'harshsoni.hsw@gmail.com',
