@@ -1,10 +1,14 @@
 ---
 import { getCollection, type CollectionEntry } from 'astro:content'
 import Base from '../../layouts/Base.astro'
+import Bench from '../../components/Bench.astro'
 import Evidence from '../../components/Evidence.astro'
 import Figure from '../../components/Figure.astro'
+import HeroCard from '../../components/HeroCard.astro'
+import record from '../../data/hero-note.json'
 import { profile } from '../../data/profile'
-import { fmtDate, md, repoUrl, sortQuests, STATUS_MEASURING } from '../../lib/site'
+import { md, repoUrl, sortQuests, STATUS_MEASURING } from '../../lib/site'
+import '../../styles/project.css'
 
 export async function getStaticPaths() {
   return sortQuests(await getCollection('quests')).map(q => ({ params: { slug: q.id }, props: { q } }))
@@ -12,76 +16,122 @@ export async function getStaticPaths() {
 const { q } = Astro.props as { q: CollectionEntry<'quests'> }
 const d = q.data
 const repo = repoUrl(q)
-const demo = d.media
-const when = d.status === 'shipped' ? `Shipped ${fmtDate(d.date)}` : `Measured ${fmtDate(d.date)}`
+
+// On hold: a system's numbers wait for a re-run from its repo. Until then this page shows no measured number, no
+// chart and no sentence that quotes one; the home row's plain fact stands in. A demo marked `verified` re-runs
+// from the repo, so it stays. The rule is blunt on purpose: a list item with any figure in it is left out, apart
+// from names and settings (a sample rate, a frame rate, a licence, a chip, a dataset).
+// HELD copies the pattern in scripts/check-html.mjs, which stays the backstop; share one constant if a third
+// place needs it.
+const HELD = /6\/6|[−-]\s?(5|10|15) dB|apartment 4 day care|0\.(99|10|98)(?!\d)|0\.897|0\.877|\d+(\.\d+)?%|\b\d+ of \d+\b|\b\w+ (synthetic )?conditions\b|\b\d+ [a-z ]*tests\b/
+const NAMES = /16 kHz|\d+ fps|Apache-2\.0|M1 Pro|Banking77/g
+const ok = (s: string) => !d.hold || !HELD.test(s)
+const keep = (list: string[]) => list.filter(s => ok(s) && (!d.hold || !/\d/.test(s.replace(NAMES, ''))))
+
+// The record card is one real FieldNote run, the same one as the home page's first screen.
+const card = q.id === 'fieldnote-voice'
+const windows = card ? record.fields.filter(f => f.heard) : []
+const s = (n: number) => n.toFixed(1)
+const demoOk = d.demo && (!d.hold || d.demo.verified)
+
+const sections = [
+  ['decisions', 'Decisions', keep(d.decisions)],
+  ['limits', 'Limits', keep(d.limits)],
+  ['open', 'Next', keep(d.open)],
+] as const
+const bug = keep([`${d.bug.title} ${d.bug.story}`]).length > 0
 ---
-<Base title={`${d.title} — ${d.tagline} · ${profile.name}`} description={d.ask.replace(/`/g, '')}>
-  <main id="content">
-    {demo && (
-      <section class="band b-inv cs-video" id="demo" aria-label="Demo">
-        <div class="wrap">
-        <video style={`view-transition-name: s-${q.id}`} controls playsinline preload="none" poster={`/demos/${q.id}.jpg`} width={demo.w} height={demo.h} src={`/demos/${q.id}.mp4`}>
-          <a href={`/demos/${q.id}.mp4`}>Download the demo video</a>
-        </video>
-        <p>The demo, recorded in the app. No sound.{d.demoCredit && <> {d.demoCredit}</>}</p>
+<Base title={`${d.title} — ${d.tagline} · ${profile.name}`} description={d.home.line}>
+  <main id="content" class="wrap pj">
+    <header class="cs-head pj-head">
+      <div class="pj-say">
+        <p class="kicker">{d.kicker}{d.home.kind && <> · {d.home.kind}</>}</p>
+        <h1 style={`view-transition-name: t-${q.id}`}>{d.title}</h1>
+        <p class="s-ask">{d.home.line}</p>
+        <p class="pj-fact">{d.home.fact}</p>
+        {d.status === 'measuring' && <p class="s-status">{STATUS_MEASURING}</p>}
+      </div>
+      {card ? <HeroCard /> : d.media && (
+        <figure class="pj-shot">
+          <video class="frame" style={`view-transition-name: s-${q.id}`} controls playsinline preload="none" poster={`/demos/${q.id}.jpg`} width={d.media.w} height={d.media.h} src={`/demos/${q.id}.mp4`} aria-label={d.media.alt}>
+            <a href={`/demos/${q.id}.mp4`}>Download the demo video</a>
+          </video>
+          <figcaption>The app’s own screen, recorded on sample data. No sound.{d.demoCredit && <> {d.demoCredit}</>}</figcaption>
+        </figure>
+      )}
+    </header>
+
+    <section class="cs-sec" aria-labelledby="h-what">
+      <h2 id="h-what">What it does</h2>
+      <div class="prose">
+        {ok(d.ask) && <p class="pj-lead" set:html={md(d.ask)} />}
+        {ok(d.problem) && <p set:html={md(d.problem)} />}
+      </div>
+    </section>
+
+    {windows.length > 0 && (
+      <section class="cs-sec" aria-labelledby="h-heard">
+        <h2 id="h-heard">Where it heard each value</h2>
+        <div class="prose">
+          <table class="pj-win">
+            <caption class="vh">The stretch of audio returned for each value in the record above</caption>
+            <thead><tr><th scope="col">Field</th><th scope="col">Value</th><th scope="col">Audio, seconds</th></tr></thead>
+            <tbody>{windows.map(f => <tr><th scope="row">{f.label}</th><td>{f.value}</td><td>{s(f.start_s)} to {s(f.end_s)}</td></tr>)}</tbody>
+          </table>
+          <p><b>Limit:</b> these are the windows as the model returned them for that note, {s(record.audio_seconds)} seconds long. Two are loose: the first runs past its phrase, and the second catches only the end of its phrase. A window points you to roughly the right place; it is not a precise cut.</p>
         </div>
       </section>
     )}
 
-    <div class="wrap">
-    <header class="cs-head">
-      <p class="kicker">{d.kicker} · {when}</p>
-      {d.status === 'measuring' && <p class="s-status">{STATUS_MEASURING}</p>}
-      <h1 style={`view-transition-name: t-${q.id}`}>{d.title}</h1>
-      <p class="s-ask" set:html={md(d.ask)} />
-      <p class="stack">{d.stack.join(' · ')}</p>
-      <ul class="links s-links">
-        {repo && <li><a href={repo}>Repo on GitHub <span aria-hidden="true">↗</span></a></li>}
-        {!repo && <li class="muted">No repo yet: this is a measurement, not a product.</li>}
-      </ul>
-    </header>
+    {card && d.media && (
+      <section class="cs-sec" aria-labelledby="h-demo">
+        <h2 id="h-demo">In the app</h2>
+        <figure class="pj-shot">
+          <video class="frame" controls playsinline preload="none" poster={`/demos/${q.id}.jpg`} width={d.media.w} height={d.media.h} src={`/demos/${q.id}.mp4`} aria-label={d.media.alt}>
+            <a href={`/demos/${q.id}.mp4`}>Download the demo video</a>
+          </video>
+          <figcaption>The app’s own screen, recorded on a sample note. No sound.{d.demoCredit && <> {d.demoCredit}</>}</figcaption>
+        </figure>
+      </section>
+    )}
 
-    <section class="cs-sec" aria-labelledby="h-problem">
-      <h2 id="h-problem">The problem</h2>
-      <div class="prose"><p set:html={md(d.problem)} /></div>
-    </section>
+    {d.hold ? demoOk && (
+      <section class="cs-sec" aria-labelledby="h-measured">
+        <h2 id="h-measured">What you can re-run</h2>
+        <Bench systems={[q]} level={3} link={false} />
+      </section>
+    ) : (
+      <section class="cs-sec" aria-labelledby="h-measured">
+        <h2 id="h-measured">{d.number.measured ? 'What I measured' : 'What I tested'}</h2>
+        <div class="cs-fig">
+          <div class="prose">{d.measured.map(p => <p set:html={md(p)} />)}</div>
+          <Evidence q={q} />
+          <Figure id={q.id} full />
+        </div>
+      </section>
+    )}
 
-    <section class="cs-sec" aria-labelledby="h-measured">
-      <h2 id="h-measured">{d.number.measured ? 'What I measured' : 'What I tested'}</h2>
-      <div class="cs-fig">
-        <div class="prose">{d.measured.map(p => <p set:html={md(p)} />)}</div>
-        <Evidence q={q} />
-        <Figure id={q.id} full />
-      </div>
-    </section>
+    {sections.map(([id, head, items]) => items.length > 0 && (
+      <section class="cs-sec" id={id} aria-labelledby={`h-${id}`}>
+        <h2 id={`h-${id}`}>{head}</h2>
+        <div class="prose"><ul>{items.map(p => <li set:html={md(p)} />)}</ul></div>
+      </section>
+    ))}
 
-    <section class="cs-sec" aria-labelledby="h-decisions">
-      <h2 id="h-decisions">Decisions</h2>
-      <div class="prose"><ul>{d.decisions.map(p => <li set:html={md(p)} />)}</ul></div>
-    </section>
+    {bug && (
+      <section class="cs-sec" aria-labelledby="h-bug">
+        <h2 id="h-bug">One bug</h2>
+        <div class="prose"><p><b>{d.bug.title}.</b> <span set:html={md(d.bug.story)} /></p></div>
+      </section>
+    )}
 
-    <section class="cs-sec" aria-labelledby="h-bug">
-      <h2 id="h-bug">The bug that taught me something</h2>
+    <section class="cs-sec" aria-labelledby="h-repo">
+      <h2 id="h-repo">Repo</h2>
       <div class="prose">
-        <p><b>{d.bug.title}.</b> <span set:html={md(d.bug.story)} /></p>
+        {repo ? <p><a href={repo}><span class="link">{repo.replace('https://', '')}</span></a></p> : <p class="muted">No repo yet: this is a measurement, not a product.</p>}
+        <p class="stack">{d.stack.join(' · ')}</p>
+        <p><a href="/work/"><span class="link">All work</span></a></p>
       </div>
     </section>
-
-    <section class="cs-sec" id="limits" aria-labelledby="h-limits">
-      <h2 id="h-limits">Limits</h2>
-      <div class="prose"><ul>{d.limits.map(p => <li set:html={md(p)} />)}</ul></div>
-    </section>
-
-    <section class="cs-sec" aria-labelledby="h-open">
-      <h2 id="h-open">What’s open</h2>
-      <div class="prose">
-        <ul>{d.open.map(p => <li set:html={md(p)} />)}</ul>
-        <p>
-          {repo ? <a href={repo}>Clone it from GitHub <span aria-hidden="true">↗</span></a> : <span class="muted">No repo yet.</span>}
-          {' · '}<a href="/work/">All work</a>
-        </p>
-      </div>
-    </section>
-    </div>
   </main>
 </Base>
