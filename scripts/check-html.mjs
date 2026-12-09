@@ -249,8 +249,10 @@ const HELD = new RegExp((await import('../src/lib/site.ts')).HELD.source, 'g') /
 const handedOn = []
 if (quests.some(q => q.hold)) for (const f of files.filter(f => /\.(html|json|txt|xml)$/.test(f))) {
   const name = f.replace(DIST, '/'), raw = read(f)
-  const hits = [...new Set((f.endsWith('.html') ? text(raw.replace(/<[^>]+>/g, m => m.replace(/\s(style|d|points|viewBox|srcset|sizes)="[^"]*"/g, ''))) + ' ' + [...raw.matchAll(/\s(?:alt|content|data-say|aria-valuetext|title)="([^"]*)"/g)].map(m => m[1]).join(' ') : raw).match(HELD) ?? [])]
+  const hits = [...new Set((f.endsWith('.html') ? text(raw.replace(/<[^>]+>/g, m => m.replace(/\s(style|d|points|viewBox|srcset|sizes)="[^"]*"/g, ''))) + ' ' + [...raw.matchAll(/\s(?:alt|content|data-say|aria-valuetext|aria-label|title)="([^"]*)"/g)].map(m => m[1]).join(' ') : raw).match(HELD) ?? [])]
   if (!hits.length) continue
+  // A decibel figure fails on every page but the notes, whoever built the page.
+  if (!name.startsWith('/notes/') && hits.some(h => /dB/.test(h))) fail(`${name}: a dB figure is shown (${hits.filter(h => /dB/.test(h)).join(', ')})`)
   if (/^\/(work\/[^/]+\/|notes\/|daily\/)/.test(name)) handedOn.push(`${name}: ${hits.join(', ')}`)
   else fail(`${name}: a figure on hold is shown (${hits.join(', ')})`)
 }
