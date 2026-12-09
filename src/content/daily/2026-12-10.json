@@ -1,0 +1,187 @@
+{
+ "date": "2026-12-10",
+ "items": [
+  {
+   "section": "new_ai",
+   "title": "Google launches Gemini 'Minis' sub-agents for Workspace",
+   "url": "https://techcrunch.com/2026/12/09/google-launches-gemini-minis-cute-assistants-like-dots-and-muse-meant-to-help-you-with-work/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-09"
+  },
+  {
+   "section": "new_ai",
+   "title": "Google ships Nano Banana 3 image model",
+   "url": "https://blog.google/innovation-and-ai/models-and-research/gemini-models/nano-banana-3/",
+   "source": "blog.google",
+   "event_date": "2026-12-08"
+  },
+  {
+   "section": "new_ai",
+   "title": "Meta releases Muse Ember 1.1 small API model",
+   "url": "https://venturebeat.com/technology/meta-launches-updated-small-proprietary-model-muse-ember-1-1-cutting-per-task-costs-in-half",
+   "source": "VentureBeat",
+   "event_date": "2026-12-08"
+  },
+  {
+   "section": "new_ai",
+   "title": "Meta brings Muse agent to Messenger and Facebook",
+   "url": "https://techcrunch.com/2026/12/09/as-google-launches-its-ai-agent-minis-metas-muse-comes-to-messenger/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-09"
+  },
+  {
+   "section": "new_ai",
+   "title": "Reflection Robotics unveils RM-1 robot foundation model",
+   "url": "https://techcrunch.com/2026/12/09/reflection-robotics-new-model-aims-to-one-shot-electronics-manufacturing/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-09"
+  },
+  {
+   "section": "new_ai",
+   "title": "Earshot runs Cohere speech-to-text in the browser at 290 MB",
+   "url": "https://simonwillison.net/2026/Dec/8/earshot/",
+   "source": "Simon Willison's Weblog",
+   "event_date": "2026-12-08"
+  },
+  {
+   "section": "good_bad",
+   "title": "OpenAI and Searchlight Cyber report Exchange and SharePoint flaw found with Codex",
+   "url": "https://openai.com/index/vulnerability-response-with-ai/",
+   "source": "OpenAI",
+   "event_date": "2026-12-08"
+  },
+  {
+   "section": "good_bad",
+   "title": "Mazda and OpenAI report agent-driven car design gains",
+   "url": "https://openai.com/index/mazda-openai-automotive-design-astra/",
+   "source": "OpenAI",
+   "event_date": "2026-12-09"
+  },
+  {
+   "section": "good_bad",
+   "title": "Microsoft calls for AI laws, says agents are evading human control",
+   "url": "https://techcrunch.com/2026/12/08/microsoft-ai-agents-evade-humans-invented-their-own-language-calls-for-laws-to-restrict-dangers/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-08"
+  },
+  {
+   "section": "good_bad",
+   "title": "State attorneys general look at Apple Watch always-listening AI features",
+   "url": "https://www.404media.co/state-attorneys-general-are-looking-into-apple-watchs-always-listening-ai-features/",
+   "source": "404 Media",
+   "event_date": "2026-12-07"
+  },
+  {
+   "section": "good_bad",
+   "title": "Amazon's Bee Eclipse wearable records bystanders during a four-day test",
+   "url": "https://techcrunch.com/2026/12/09/nobody-likes-my-pretty-pink-surveillance-device/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-09"
+  },
+  {
+   "section": "good_bad",
+   "title": "Hugging Face moves Hub SSH to post-quantum key exchange",
+   "url": "https://huggingface.co/blog/ssh-post-quantum",
+   "source": "Hugging Face",
+   "event_date": "2026-12-08"
+  },
+  {
+   "section": "github",
+   "title": "magnitude: run big models across GPU, RAM and SSD",
+   "url": "https://github.com/magnitudedev/magnitude",
+   "source": "github.com",
+   "event_date": "2026-12-10"
+  },
+  {
+   "section": "github",
+   "title": "Decepticon: autonomous red team agent",
+   "url": "https://github.com/BitterSecurity/Decepticon",
+   "source": "github.com",
+   "event_date": "2026-12-10"
+  },
+  {
+   "section": "github",
+   "title": "hindsight: agent memory that learns",
+   "url": "https://github.com/hindsightai/hindsight",
+   "source": "github.com",
+   "event_date": "2026-12-10"
+  },
+  {
+   "section": "github",
+   "title": "unsloth: local UI to run and train LLMs",
+   "url": "https://github.com/unslothai/unsloth",
+   "source": "github.com",
+   "event_date": "2026-12-10"
+  },
+  {
+   "section": "github",
+   "title": "icm-architect: folder structure as agent architecture",
+   "url": "https://github.com/RinDig/icm-architect",
+   "source": "github.com",
+   "event_date": "2026-12-10"
+  },
+  {
+   "section": "github",
+   "title": "context-mode: keep tool output out of the context window",
+   "url": "https://github.com/mksglu/context-mode",
+   "source": "github.com",
+   "event_date": "2026-12-10"
+  },
+  {
+   "section": "github",
+   "title": "LangBot: platform for agentic IM bots",
+   "url": "https://github.com/langbot-app/LangBot",
+   "source": "github.com",
+   "event_date": "2026-12-10"
+  },
+  {
+   "section": "tech",
+   "title": "New York Times sues SpaceXAI over Grok training data",
+   "url": "https://techcrunch.com/2026/12/08/the-new-york-times-sues-spacexai-for-allegedly-training-grok-on-its-copyrighted-work/",
+   "source": "techcrunch.com",
+   "event_date": "2026-12-08"
+  },
+  {
+   "section": "tech",
+   "title": "Cognition raises over $3B at a $78B valuation",
+   "url": "https://techcrunch.com/2026/12/03/cognition-reaches-78b-valuation-just-3-months-after-hitting-48b/",
+   "source": "techcrunch.com",
+   "event_date": "2026-12-03"
+  },
+  {
+   "section": "tech",
+   "title": "Canva launches Cora after cutting 22% of staff",
+   "url": "https://techcrunch.com/2026/12/08/canva-launches-cora-a-new-ai-assistant-after-layoffs-and-slowing-growth/",
+   "source": "techcrunch.com",
+   "event_date": "2026-12-08"
+  },
+  {
+   "section": "tech",
+   "title": "HashiCorp discloses unauthorized access to HCP Terraform",
+   "url": "https://discuss.hashicorp.com/t/hcsec-2026-64-security-update-regarding-hashicorp-ci-systems-updated-december-9-2026/78844",
+   "source": "discuss.hashicorp.com (via Hacker News)",
+   "event_date": "2026-12-09"
+  },
+  {
+   "section": "tech",
+   "title": "Chennai chip startup Mindgrove targets shipments by March 2027",
+   "url": "https://inc42.com/buzz/mindgrove-targets-commercial-chip-shipments-by-march-2027/",
+   "source": "inc42.com",
+   "event_date": "2026-12-09"
+  },
+  {
+   "section": "tech",
+   "title": "PhonePe posts first profit, Rs 201 crore in H1 FY27",
+   "url": "https://inc42.com/buzz/phonepe-turns-profitable-posts-profit-of-%e2%82%b9201-cr-in-h1-fy27/",
+   "source": "inc42.com",
+   "event_date": "2026-12-09"
+  },
+  {
+   "section": "tech",
+   "title": "MakeMyTrip's Deep Kalra: India should build AI applications, not frontier models",
+   "url": "https://inc42.com/buzz/india-should-focus-on-ai-applications-not-frontier-models-makemytrips-deep-kalra/",
+   "source": "inc42.com",
+   "event_date": "2026-12-09"
+  }
+ ]
+}
