@@ -123,4 +123,24 @@ const now = defineCollection({
   }),
 })
 
-export const collections = { quests, work, notes, now }
+// Daily: one JSON file per day, one page at /daily/<file>/. Both objects are strict: a key not listed here fails
+// the build. The text comes from the web, so pages print it escaped and only http(s) links pass. A date must be
+// a real one. hook and why are for the explainer only.
+const day = z.string().regex(/^\d{4}-\d\d-\d\d$/).refine(s => { const d = new Date(s); return !isNaN(+d) && d.toISOString().startsWith(s) }, 'not a real date')
+const daily = defineCollection({
+  loader: glob({ pattern: '*.json', base: './src/content/daily' }),
+  schema: z.object({
+    date: day,
+    items: z.array(z.object({
+      section: z.enum(['new_ai', 'good_bad', 'github', 'tech', 'research', 'explainer']),
+      title: z.string().trim().min(1),
+      hook: z.string().trim().min(1).optional(),
+      why: z.string().trim().min(1).optional(),
+      url: z.string().regex(/^https?:\/\/\S+$/),
+      source: z.string().min(1),
+      event_date: day.optional(),
+    }).strict().refine(i => i.section === 'explainer' || (!i.hook && !i.why), 'hook and why belong to the explainer only')).min(1),
+  }).strict(),
+})
+
+export const collections = { quests, work, notes, now, daily }

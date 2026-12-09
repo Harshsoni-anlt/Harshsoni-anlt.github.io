@@ -4,17 +4,24 @@ type Quest = CollectionEntry<'quests'>
 type Work = CollectionEntry<'work'>
 type Note = CollectionEntry<'notes'>
 type Now = CollectionEntry<'now'>
+type Daily = CollectionEntry<'daily'>
 
 export const sortQuests = (q: Quest[]) => [...q].sort((a, b) => a.data.order - b.data.order)
 export const sortWork = (w: Work[]) => [...w].sort((a, b) => a.data.order - b.data.order)
 // Newest work first; same day, newest written first, then by file name so the order never wobbles.
 export const sortNotes = (n: Note[]) =>
   [...n].sort((a, b) => +b.data.workDate - +a.data.workDate || +b.data.writtenDate - +a.data.writtenDate || b.id.localeCompare(a.id))
+// Newest day first. The file name is the address, so a file whose date disagrees with its name stops the build.
+export const sortDaily = (d: Daily[]) => {
+  for (const x of d) if (x.id !== x.data.date) throw new Error(`daily/${x.id}.json: date is ${x.data.date}, expected the file name`)
+  return [...d].sort((a, b) => b.id.localeCompare(a.id))
+}
 export const sortNow = (n: Now[]) => [...n].sort((a, b) => +b.data.date - +a.data.date)
 
 const IST = { timeZone: 'Asia/Kolkata' } as const
 export const fmtDate = (d: Date) => d.toLocaleDateString('en-IN', { day: 'numeric', month: 'short', year: 'numeric', ...IST })
 export const fmtMonth = (d: Date) => d.toLocaleDateString('en-GB', { month: 'short', year: 'numeric', ...IST })
+export const fmtDay = (d: Date) => d.toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', ...IST })
 export const iso = (d: Date) => d.toISOString().slice(0, 10)
 
 // Content strings may carry `code` and [links](https://…); everything else is escaped. Use with set:html.
@@ -72,6 +79,7 @@ export const NAV = [
   ['Work', '/work/'],
   ['Findings', '/#findings'],
   ['Notes', '/notes/'],
+  ['Daily', '/daily/'],
   ['Research', '/research/'],
   ['About', '/about/'],
 ] as const
