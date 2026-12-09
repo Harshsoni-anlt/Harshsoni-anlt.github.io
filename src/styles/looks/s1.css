@@ -1,22 +1,26 @@
-/* Look s1: warm paper, serif-led, one ink-blue accent. Light is the default; dark follows the system setting.
-   Tokens only (see s3.css). The surface and soft-line colours are not in the s1 palette table; they were chosen
-   here to sit between its ground and tint, and scripts/contrast.mjs checks them like the rest. */
-@import '@fontsource/cormorant-garamond/latin-500.css';
-@import '@fontsource/cormorant-garamond/latin-600.css';
-@import '@fontsource/cormorant-garamond/latin-500-italic.css';
-@import '@fontsource-variable/hanken-grotesk/wght.css';
+/* Look s1: warm paper, one serif throughout (Spectral), one ink-blue accent. Light is the default; dark follows
+   the system setting. Tokens only (see s3.css). The soft-line and tick colours are not in the s1 palette table;
+   they were chosen here between its ground and its line. scripts/contrast.mjs checks the rest. */
+@import '@fontsource/spectral/latin-300.css';
+@import '@fontsource/spectral/latin-400.css';
+@import '@fontsource/spectral/latin-500.css';
+@import '@fontsource/spectral/latin-300-italic.css';
+@import '@fontsource/spectral/latin-400-italic.css';
 
 :root {
   color-scheme: light;
   --bg: #F6F4EF;
-  --surface: #FAF8F4;
+  --alt: #F1EEE7;
+  --surface: #FCFBF8;
   --mat: #ECE8DF;
   --line: #DAD5CA;
   --line-soft: #E6E2D9;
+  --frame-line: #D3CDC0;
+  --tick: #DDD8CD;
   --text: #1E1B17;
   --muted: #665F55;
   --accent: #2F4A66;
-  --status: #8E4A33;
+  --status: #964A33;
   --shadow: 0 1px 2px rgba(40, 32, 20, .04), 0 18px 40px -24px rgba(40, 32, 20, .22);
   --dim: 1;
 }
@@ -24,38 +28,42 @@
   :root {
     color-scheme: dark;
     --bg: #161412;
-    --surface: #1B1917;
+    --alt: #1A1816;
+    --surface: #1E1B18;
     --mat: #1F1C19;
     --line: #332F2A;
     --line-soft: #262320;
+    --frame-line: #4C463F;
+    --tick: #3A3631;
     --text: #EAE5DB;
     --muted: #A69E91;
     --accent: #A7BBD0;
-  --status: #C99380;
+    --status: #D6A08B;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 18px 40px -24px rgba(0, 0, 0, .7);
     --dim: .86;
   }
 }
 
 :root {
-  --display: 'Cormorant Garamond', Georgia, serif;
-  --sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
-  --w-display: 500;
-  --ls-display: -.012em;
+  --display: 'Spectral', Georgia, serif;
+  --sans: 'Spectral', Georgia, serif;
+  --w-display: 300;
+  --w-name: 400;
+  --ls-display: -.015em;
   --fs-body: 16px;
-  --fs-h1: clamp(36px, 4.45vw, 64px);
-  --fs-name: 30px;
-  --fs-prompt: clamp(30px, 2.4vw, 34px);
-  --fs-quote: clamp(23px, 1.8vw, 25px);
+  --fs-h1: clamp(36px, 4.3vw, 62px);
+  --fs-name: 26px;
+  --fs-prompt: clamp(27px, 2.2vw, 32px);
+  --fs-quote: 20px;
   --quote-style: italic;
-  --fs-mark: 24px;
-  --w-mark: 500;
-  --label-font: 400 14.5px/1.6 var(--sans);
+  --fs-mark: 21px;
+  --w-mark: 400;
+  --label-font: italic 400 16px/1.6 var(--sans);
   --label-caps: normal;
   --label-ls: 0;
   --label-rule: 28px;
   --radius: 6px;
   --radius-in: 2px;
-  --frame-pad: 14px;
-  --frame-pad-sm: 0px;
+  --frame-pad: 10px;
+  --frame-pad-sm: 5px;
 }

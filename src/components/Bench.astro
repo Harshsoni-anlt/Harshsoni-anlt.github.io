@@ -76,7 +76,7 @@ const plainText = (t: string) => t.replace(/`/g, '')
         <div class:list={['panel', { 'k-marks': marks }]}>
           {marks ? (
             <>
-              <div class="marks" aria-hidden="true">{level.map(l => <i class={`l${l}`}></i>)}</div>
+              <div class="marks" aria-hidden="true">{level.map(l => <i class:list={{ s: l > 0, m: l > 1 }}></i>)}</div>
               <fieldset class="funnel">
                 <legend class="vh">{d.control.label}</legend>
                 {d.steps.map((s, j) => (

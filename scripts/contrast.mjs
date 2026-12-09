@@ -6,7 +6,7 @@ import { readFileSync, readdirSync } from 'node:fs'
 
 const DIR = new URL('../src/styles/looks/', import.meta.url)
 const tokens = block => Object.fromEntries([...(block ?? '').matchAll(/--([\w-]+):\s*(#[0-9a-fA-F]{6})\b/g)].map(m => [m[1], m[2]]))
-const NEED = ['bg', 'surface', 'mat', 'text', 'muted', 'accent', 'status', 'line']
+const NEED = ['bg', 'alt', 'surface', 'mat', 'text', 'muted', 'accent', 'status', 'line']
 
 const lin = c => (c <= 0.04045 ? c / 12.92 : ((c + 0.055) / 1.055) ** 2.4)
 const lum = h => { const [r, g, b] = [1, 3, 5].map(i => lin(parseInt(h.slice(i, i + 2), 16) / 255)); return 0.2126 * r + 0.7152 * g + 0.0722 * b }
@@ -15,7 +15,7 @@ const ratio = (a, b) => { const [x, y] = [lum(a), lum(b)].sort((p, q) => q - p);
 if (ratio('#000000', '#ffffff').toFixed(1) !== '21.0' || ratio('#777777', '#ffffff').toFixed(2) !== '4.48') { console.log('FAIL: contrast formula'); process.exit(1) }
 
 // site.css maps --holds to --text and --breaks to --status, so those two are covered by the pairs below.
-const GROUNDS = ['bg', 'surface', 'mat']
+const GROUNDS = ['bg', 'alt', 'surface', 'mat']
 const PAIRS = [
   // [foreground, background, minimum, what]
   ...['text', 'muted', 'accent', 'status'].flatMap(fg => GROUNDS.map(bg => [fg, bg, 4.5, 'text'])),

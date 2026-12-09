@@ -147,6 +147,7 @@ if (/\b(two|three|four|five|six|seven|eight|nine|\d+) (shipped|systems|projects)
 // 3b. Try it: one panel per featured system whose demo may be shown (not on hold, or the demo is verified), tabs only
 //     when there are several. Every step is in the HTML with its answer; it starts on a step where the model is not
 //     failing; the control is a native input with a label or legend; a polite live region reads the step out.
+let funnel = ''
 const benchQuests = quests.filter(q => q.featured && q.demo && (!q.hold || q.verified)).map(q => `demo-${q.id}`)
 const panelIds = [...home.matchAll(/<section[^>]*id="(demo-[^"]+)"[^>]*data-panel/g)].map(x => x[1])
 if ([...panelIds].sort().join() !== [...benchQuests].sort().join()) fail(`home: demo panels (${panelIds.join()}) don't match the systems whose demo may be shown (${benchQuests.join()})`)
@@ -172,6 +173,15 @@ for (const id of panelIds) {
   if (r && !new RegExp(`<label for="${r[1]}">[^<]+</label>`).test(panel)) fail(`demo ${id}: range has no label`)
   if (!r && !/<fieldset class="(ctl choice|funnel)"[^>]*>\s*<legend[^>]*>[^<\s][^<]*/.test(panel)) fail(`demo ${id}: neither a labelled range nor a choice with a legend`)
   if (!r && (panel.match(/<input (class="vh" )?type="radio" name="c-/g) ?? []).length !== steps.length) fail(`demo ${id}: not one radio per step`)
+  // A funnel's strip is drawn from its steps' counts: one mark per unit of the first, the second's count marked
+  // sampled, and the third's count, all among the sampled, marked sent.
+  const strip = panel.match(/<div class="marks"[^>]*>([\s\S]*?)<\/div>/)?.[1]
+  if (strip) {
+    const n = steps.map(st => +(st.match(/class="ans"[^>]*>([^<]*)<\/b>/)?.[1] ?? NaN))
+    const got = [(strip.match(/<i/g) ?? []).length, (strip.match(/<i class="s( m)?"/g) ?? []).length, (strip.match(/<i class="s m"/g) ?? []).length, (strip.match(/<i class="m"/g) ?? []).length]
+    if (got.slice(0, 3).join() !== n.join() || got[3]) fail(`demo ${id}: the strip has ${got[0]} marks, ${got[1]} sampled, ${got[2]} sent (${got[3]} sent but not sampled); the steps say ${n.join(', ')}`)
+    else funnel = n.join(' → ')
+  }
   // A failed step is a word in the status tone, never a painted block.
   if (/data-loud|data-tone/.test(panel)) fail(`demo ${id}: the old loud read-out markup is back`)
 }
@@ -306,5 +316,5 @@ console.log(`home: ${homeWords} words of copy (ceiling 180), not counting ${card
 fails.forEach(m => console.log('FAIL', m))
 console.log(fails.length
   ? `html check failed (${fails.length})`
-  : `html check: ${pages.length} pages, six nav links on each, ${quests.length} systems (${shipped} shipped) as cards on home and /work/, ${panelIds.length} demo${panelIds.length === 1 ? '' : 's'} with every step in the HTML, ${notes.length} notes each with both dates and a type, ${days.length} daily page${days.length === 1 ? '' : 's'} by date, no employer and no figure on hold on home, every link resolves, nothing forbidden, home ${Buffer.byteLength(home)} B HTML, home JS ${js} B`)
+  : `html check: ${pages.length} pages, six nav links on each, ${quests.length} systems (${shipped} shipped) as cards on home and /work/${funnel ? `, a strip of ${funnel} marks` : ''}, ${panelIds.length} demo${panelIds.length === 1 ? '' : 's'} with every step in the HTML, ${notes.length} notes each with both dates and a type, ${days.length} daily page${days.length === 1 ? '' : 's'} by date, no employer and no figure on hold on home, every link resolves, nothing forbidden, home ${Buffer.byteLength(home)} B HTML, home JS ${js} B`)
 process.exit(fails.length ? 1 : 0)

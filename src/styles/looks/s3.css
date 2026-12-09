@@ -9,14 +9,17 @@
 :root {
   color-scheme: dark;
   --bg: #121419;
-  --surface: #171A20;
-  --mat: #1B1E25;
+  --alt: #15181E;
+  --surface: #191C23;
+  --mat: #20242C;
   --line: #302F2D;
   --line-soft: #24252A;
+  --frame-line: #3D3C39;
+  --tick: #33353B;
   --text: #EAE5DA;
   --muted: #A39E93;
   --accent: #C6AE82;
-  --status: #C99380;
+  --status: #D0937A;
   --shadow: 0 28px 56px -36px rgba(0, 0, 0, .75);
   --dim: .93;
 }
@@ -24,15 +27,18 @@
   :root {
     color-scheme: light;
     --bg: #F5F1E8;
+    --alt: #F0EBE0;
     --surface: #FAF7F0;
     --mat: #FCFAF5;
     --line: #D9D2C3;
     --line-soft: #E6E0D3;
+    --frame-line: #D9D2C3;
+    --tick: #DDD6C8;
     --text: #211F1B;
     --muted: #6B665C;
     --accent: #735A2A;
-  --status: #8E4A33;
-    --shadow: 0 28px 56px -36px rgba(60, 48, 24, .35);
+    --status: #9A4C34;
+    --shadow: 0 22px 44px -32px rgba(60, 48, 24, .34);
     --dim: 1;
   }
 }
@@ -41,6 +47,7 @@
   --display: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
   --sans: 'Hanken Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
   --w-display: 500;
+  --w-name: 500;
   --ls-display: -.005em;
   --fs-body: 16px;
   --fs-h1: clamp(36px, 4.2vw, 60px);
