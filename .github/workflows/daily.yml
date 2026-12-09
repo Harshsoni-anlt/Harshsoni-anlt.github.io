@@ -1,0 +1,131 @@
+name: Daily list
+
+# Collects the public daily list, checks it, and (only when asked to publish) commits the day file and starts the
+# site's own deploy. A failed step stops before the commit, so yesterday's page stays up.
+#
+# Two jobs on purpose. "collect" reads the web, calls the model, installs packages and builds the site, and holds
+# a read-only token. "publish" does none of that: it takes the exact file "collect" produced and commits it, and
+# is the only place a write token exists.
+#
+# Manual only for now. A run from the Actions tab is a dry run unless "publish" is ticked: it collects, runs every
+# check and builds the site, then keeps the day file and the built pages as an artifact to look at. The artifact
+# and this log are public, like the repository.
+# To switch the schedule on, uncomment the morning cron line. Cron is in UTC and GitHub often starts scheduled
+# runs late, so nothing here depends on the hour.
+on:
+  # schedule:
+  #   - cron: '30 1 * * *'  # 07:00 IST
+  #   - cron: '30 13 * * *' # 19:00 IST. Stays off for the first week; added after a week of clean morning runs.
+  workflow_dispatch:
+    inputs:
+      publish:
+        description: Commit the day file and deploy the site
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ${{ github.workflow }}
+  cancel-in-progress: false
+
+jobs:
+  collect:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    outputs:
+      changed: ${{ steps.diff.outputs.changed }}
+      date: ${{ steps.collect.outputs.date }}
+      count: ${{ steps.collect.outputs.count }}
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v7
+        with:
+          python-version: '3.13'
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 24
+          cache: npm
+
+      # Without the /daily/ pages a day file would be committed and render nothing.
+      - name: Self-tests
+        run: |
+          test -d src/pages/daily || { echo "This branch has no /daily/ pages yet; stopping."; exit 1; }
+          python3 scripts/daily/merge_check.py --selftest
+          python3 scripts/daily/verify.py --selftest
+          python3 scripts/daily/collect.py --selftest
+
+      # The model only sorts items into sections and refuses the ones it should; it writes nothing that is
+      # published. Title, link, source and date come from the feed. What "checked" means here, since no person
+      # reads a run: verify.py, which uses no model, marks a row checked only if its own page was fetched in this
+      # run and its title is that page's headline. merge_check.py then tests each row's shape and that only
+      # checked rows reach the file. Neither can tell whether a headline is true.
+      # Exit 1 (sources down, model refused, too few items, a check failed) ends the job here with nothing written.
+      - name: Collect
+        id: collect
+        env:
+          GEMINI_API_KEY: ${{ secrets.GEMINI_API_KEY }}
+          GITHUB_TOKEN: ${{ github.token }} # read-only; for the public releases API, to say why a repository is trending
+        run: python3 scripts/daily/collect.py
+
+      - name: Anything new?
+        id: diff
+        run: |
+          if [ -n "$(git status --porcelain -- src/content/daily)" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "Nothing new today; no commit."; fi
+
+      # The same three gates the deploy runs, before anything is committed.
+      - name: Build and check the site
+        if: steps.diff.outputs.changed == 'true'
+        run: |
+          npm ci
+          npm run build
+          node scripts/contrast.mjs
+          node scripts/check-html.mjs
+
+      - name: Keep the result
+        if: steps.diff.outputs.changed == 'true'
+        uses: actions/upload-artifact@v7
+        with:
+          name: daily
+          path: |
+            src/content/daily/${{ steps.collect.outputs.date }}.json
+            dist/daily
+          retention-days: 14
+
+  # One commit per run that found something, holding exactly the file the job above produced and checked.
+  # Authored as the Actions bot: this is a timer, not a person. Only ever from main.
+  publish:
+    needs: collect
+    if: needs.collect.outputs.changed == 'true' && (github.event_name == 'schedule' || inputs.publish == true) && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write # the one commit: src/content/daily/<date>.json
+      actions: write  # to start deploy.yml; a push made with this job's token does not start other workflows
+    env:
+      DATE: ${{ needs.collect.outputs.date }}
+      COUNT: ${{ needs.collect.outputs.count }}
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/download-artifact@v8
+        with:
+          name: daily
+          path: ${{ runner.temp }}/daily
+      - name: Commit and deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          # The date came from the other job; it becomes a file path here, so it must be a date and nothing else.
+          [[ "$DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ && "$COUNT" =~ ^[0-9]+$ ]] || { echo "Unexpected date or count; stopping."; exit 1; }
+          mkdir -p src/content/daily
+          cp "$RUNNER_TEMP/daily/src/content/daily/$DATE.json" "src/content/daily/$DATE.json"
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -- "src/content/daily/$DATE.json"
+          git commit -m "Daily: $DATE, $COUNT items"
+          git pull --rebase origin main
+          git push origin HEAD:main
+          gh workflow run deploy.yml --ref main
