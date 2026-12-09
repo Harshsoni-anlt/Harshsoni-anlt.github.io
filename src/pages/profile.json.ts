@@ -17,7 +17,6 @@ export async function GET({ site }: { site: URL }) {
     statement: profile.statement,
     question: profile.question,
     summary: [...profile.about, tally(quests).line].join(' '),
-    next: profile.next,
     url: site.href,
     email: profile.email,
     linkedin: profile.linkedin,

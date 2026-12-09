@@ -1,0 +1,64 @@
+---
+import type { CollectionEntry } from 'astro:content'
+import { fmtDate, fmtDay } from '../lib/site'
+
+// One day of /daily/: the date, then a headline and a source line per item, by section, then the day picker
+// (last, so a phone reads the items first; left out while there is one day). Day files hold text from the web:
+// print with {braces} only, never set:html.
+interface Props { day: CollectionEntry<'daily'>; days: CollectionEntry<'daily'>[] }
+const { day, days } = Astro.props
+type Item = CollectionEntry<'daily'>['data']['items'][number]
+
+const SECTIONS = [
+  ['new_ai', 'New in AI'], ['good_bad', 'Good world, bad world'], ['github', 'GitHub'],
+  ['tech', 'Tech world'], ['research', 'Research'], ['explainer', 'How it works'],
+] as const
+// A section with no items that day is left out altogether.
+const sections = SECTIONS.map(([key, head]) => ({ key, head, items: day.data.items.filter(i => i.section === key) })).filter(s => s.items.length)
+const when = (s: string) => fmtDate(new Date(s))
+// The picker: the latest ten as links, older ones behind a native <details> (open when the day shown is in it).
+const KEEP = 10
+const recent = days.slice(0, KEEP), older = days.slice(KEEP)
+const cur = (id: string) => (id === day.id ? 'page' : undefined)
+---
+<article class="dy">
+  <header class="cs-head dy-head">
+    <p class="kicker">Daily</p>
+    <h1 class="q-title"><time datetime={day.id}>{fmtDay(new Date(day.id))}</time></h1>
+    <p class="s-ask">What changed in AI and tech. Each headline links to its source; figures are the sources’ own.</p>
+  </header>
+
+  <div class="dy-body">
+    {sections.map(s => {
+      // The explainer is one piece to read, so it is not a list.
+      const one = s.key === 'explainer'
+      const List = one ? 'div' : 'ol', Row = one ? 'div' : 'li', rows = one ? undefined : 'dy-items', row = one ? 'dy-read' : undefined
+      return (
+        <section class={`cs-sec dy-${s.key}`} aria-labelledby={`h-${s.key}`}>
+          <h2 id={`h-${s.key}`}>{s.head}</h2>
+          <List class={rows}>
+            {s.items.map(i => (
+                <Row class={row}>
+                  <h3 class="dy-t"><a class="dy-a" href={i.url} rel="noreferrer">{i.title}</a></h3>
+                  {one && i.hook && <p class="dy-hook">{i.hook}</p>}
+                  {one && i.why && <p class="dy-why">{i.why}</p>}
+                  <p class="stack">{i.source}{i.event_date && <> · <time datetime={i.event_date}>{when(i.event_date)}</time></>}</p>
+                </Row>
+            ))}
+          </List>
+        </section>
+      )
+    })}
+  </div>
+
+  {days.length > 1 && <nav class="dy-days" aria-label="Days">
+    <p class="label">Days</p>
+    <ol class="site-nav">{recent.map(d => <li><a href={`/daily/${d.id}/`} aria-current={cur(d.id)}><time datetime={d.id}>{when(d.id)}</time></a></li>)}</ol>
+    {older.length > 0 && (
+      <details open={older.some(d => d.id === day.id)}>
+        <summary>Earlier days</summary>
+        <ol class="site-nav">{older.map(d => <li><a href={`/daily/${d.id}/`} aria-current={cur(d.id)}><time datetime={d.id}>{when(d.id)}</time></a></li>)}</ol>
+      </details>
+    )}
+  </nav>}
+</article>
