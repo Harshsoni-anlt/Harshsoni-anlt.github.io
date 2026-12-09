@@ -23,7 +23,6 @@ const gallery = byDate(featured.filter(q => q.data.status === 'shipped')).slice(
 const workDate = Object.fromEntries(notes.map(n => [n.id, +n.data.workDate]))
 const latest = [...findings].sort((a, b) => (workDate[b.note] ?? 0) - (workDate[a.note] ?? 0)).slice(0, 4)
 const question = profile.question[0].toLowerCase() + profile.question.slice(1)
-const [nextLabel, ...nextRest] = profile.next.split(': ')
 
 // Six rules, each linked to where it was tested (the content inventory §2).
 const rules = [
@@ -147,7 +146,6 @@ const wave = 'M1 5' + Array.from({ length: 12 }, (_, i) => ` Q${(1 + i * 8.17 + 
       <p class="say">If you’ve measured this on real data, I’d like to compare notes.</p>
       <a class="mail" href={`mailto:${profile.email}`}>{profile.email}</a>
       <p class="career-line">Kyndryl, Forward Deployed Engineer (2026–) · UPL, Data Scientist (2022–26) · TISS, Master of Analytics</p>
-      <p class="next">{nextLabel}: {nextRest.join(': ')}</p>
       <nav aria-label="Career and elsewhere">
         <ul class="links">
           <li><a href="/about/">Career and awards</a></li>
