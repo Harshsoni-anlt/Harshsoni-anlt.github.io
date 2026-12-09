@@ -1,21 +1,23 @@
 ---
-// One system as a row (home and /work/): its screenshot, whole, in the frame (with none there is no tile
-// and the text starts at the left edge); the name and one line; then one plain fact, or a figure with its qualifier once one is set and the
-// system is not on hold. The whole row is one link.
+// One system as a card (home and /work/): one legible crop of its screenshot in the frame (the crop is `focus` and
+// `zoom` in its file), its name, one line and one plain fact, or a figure with its qualifier once one is set and
+// the system is not on hold. With no screenshot the card is typographic, the same size. `featured` lays the card
+// large across both columns. The whole card is one link.
 import type { CollectionEntry } from 'astro:content'
 
-interface Props { q: CollectionEntry<'quests'> }
-const { q } = Astro.props
-const d = q.data, h = d.home
+interface Props { q: CollectionEntry<'quests'>; featured?: boolean }
+const { q, featured = false } = Astro.props
+const d = q.data, h = d.home, m = d.media
 const figure = !d.hold && h.figure
 ---
-<li id={q.id}>
-  <a class="row" href={`/work/${q.id}/`}>
-    {d.media && <span class="frame sm"><img src={d.media.small ? `/demos/${q.id}-640.jpg` : `/demos/${q.id}.jpg`} width={d.media.w} height={d.media.h} loading="lazy" decoding="async" alt="" style={`view-transition-name: s-${q.id}`} /></span>}
+<li id={q.id} class:list={{ feat: featured }}>
+  <a class="proj" href={`/work/${q.id}/`}>
+    {m && <span class="frame"><span class="clip" style={`--f:${m.focus};--z:${m.zoom}`}><img src={`/demos/${q.id}.jpg`} width={m.w} height={m.h} loading={featured ? 'eager' : 'lazy'} decoding="async" alt="" style={`view-transition-name: s-${q.id}`} /></span></span>}
     <div class="body">
-      <h3 class="name"><span style={`view-transition-name: t-${q.id}`}>{d.title}</span>{h.kind && <> <small class="kind">{h.kind}</small></>}</h3>
+      {h.kind && <p class="kind">{h.kind}</p>}
+      <h3 class="name"><span style={`view-transition-name: t-${q.id}`}>{d.title}</span></h3>
       <p class="one">{h.line}</p>
+      <p class="fact">{figure ? <><b>{figure}</b>{h.qualifier && <small> {h.qualifier}</small>}</> : h.fact}</p>
     </div>
-    <p class="num">{figure ? <><b>{figure}</b>{h.qualifier && <span>{h.qualifier}</span>}</> : <span class="fact">{h.fact}</span>}</p>
   </a>
 </li>

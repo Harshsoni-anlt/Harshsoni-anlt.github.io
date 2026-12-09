@@ -1,16 +1,14 @@
 ---
-// Every system as the home page's row: shipped first, then what is only measured; newest first within each.
+// Every system as the home page's card: shipped first, then what is only measured; newest first within each.
 import { getCollection } from 'astro:content'
 import Base from '../../layouts/Base.astro'
 import Tile from '../../components/Tile.astro'
 import { profile } from '../../data/profile'
 import { byDate } from '../../lib/site'
 
-const quests = byDate(await getCollection('quests'))
-const groups = [
-  { id: 'shipped', title: 'Shipped', items: quests.filter(q => q.data.status === 'shipped') },
-  { id: 'in-progress', title: 'In progress', items: quests.filter(q => q.data.status !== 'shipped') },
-].filter(g => g.items.length)
+const all = byDate(await getCollection('quests'))
+const quests = [...all.filter(q => q.data.status === 'shipped'), ...all.filter(q => q.data.status !== 'shipped')]
+const featured = quests.find(q => q.data.media)
 ---
 <Base title={`Work · ${profile.name}`} description="Every open-source system I have built, each with its own page: what it does, what was checked, and its limits.">
   <main id="content" class="wrap">
@@ -19,12 +17,8 @@ const groups = [
       <h1>Small AI systems, built in the open.</h1>
     </header>
     <section class="sec">
-      {groups.map(g => (
-        <>
-          <h2 class="label" id={g.id}>{g.title}</h2>
-          <ol class="work">{g.items.map(q => <Tile q={q} />)}</ol>
-        </>
-      ))}
+      <h2 class="vh">Systems</h2>
+      <ol class="work">{quests.map(q => <Tile q={q} featured={q === featured} />)}</ol>
     </section>
   </main>
 </Base>

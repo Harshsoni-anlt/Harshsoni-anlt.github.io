@@ -1,6 +1,7 @@
 ---
 // The home page is generated from the `quests` folder. Nothing below names a system or types a count: the first
-// screen's card is data (src/data/profile.ts), Work is one row per system in its `order`,
+// screen's card is data (src/data/hero-note.json), Work is one card per system (the newest shipped one with a
+// screenshot featured, the rest in their `order`), Research is the newest notes,
 // and Try it takes every featured system whose demo may be shown (where the model fails first, then newest).
 import { getCollection } from 'astro:content'
 import Base from '../layouts/Base.astro'
@@ -8,12 +9,17 @@ import HeroCard from '../components/HeroCard.astro'
 import Bench from '../components/Bench.astro'
 import Tile from '../components/Tile.astro'
 import { profile } from '../data/profile'
-import { benchable, byDate, failRank, sortQuests } from '../lib/site'
+import { benchable, byDate, failRank, fmtDate, iso, onHold, sortNotes, sortQuests } from '../lib/site'
 
 const quests = sortQuests(await getCollection('quests'))
 // The headline, with its key phrase in the display face's italic.
 const key = profile.statementKey
 const [before, after] = profile.statement.split(key)
+// Work: the newest shipped system with a screenshot is featured; the rest follow in their `order`.
+const featured = byDate(quests).find(q => q.data.status === 'shipped' && q.data.media)
+const work = featured ? [featured, ...quests.filter(q => q !== featured)] : quests
+// Research: the three newest notes whose title quotes no figure on hold.
+const notes = sortNotes(await getCollection('notes')).filter(n => !onHold(n.data.title)).slice(0, 3)
 const bench = byDate(quests.filter(q => q.data.featured && benchable(q))).sort((a, b) => failRank(a.data.demo!.steps) - failRank(b.data.demo!.steps))
 const award = profile.awards.find(a => 'image' in a)
 ---
@@ -29,7 +35,16 @@ const award = profile.awards.find(a => 'image' in a)
 
     <section class="sec" id="work" aria-labelledby="l-work">
       <h2 class="label" id="l-work">Work</h2>
-      <ol class="work">{quests.map(q => <Tile q={q} />)}</ol>
+      <ol class="work">{work.map(q => <Tile q={q} featured={q === featured} />)}</ol>
+    </section>
+
+    <section class="sec alt" id="research" aria-labelledby="l-res">
+      <h2 class="label" id="l-res">Research</h2>
+      <p class="question">{profile.questionShort}</p>
+      <ol class="notes">
+        {notes.map(n => <li><a href={`/notes/${n.id}/`}><time datetime={iso(n.data.workDate)}>{fmtDate(n.data.workDate)}</time><span>{n.data.title}</span></a></li>)}
+      </ol>
+      <p class="more"><a href="/notes/"><span class="link">All notes</span></a><a href="/research/"><span class="link">Research</span></a></p>
     </section>
 
     {bench.length > 0 && (
@@ -40,10 +55,10 @@ const award = profile.awards.find(a => 'image' in a)
     )}
 
     {award && 'image' in award && (
-      <section class="sec" id="recognition" aria-labelledby="l-rec">
+      <section class="sec alt" id="recognition" aria-labelledby="l-rec">
         <h2 class="label" id="l-rec">Recognition</h2>
         <figure class="award">
-          <span class="frame crop" style={`--focus:${award.image.focus}`}><img src={award.image.src} width={award.image.w} height={award.image.h} alt={award.image.alt} loading="lazy" decoding="async" /></span>
+          <span class="frame sm"><span class="clip toned" style={`--o:${award.image.focus}`}><img src={award.image.src} width={award.image.w} height={award.image.h} alt={award.image.alt} loading="lazy" decoding="async" /></span></span>
           <figcaption class="what">{award.caption}</figcaption>
         </figure>
       </section>

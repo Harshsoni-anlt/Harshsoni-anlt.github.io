@@ -28,7 +28,7 @@ const front = (dir, f) => {
 }
 const quests = readdirSync(join(SRC, 'content/quests')).map(f => {
   const { id, get, src } = front('quests', f)
-  return { id, title: get('title'), order: +get('order'), status: get('status'), date: get('date'), featured: get('featured') === 'true', hold: get('hold') === 'true', demo: /^demo:$/m.test(src), verified: /^  verified: true$/m.test(src), line: src.match(/^  line: "?(.+?)"?$/m)?.[1] }
+  return { id, title: get('title'), order: +get('order'), status: get('status'), date: get('date'), featured: get('featured') === 'true', hold: get('hold') === 'true', media: /^media:/m.test(src), demo: /^demo:$/m.test(src), verified: /^  verified: true$/m.test(src), line: src.match(/^  line: "?(.+?)"?$/m)?.[1] }
 })
 const notes = readdirSync(join(SRC, 'content/notes')).map(f => {
   const { id, get, src } = front('notes', f)
@@ -73,9 +73,10 @@ if (!text(rec).includes('UPL OpenAg Award 2024-2025. Winner.')) fail('home: the 
 
 // 1c. Home is short. Counted as the page first shows it: one demo panel, one step, nothing visually hidden. A word
 //     is a run of characters between spaces that holds a letter or a digit. The first-screen card (a sample record,
-//     an illustration) is counted and printed separately; the ceiling applies to the rest.
+//     an illustration) and the dated note titles (a listing) are counted and printed separately, and the header and
+//     footer every page shares are left out; the ceiling applies to the page's own copy.
 const strip = (h, r) => h.replace(r, ' ')
-let shownHome = home.match(/<body[\s\S]*<\/body>/)?.[0] ?? ''
+let shownHome = home.match(/<main[\s\S]*<\/main>/)?.[0] ?? ''
 shownHome = strip(shownHome, /<a class="skip"[\s\S]*?<\/a>/g)
 shownHome = strip(shownHome, /<(span|legend|p|caption)[^>]*class="[^"]*\bvh\b[^"]*"[^>]*>[\s\S]*?<\/\1>/g)
 shownHome = strip(shownHome, /<li(?![^>]*class="on")[^>]*data-step[^>]*>[\s\S]*?<\/li>/g)
@@ -84,8 +85,9 @@ const panels = shownHome.match(/<section[^>]*data-panel[\s\S]*?<\/section>/g) ??
 for (const pnl of panels.slice(1)) shownHome = shownHome.replace(pnl, ' ')
 const count = h => text(h).split(' ').filter(w => /[\p{L}\p{N}]/u.test(w)).length
 const card = shownHome.match(/<figure class="card"[\s\S]*?<\/figure>/)?.[0] ?? ''
-const homeWords = count(shownHome.replace(card, ' ')), cardWords = count(card)
-if (homeWords > 180) fail(`home: ${homeWords} words outside the card (ceiling 180)`)
+const noteList = shownHome.match(/<ol class="notes"[\s\S]*?<\/ol>/)?.[0] ?? ''
+const homeWords = count(shownHome.replace(card, ' ').replace(noteList, ' ')), cardWords = count(card), listWords = count(noteList)
+if (homeWords > 180) fail(`home: ${homeWords} words of copy (ceiling 180)`)
 
 // 2. /research/ findings: each has a number or the "Built in the open" label, its sample and its limit in the same
 //    block, and links its note and its system.
@@ -97,25 +99,33 @@ for (const [row, id] of page('research').matchAll(/<article class="finding[^"]*"
   if (!/href="\/notes\/[^"]+\/"/.test(row) || !/href="\/work\/[^"]+\/"/.test(row)) fail(`/research/: finding ${id} doesn't link its note and its system`)
 }
 
-// 3. Systems. Home lists every one as a row, in `order`; /work/ lists every one, shipped first. Each row is one
-//    link to its page, with its one line and its plain fact (or figure). A measured-only system carries its label,
+// 3. Systems. Home lists every one as a card: the newest shipped one with a screenshot first (featured), the rest
+//    in `order`; /work/ lists every one, shipped first. Exactly one card is featured on each. Each card is one
+//    link to its page, with its one line and its plain fact (or figure). After Work, home shows the question and
+//    up to three notes, none with a held figure in its title. A measured-only system carries its label,
 //    never has a repo link, and is never counted as shipped. Each has a page with a Limits section.
 const workIndex = page('work')
-const rowOf = (h, id) => h.match(new RegExp(`<li id="${id}">[\\s\\S]*?</li>`))?.[0]
-const homeRows = [...(home.match(/<ol class="work">[\s\S]*?<\/ol>/)?.[0] ?? '').matchAll(/<li id="([^"]+)">/g)].map(x => x[1])
-const byOrder = [...quests].sort((a, b) => a.order - b.order).map(q => q.id)
-if (homeRows.join() !== byOrder.join()) fail(`home: work rows are ${homeRows.join()}, expected every system in order: ${byOrder.join()}`)
-const order = [...workIndex.matchAll(/<li id="([^"]+)">/g)].map(x => quests.find(q => q.id === x[1])?.status)
+const rowOf = (h, id) => h.match(new RegExp(`<li id="${id}"[^>]*>[\\s\\S]*?</li>`))?.[0]
+const homeRows = [...(home.match(/<ol class="work">[\s\S]*?<\/ol>/)?.[0] ?? '').matchAll(/<li id="([^"]+)"/g)].map(x => x[1])
+const feat = [...quests].sort((a, b) => b.date.localeCompare(a.date)).find(q => q.status === 'shipped' && q.media)?.id
+const byOrder = [...quests].sort((a, b) => (b.id === feat) - (a.id === feat) || a.order - b.order).map(q => q.id)
+if (homeRows.join() !== byOrder.join()) fail(`home: work cards are ${homeRows.join()}, expected the featured one then the rest in order: ${byOrder.join()}`)
+for (const [where, h] of [['home', home], ['/work/', workIndex]]) if ((h.match(/<li id="[^"]+" class="feat"/g) ?? []).length !== (feat ? 1 : 0)) fail(`${where}: not exactly one featured card`)
+const resStrip = home.match(/<section[^>]*id="research"[\s\S]*?<\/section>/)?.[0] ?? ''
+const stripNotes = [...resStrip.matchAll(/<li><a href="\/notes\/[^"]+\/"><time[^>]*>[^<]+<\/time><span>([^<]+)<\/span>/g)].map(x => x[1])
+if (!stripNotes.length || stripNotes.length > 3) fail(`home: the Research strip lists ${stripNotes.length} notes`)
+if (!/href="\/notes\/"/.test(resStrip) || !/href="\/research\/"/.test(resStrip)) fail('home: the Research strip lacks its two links')
+const order = [...workIndex.matchAll(/<li id="([^"]+)"/g)].map(x => quests.find(q => q.id === x[1])?.status)
 if (order.lastIndexOf('shipped') > order.indexOf('measuring') && order.includes('measuring')) fail('/work/: an in-progress system is listed before a shipped one')
 for (const q of quests) {
   for (const [where, h] of [['home', home], ['/work/', workIndex]]) {
     const row = rowOf(h, q.id)
     if (!row) { fail(`${where}: no row for ${q.id}`); continue }
-    if (!new RegExp(`<a class="row" href="/work/${q.id}/"`).test(row)) fail(`${where}: ${q.id} row doesn't link its page`)
+    if (!new RegExp(`<a class="proj" href="/work/${q.id}/"`).test(row)) fail(`${where}: ${q.id} row doesn't link its page`)
     if (!text(row).includes(q.line)) fail(`${where}: ${q.id} row lacks its one line`)
-    if (!/class="num"[^>]*>\s*<(b|span)[^>]*>[^<\s]/.test(row)) fail(`${where}: ${q.id} row has neither a fact nor a figure`)
-    if (q.hold && /class="num"[^>]*>\s*<b/.test(row)) fail(`${where}: ${q.id} is on hold but its row shows a figure`)
-    if (q.status === 'measuring' && !/<small class="kind">[^<\s]/.test(row)) fail(`${where}: ${q.id} is measured only but carries no label`)
+    if (!/class="fact"[^>]*>\s*(<b>)?[^<\s]/.test(row)) fail(`${where}: ${q.id} row has neither a fact nor a figure`)
+    if (q.hold && /class="fact"[^>]*>\s*<b/.test(row)) fail(`${where}: ${q.id} is on hold but its row shows a figure`)
+    if (q.status === 'measuring' && !/<p class="kind">[^<\s]/.test(row)) fail(`${where}: ${q.id} is measured only but carries no label`)
     if (/github\.com/.test(row)) fail(`${where}: ${q.id} row links a repo`)
   }
   if (!page(`work/${q.id}`)) fail(`no page for ${q.id}`)
@@ -148,20 +158,20 @@ for (const id of panelIds) {
   const panel = home.match(new RegExp(`<section[^>]*id="${id}"[\\s\\S]*?</section>`))?.[0] ?? ''
   if (!panel.includes(`href="/work/${slug}/"`)) fail(`demo ${id}: no link to its page`)
   if (!/<h3[^>]*class="prompt"[^>]*>[^<\s]/.test(panel)) fail(`demo ${id}: no prompt`)
-  const steps = [...panel.matchAll(/<li[^>]*data-step[^>]*>[\s\S]*?<\/li>/g)].map(x => x[0])
+  const steps = [...panel.matchAll(/<(li|label)[^>]*data-step[^>]*>[\s\S]*?<\/\1>/g)].map(x => x[0])
   if (steps.length < 2) fail(`demo ${id}: ${steps.length} steps in its HTML`)
   steps.forEach((st, j) => {
-    if (!text(st.match(/class="ans"[^>]*>[\s\S]*?<\/(span|p)>/)?.[0] ?? '').trim()) fail(`demo ${id}: step ${j} has no answer`)
+    if (!text(st.match(/class="ans"[^>]*>[\s\S]*?<\/(span|p|b)>/)?.[0] ?? '').trim()) fail(`demo ${id}: step ${j} has no answer`)
     if (!/data-label="[^"]+"/.test(st) || !/data-say="[^"]+"/.test(st)) fail(`demo ${id}: step ${j} has no name or nothing to read out`)
   })
-  const start = steps.filter(st => /^<li[^>]*class="on"/.test(st))
+  const start = steps.filter(st => /^<(li|label)[^>]*class="on"/.test(st))
   if (start.length !== 1) fail(`demo ${id}: ${start.length} start steps`)
   else if (/data-fail/.test(start[0])) fail(`demo ${id}: starts on a step where the model fails`)
   if (!/<p class="vh" aria-live="polite" data-out>/.test(panel)) fail(`demo ${id}: no polite live region`)
   const r = panel.match(/<input id="([^"]+)" type="range"/)
   if (r && !new RegExp(`<label for="${r[1]}">[^<]+</label>`).test(panel)) fail(`demo ${id}: range has no label`)
-  if (!r && !/<fieldset class="ctl choice"[^>]*>\s*<legend[^>]*>[^<\s][^<]*/.test(panel)) fail(`demo ${id}: neither a labelled range nor a choice with a legend`)
-  if (!r && (panel.match(/<input class="vh" type="radio" name="c-/g) ?? []).length !== steps.length) fail(`demo ${id}: not one radio per step`)
+  if (!r && !/<fieldset class="(ctl choice|funnel)"[^>]*>\s*<legend[^>]*>[^<\s][^<]*/.test(panel)) fail(`demo ${id}: neither a labelled range nor a choice with a legend`)
+  if (!r && (panel.match(/<input (class="vh" )?type="radio" name="c-/g) ?? []).length !== steps.length) fail(`demo ${id}: not one radio per step`)
   // A failed step is a word in the status tone, never a painted block.
   if (/data-loud|data-tone/.test(panel)) fail(`demo ${id}: the old loud read-out markup is back`)
 }
@@ -292,9 +302,9 @@ const js = [...home.matchAll(/<script(?![^>]*speculationrules)[^>]*>([\s\S]*?)<\
 if (js > 3072) fail(`home: ${js} bytes of JS (budget 3 KB)`)
 
 if (handedOn.length) console.log(`figures on hold still shown on pages built from other files (${handedOn.length}):\n  ` + handedOn.join('\n  '))
-console.log(`home: ${homeWords} words outside the first-screen card (ceiling 180), ${cardWords} in the card`)
+console.log(`home: ${homeWords} words of copy (ceiling 180), not counting ${cardWords} in the first-screen record and ${listWords} in the dated note titles`)
 fails.forEach(m => console.log('FAIL', m))
 console.log(fails.length
   ? `html check failed (${fails.length})`
-  : `html check: ${pages.length} pages, six nav links on each, ${quests.length} systems (${shipped} shipped) as rows on home and /work/, ${panelIds.length} demo${panelIds.length === 1 ? '' : 's'} with every step in the HTML, ${notes.length} notes each with both dates and a type, ${days.length} daily page${days.length === 1 ? '' : 's'} by date, no employer and no figure on hold on home, every link resolves, nothing forbidden, home ${Buffer.byteLength(home)} B HTML, home JS ${js} B`)
+  : `html check: ${pages.length} pages, six nav links on each, ${quests.length} systems (${shipped} shipped) as cards on home and /work/, ${panelIds.length} demo${panelIds.length === 1 ? '' : 's'} with every step in the HTML, ${notes.length} notes each with both dates and a type, ${days.length} daily page${days.length === 1 ? '' : 's'} by date, no employer and no figure on hold on home, every link resolves, nothing forbidden, home ${Buffer.byteLength(home)} B HTML, home JS ${js} B`)
 process.exit(fails.length ? 1 : 0)

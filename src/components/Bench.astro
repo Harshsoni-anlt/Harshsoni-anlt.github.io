@@ -39,9 +39,17 @@ const plainText = (t: string) => t.replace(/`/g, '')
     const st = d.stimulus
     // What the live region reads out for a step.
     const say = (s: Step) => [name(s), s.check ? `${d.labels.answer}: ${plainText(s.answer)}` : plainText(s.answer), word(s), s.check && `${d.labels.check}: ${plainText(s.check)}`, s.note].filter(Boolean).join('. ')
-    // A bar with no side labels draws one fine bar per step instead (each as long as its share of the largest).
+    // A bar with no side labels is a funnel: one fine mark per unit of the first step's count, and each later
+    // step's count picked out among them, evenly spaced (the counts are the data; which marks is only a drawing).
+    // The control then carries each step's count, name and note, so every step reads without JS.
     const marks = st.kind === 'bar' && !st.left
-    const total = Math.max(...d.steps.map(s => split(s)?.[0] ?? 0))
+    const counts = marks ? d.steps.map(s => split(s)![0]) : []
+    const level = Array.from({ length: counts[0] ?? 0 }, () => 0)
+    let pool = level.map((_, i) => i)
+    counts.slice(1).forEach((c, k) => {
+      pool = pool.filter((_, j) => Math.floor(((j + 1) * c) / pool.length) > Math.floor((j * c) / pool.length))
+      pool.forEach(i => (level[i] = k + 1))
+    })
     const steps = (
       <ol class="steps">
         {d.steps.map((s, j) => (
@@ -66,43 +74,55 @@ const plainText = (t: string) => t.replace(/`/g, '')
           <p class="caption"><span set:html={md(d.sample)} />{link && <> <a href={`/work/${q.id}/`}><span class="link">How it was measured<span class="vh">: {q.data.title}</span></span></a></>}</p>
         </div>
         <div class:list={['panel', { 'k-marks': marks }]}>
-          <div>
-            {!marks && (
-              <div class="stage" data-stage style={css(s0)}>
-                {st.kind === 'quote' && <p><span class="tag">{st.label}</span><q class="said">{st.text}</q></p>}
-                {st.kind === 'image' && (
-                  <>
-                    <span class="frame sm"><img src={st.src} width={st.w} height={st.h} alt={st.alt} loading="lazy" decoding="async" /></span>
-                    {st.credit && <p class="tag" set:html={md(st.credit)} />}
-                  </>
-                )}
-                {st.kind === 'bar' && (
-                  <div aria-hidden="true">
-                    <p class="split"><span></span></p>
-                    <p class="split-k"><span><b data-s="a">{split(s0)![0]}</b> {st.left}</span><span><b data-s="b">{split(s0)![1]}</b> {st.right}</span></p>
-                  </div>
-                )}
-              </div>
-            )}
-            {d.control.kind === 'range' ? (
-              <div class="ctl dial">
-                <p class="ctl-head"><label for={`r-${q.id}`}>{d.control.label}</label>{d.control.high && <span aria-hidden="true">{d.control.high} →</span>}</p>
-                <input id={`r-${q.id}`} type="range" min="0" max={n - 1} step="1" value={d.start} aria-valuetext={name(s0)} />
-                <ol class="ticks" aria-hidden="true">{d.steps.map((s, j) => <li class:list={{ on: j === d.start }} data-tick>{s.label}</li>)}</ol>
-              </div>
-            ) : (
-              <fieldset class="ctl choice">
+          {marks ? (
+            <>
+              <div class="marks" aria-hidden="true">{level.map(l => <i class={`l${l}`}></i>)}</div>
+              <fieldset class="funnel">
                 <legend class="vh">{d.control.label}</legend>
-                <div class="opts">
-                  {d.steps.map((s, j) => <label><input class="vh" type="radio" name={`c-${q.id}`} checked={j === d.start} /><span>{s.label}</span></label>)}
-                </div>
+                {d.steps.map((s, j) => (
+                  <label class:list={{ on: j === d.start }} data-step data-label={name(s)} data-say={say(s)}>
+                    <input type="radio" name={`c-${q.id}`} checked={j === d.start} />
+                    <b class="ans">{split(s)![0]}</b><span>{s.label}</span><small>{s.note}</small>
+                  </label>
+                ))}
               </fieldset>
-            )}
-            {marks && steps}
-          </div>
-          {marks
-            ? <ol class="marks" aria-hidden="true">{d.steps.map((s, j) => <li class:list={{ on: j === d.start }} data-tick style={`--n:${split(s)![0] / total}`}></li>)}</ol>
-            : steps}
+            </>
+          ) : (
+            <>
+              <div>
+                <div class="stage" data-stage style={css(s0)}>
+                  {st.kind === 'quote' && <p><span class="tag">{st.label}</span><q class="said">{st.text}</q></p>}
+                  {st.kind === 'image' && (
+                    <>
+                      <span class="frame sm"><img src={st.src} width={st.w} height={st.h} alt={st.alt} loading="lazy" decoding="async" /></span>
+                      {st.credit && <p class="tag" set:html={md(st.credit)} />}
+                    </>
+                  )}
+                  {st.kind === 'bar' && (
+                    <div aria-hidden="true">
+                      <p class="split"><span></span></p>
+                      <p class="split-k"><span><b data-s="a">{split(s0)![0]}</b> {st.left}</span><span><b data-s="b">{split(s0)![1]}</b> {st.right}</span></p>
+                    </div>
+                  )}
+                </div>
+                {d.control.kind === 'range' ? (
+                  <div class="ctl dial">
+                    <p class="ctl-head"><label for={`r-${q.id}`}>{d.control.label}</label>{d.control.high && <span aria-hidden="true">{d.control.high} →</span>}</p>
+                    <input id={`r-${q.id}`} type="range" min="0" max={n - 1} step="1" value={d.start} aria-valuetext={name(s0)} />
+                    <ol class="ticks" aria-hidden="true">{d.steps.map((s, j) => <li class:list={{ on: j === d.start }} data-tick>{s.label}</li>)}</ol>
+                  </div>
+                ) : (
+                  <fieldset class="ctl choice">
+                    <legend class="vh">{d.control.label}</legend>
+                    <div class="opts">
+                      {d.steps.map((s, j) => <label><input class="vh" type="radio" name={`c-${q.id}`} checked={j === d.start} /><span>{s.label}</span></label>)}
+                    </div>
+                  </fieldset>
+                )}
+              </div>
+              {steps}
+            </>
+          )}
           <p class="vh" aria-live="polite" data-out></p>
         </div>
       </section>

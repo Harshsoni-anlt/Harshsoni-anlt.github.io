@@ -19,10 +19,10 @@ home:
   fact: Every value links to the audio it was heard in.
 hold: true
 featured: true
-media: { w: 1280, h: 800, small: true, alt: "FieldNote: the waveform of a spoken Hinglish note with each field marked where the model placed it, the transcript, and the structured record below it" }
-# Bench demo: the noise steps of the repo's sweep (scripts/robustness.py in the repo). Scores are the
-# lenient ones, from one draw of the noise; 20 dB got no answer in that run. The check line is the spread over 20
-# other draws, so no step asserts one verdict for a level. `level` only orders how much noise is drawn behind the quote.
+media: { w: 1280, h: 800, small: true, focus: "50% 24%", zoom: 1.88, alt: "FieldNote: the waveform of a spoken Hinglish note with each field marked where it was heard, the transcript, and the structured record below it" }
+# Bench demo: the noise steps of the README's results table, as in src/components/fig/FieldNote.astro. The README
+# records answer text only at −10 dB; every other step shows its score. Gate: refuses 1/6 and worse, passes every 6/6.
+# `level` only orders how much noise is drawn behind the quote (an illustration of the step order, not a measurement).
 demo:
   tab: Noisy voice
   prompt: Turn up the noise.

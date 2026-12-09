@@ -22,6 +22,16 @@ export const profile = {
     'I also build small AI systems in public and measure where each one breaks.',
   ],
 
+  // The words on the home page's record card. Its note and rows are src/data/hero-note.json, one real run's output.
+  card: {
+    label: 'Field note',
+    heard: 'Heard',
+    missing: 'Not heard',
+    foot: 'Real output from one sample note, in a synthetic voice. One field was never said.',
+  },
+  // The research question in one line, for the home page.
+  questionShort: 'When does a model invent instead of saying it can’t tell?',
+
   experience: [
     {
       id: 'kyndryl',

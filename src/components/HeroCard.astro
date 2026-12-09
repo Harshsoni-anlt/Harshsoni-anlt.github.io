@@ -1,32 +1,27 @@
 ---
-// The first screen's card: one sample note and the record made from it, each value with where it was heard, and
-// one field that was never said left blank. All of it is src/data/hero-note.json (one run's output: swap the file
-// to change the card). The reveal is a CSS animation only; without it the card is simply there, complete.
-import c from '../data/hero-note.json'
-const t = (n: number) => n.toFixed(1)
+// The first screen's card: one sample note and the record made from it. Each field that was said is marked so, and
+// the one that was never said is left blank. The note and rows are src/data/hero-note.json, the output of one real
+// run (swap the file to change the card); the few fixed words are `card` in src/data/profile.ts. The file also
+// keeps each value's audio window, which the card does not show. The reveal is a CSS animation only; without it
+// the card is simply there, complete.
+import record from '../data/hero-note.json'
+import { profile } from '../data/profile'
+const c = profile.card
 ---
 <div class="card-wrap">
   <figure class="card">
     <p class="tag">{c.label}</p>
-    <blockquote>{c.note}</blockquote>
+    <blockquote>“{record.transcript}”</blockquote>
     <dl class="record">
-      {c.rows.map((r, i) => (
+      {record.fields.map((f, i) => (
         <div style={`--i:${i}`}>
-          <dt>{r.field}</dt>
-          {r.heard ? (
-            <>
-              <dd>{r.value}</dd>
-              <dd class="heard"><i style={`--a:${r.from! / c.seconds};--w:${(r.to! - r.from!) / c.seconds}`} aria-hidden="true"></i><span><span class="vh">heard at </span>{t(r.from!)}–{t(r.to!)}s</span></dd>
-            </>
-          ) : (
-            <>
-              <dd class="blank" aria-hidden="true"></dd>
-              <dd><span class="status">{c.missing}</span></dd>
-            </>
-          )}
+          <dt>{f.label}</dt>
+          {f.heard
+            ? <><dd>{f.value}</dd><dd class="heard"><span class="ok">{c.heard}</span></dd></>
+            : <><dd class="blank"><span class="vh">Blank</span></dd><dd class="heard"><span class="status">{c.missing}</span></dd></>}
         </div>
       ))}
     </dl>
-    <figcaption class="card-foot">{c.foot}</figcaption>
+    <figcaption class="card-foot" style={`--i:${record.fields.length}`}>{c.foot}</figcaption>
   </figure>
 </div>

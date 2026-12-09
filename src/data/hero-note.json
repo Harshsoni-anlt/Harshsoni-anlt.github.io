@@ -1,14 +1,43 @@
 {
-  "label": "Field note",
-  "note": "“Aisle four, bay seven. Damaged pallet, three cartons crushed on the bottom layer. Medium severity, needs replacing before the Monday shift. Reference WH4921.”",
-  "seconds": 19.3,
-  "rows": [
-    { "field": "Location", "value": "aisle four, bay seven", "heard": true, "from": 1.1, "to": 2.6 },
-    { "field": "What is wrong", "value": "damaged pallet", "heard": true, "from": 2.7, "to": 4.1 },
-    { "field": "Severity", "value": "medium", "heard": true, "from": 11.7, "to": 12.0 },
-    { "field": "Reference", "value": "WH4921", "heard": true, "from": 17.5, "to": 18.7 },
-    { "field": "Reported by", "value": null, "heard": false }
+  "transcript": "Loading dock two, East side. The roller door is jammed halfway and will not close. High severity. The dock is open to the rain and the floor is getting wet. Reference number MD4731.",
+  "audio_seconds": 12.83,
+  "fields": [
+    {
+      "label": "Location",
+      "value": "Loading dock two, East side",
+      "start_s": 0.0,
+      "end_s": 5.0,
+      "heard": true
+    },
+    {
+      "label": "What is wrong",
+      "value": "The roller door is jammed halfway and will not close",
+      "start_s": 5.0,
+      "end_s": 5.5,
+      "heard": true
+    },
+    {
+      "label": "Severity",
+      "value": "high",
+      "start_s": 5.5,
+      "end_s": 6.5,
+      "heard": true
+    },
+    {
+      "label": "Reference",
+      "value": "MD4731",
+      "start_s": 10.0,
+      "end_s": 13.0,
+      "heard": true
+    },
+    {
+      "label": "Reported by",
+      "value": "",
+      "start_s": 0.0,
+      "end_s": 0.0,
+      "heard": false
+    }
   ],
-  "missing": "Not heard",
-  "foot": "Real output from one sample note, in a synthetic voice. One field was never said."
+  "rerun": "python scripts/sample_record.py",
+  "source_repo": "github.com/Harshsoni-anlt/fieldnote-voice"
 }

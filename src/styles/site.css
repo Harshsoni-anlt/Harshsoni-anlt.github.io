@@ -21,8 +21,11 @@
   --tiny: 13px;
   --gut: clamp(20px, 4vw, 32px);
   --gap: clamp(1rem, 2.5vw, 2rem);
-  --sec: clamp(64px, 7vw, 96px);
+  --sec: clamp(52px, 4.8vw, 68px);
   --ease: cubic-bezier(.2, .6, .2, 1);
+  --frame-line: color-mix(in srgb, var(--line) 78%, var(--muted));
+  --tick: color-mix(in srgb, var(--muted) 30%, var(--surface));
+  --alt: color-mix(in srgb, var(--surface) 45%, var(--bg));
 }
 
 /* ── Base ─────────────────────────────────────────────────────────────── */
@@ -68,18 +71,23 @@ details > summary { min-height: 44px; padding-block: .6rem; font-size: var(--sma
 }
 .label::before, .kicker::before { content: ''; flex: none; width: var(--label-rule); height: 1px; background: var(--accent); }
 .sec { padding-block: var(--sec); border-top: 1px solid var(--line-soft); scroll-margin-top: 0; }
-.sec > .label { margin-bottom: clamp(32px, 4vw, 48px); }
+.sec > .label { margin-bottom: clamp(28px, 2.6vw, 36px); }
 .sec > .label ~ .label { margin-top: clamp(48px, 6vw, 72px); }
 
 /* ── The image frame: the same mat, hairline, radius and shadow on every image. ── */
-.frame { display: block; padding: var(--frame-pad); background: var(--mat); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.frame { display: block; padding: var(--frame-pad); background: var(--mat); border: 1px solid var(--frame-line); border-radius: var(--radius); box-shadow: var(--shadow); }
 .frame > img, .frame > video {
   display: block; width: 100%; border-radius: var(--radius-in); object-fit: cover; object-position: top left;
   outline: 1px solid rgba(128, 124, 116, .22); outline-offset: -1px;
 }
 .frame > img, .frame > video { filter: brightness(var(--dim)); transition: filter .5s; }
 .frame.sm { padding: var(--frame-pad-sm); border-radius: calc(var(--radius) - 2px); }
-.frame.crop > img { aspect-ratio: 4 / 3; object-position: var(--focus, center); }
+/* One legible part of a screenshot: the image is scaled by --z about the point --f, inside a 16:10 window. */
+.clip { display: block; overflow: hidden; aspect-ratio: 16 / 10; border-radius: var(--radius-in); outline: 1px solid rgba(128, 124, 116, .28); outline-offset: -1px; }
+.clip img { width: 100%; height: 100%; object-fit: cover; object-position: top left; transform: scale(var(--z, 1)); transform-origin: var(--f, 50% 0); filter: brightness(var(--dim)); transition: filter .5s; }
+/* A photograph, toned to sit in the palette. --o is the part to keep. */
+.clip.toned { aspect-ratio: 4 / 3; }
+.clip.toned img { object-position: var(--o, center); filter: saturate(.72) sepia(.14) brightness(var(--dim)); }
 
 /* ── Nav: the name, then the six sections. On a phone the name sits above and the six spread across one row. ── */
 .nav { display: flex; align-items: center; justify-content: space-between; min-height: 84px; border-bottom: 1px solid var(--line-soft); }
@@ -91,51 +99,72 @@ details > summary { min-height: 44px; padding-block: .6rem; font-size: var(--sma
 .nav .site-nav a[aria-current] { box-shadow: inset 0 -1px var(--accent); }
 
 /* ── First screen: headline and one link left, the record card right. ── */
-.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; padding-block: 72px 96px; }
-.hero h1, .cs-head h1, .plain-page h1 { font: var(--w-display) var(--fs-h1)/1.1 var(--display); letter-spacing: var(--ls-display); text-wrap: balance; }
+.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; padding-block: 64px 88px; }
+.hero h1, .cs-head h1, .plain-page h1 { font: var(--w-display) var(--fs-h1)/1.08 var(--display); letter-spacing: var(--ls-display); text-wrap: balance; }
 .hero h1 em { font-style: italic; }
 .way-in { margin-top: 32px; }
-/* The card: a sample note and the record made from it. A faint warm light sits behind it. */
+/* The card: a sample note and the record made from it, built in the page's own type. A faint warm light sits behind it. */
 .card-wrap { position: relative; }
-.card-wrap::before { content: ''; position: absolute; inset: -12% -8%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 14%, transparent), transparent); pointer-events: none; }
-.card { position: relative; padding: 32px 36px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 12px 24px -16px rgba(0, 0, 0, .25), var(--shadow); }
+.card-wrap::before { content: ''; position: absolute; inset: -56px -40px; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 10%, transparent), transparent); pointer-events: none; }
+.card { position: relative; padding: 30px 36px 24px; background: var(--surface); border: 1px solid var(--frame-line); border-radius: var(--radius); box-shadow: 0 2px 4px -2px rgba(0, 0, 0, .18), var(--shadow); }
 .card .tag { font-size: var(--tiny); color: var(--muted); }
-.card blockquote { margin-top: 6px; font: var(--quote-style) var(--w-display) clamp(19px, 1.6vw, 22px)/1.35 var(--display); letter-spacing: var(--ls-display); }
-.record { margin-top: 24px; border-top: 1px solid var(--line); }
-.record > div { display: grid; grid-template-columns: 112px minmax(0, 1fr) 150px; column-gap: 16px; align-items: baseline; padding-block: 11px; border-bottom: 1px solid var(--line-soft); }
+.card blockquote { margin: 6px 0 20px; font: var(--quote-style) var(--w-display) clamp(19px, 1.55vw, 22px)/1.36 var(--display); letter-spacing: var(--ls-display); }
+.record { border-top: 1px solid var(--line); }
+.record > div { display: grid; grid-template-columns: 118px minmax(0, 1fr) 96px; gap: 16px; align-items: center; min-height: 46px; padding-block: 9px; border-bottom: 1px solid var(--line-soft); }
 .record dt { font-size: var(--tiny); color: var(--muted); }
-.record dd { font-size: 16px; }
-.record .blank { align-self: end; height: 1px; margin-bottom: 7px; background: var(--line); }
-/* Where it was heard: the time, and a tick at that place on a thin line the length of the note. */
-.heard { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; font-size: var(--tiny); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
-.heard i { position: relative; height: 1px; background: var(--line); }
-.heard i::after { content: ''; position: absolute; left: calc(var(--a) * 100%); width: max(3px, calc(var(--w) * 100%)); top: -3px; height: 7px; background: var(--muted); }
+.record dd { font-size: 16px; line-height: 1.45; }
+.record .blank { height: 1px; max-width: 120px; background: var(--line); }
+.record .heard { display: flex; justify-content: flex-end; font-size: var(--tiny); color: var(--muted); white-space: nowrap; }
+/* A field that was said: a fine tick in the muted tone, with the word. */
+.ok { display: inline-flex; align-items: center; gap: 8px; }
+.ok::before { content: ''; width: 7px; height: 4px; border: solid var(--muted); border-width: 0 0 1px 1px; transform: translateY(-2px) rotate(-45deg); }
 /* The status tone: only for a value that was not heard or a step that failed, always with its word and a dot. */
 .status { display: inline-flex; align-items: center; gap: 8px; color: var(--status); white-space: nowrap; }
 .status::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--status); }
-.record .status { justify-self: end; font-size: var(--small); }
-.card-foot { margin-top: 16px; font-size: var(--tiny); color: var(--muted); }
+.card-foot { margin-top: 18px; font-size: var(--tiny); color: var(--muted); }
 
-/* ── Work: one row per system. Framed screenshot · name and one line · one plain fact (or a figure). ── */
-.work { margin-block: -28px; }
-.work > li + li { border-top: 1px solid var(--line); }
-.row { display: grid; grid-template-columns: 264px minmax(0, 430px) minmax(240px, 1fr); column-gap: 48px; align-items: center; padding-block: 28px; text-decoration: none; }
-.row .body { grid-column: 2; }
-/* No screenshot: no tile; the text starts at the left edge and the fact stays in its column. */
-.row:not(:has(.frame)) .body { grid-column: 1 / 3; }
+/* A second, barely different ground under alternate sections of the home page, edge to edge. */
+.sec.alt { background: var(--alt); box-shadow: 0 0 0 100vmax var(--alt); clip-path: inset(0 -100vmax); border-top-color: transparent; }
+.sec.alt + .sec { border-top-color: transparent; }
+
+/* ── Work: one system featured across both columns, the rest as a two-column set of cards. One template. ── */
+.work { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 52px 40px; }
+.work > li { display: flex; min-width: 0; }
+.proj { display: flex; flex-direction: column; gap: 22px; width: 100%; text-decoration: none; }
 .name { font: var(--w-display) var(--fs-name)/1.15 var(--display); letter-spacing: var(--ls-display); }
 .name span { background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat; }
-.row:hover .name span, .row:focus-visible .name span { background-size: 100% 1px; }
-.row:hover .frame > img { filter: none; }
-.kind { margin-left: 12px; font: 400 var(--tiny)/1 var(--sans); letter-spacing: 0; color: var(--muted); white-space: nowrap; }
-.one { margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.55; }
-.num { grid-column: 3; color: var(--muted); }
-/* A figure sits level with the name, its qualifier with the one-liner. */
-.num b { display: block; font: 400 18px/calc(var(--fs-name) * 1.15) var(--sans); color: var(--text); font-variant-numeric: lining-nums tabular-nums; }
-.num span { display: block; margin-top: 8px; font-size: var(--small); line-height: 1.65; }
-/* A plain fact: text size, set off by a hairline. */
-.num:has(.fact) { border-left: 1px solid var(--line); padding-left: 28px; }
-.num .fact { margin: 0; max-width: 17em; font-size: 16px; line-height: 1.55; color: var(--text); text-wrap: balance; }
+.proj:hover .name span, .proj:focus-visible .name span { background-size: 100% 1px; }
+.proj:hover .clip img { filter: none; }
+.kind { font-size: var(--tiny); color: var(--muted); }
+.one { margin-top: 8px; color: var(--muted); font-size: 15px; }
+.fact { margin-top: 14px; padding-top: 14px; border-top: 1px solid var(--line); font-size: 16px; }
+.fact b { font-weight: 400; font-variant-numeric: lining-nums tabular-nums; }
+.fact small { font-size: var(--small); color: var(--muted); }
+.work > .feat { grid-column: 1 / -1; padding-bottom: 52px; border-bottom: 1px solid var(--line); }
+.feat .proj { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 5fr); gap: 56px; align-items: center; }
+.feat .name { font-size: calc(var(--fs-name) * 1.45); line-height: 1.1; }
+.feat .one { margin-top: 12px; font-size: 17px; }
+.feat .fact { margin-top: 22px; padding-top: 20px; font-size: 17px; }
+/* An odd card out at the end takes the full width, laid on its side. */
+.work > li:last-child:nth-child(even) { grid-column: 1 / -1; }
+.work > li:last-child:nth-child(even) .proj:has(.frame) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; }
+/* No screenshot: a typographic card of the same size, in the same frame. */
+.proj:not(:has(.frame)) .body { flex: 1; display: flex; flex-direction: column; justify-content: flex-end; min-height: 330px; padding: 34px 36px 32px; background: var(--mat); border: 1px solid var(--frame-line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.proj:not(:has(.frame)) .kind { display: flex; align-items: center; gap: 12px; margin-bottom: auto; }
+.proj:not(:has(.frame)) .kind::before { content: ''; width: 20px; height: 1px; background: var(--muted); }
+.proj:not(:has(.frame)) .name { font-size: calc(var(--fs-name) * 1.33); line-height: 1.1; }
+.proj:not(:has(.frame)) .one { margin-top: 12px; max-width: 26em; }
+.work > li:last-child:nth-child(even) .proj:not(:has(.frame)) .body { min-height: 230px; }
+.proj:has(.frame) .kind { margin-bottom: 4px; }
+
+/* ── Research: the question in one line, the newest notes, two quiet links. ── */
+.question { margin-bottom: 36px; font: var(--w-display) calc(var(--fs-name) * 1.27)/1.18 var(--display); letter-spacing: var(--ls-display); text-wrap: balance; }
+.notes { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 0 40px; }
+.notes a { display: block; height: 100%; padding: 18px 0 20px; border-top: 1px solid var(--line); text-decoration: none; }
+.notes time { display: block; margin-bottom: 6px; font-size: var(--tiny); color: var(--muted); font-variant-numeric: tabular-nums; }
+.notes span { font-size: 17px; line-height: 1.45; background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat; }
+.notes a:hover span, .notes a:focus-visible span { background-size: 100% 1px; }
+.more { display: flex; gap: 32px; margin-top: 14px; font-size: 15px; }
 
 /* ── Try it: any system's `demo` block (src/components/Bench.astro). Header line, tabs, one calm panel.
    Without JS every panel and every step is listed; with JS one panel and one step show at a time. ── */
@@ -145,7 +174,7 @@ details > summary { min-height: 44px; padding-block: .6rem; font-size: var(--sma
 .js .demo { display: contents; }
 .js .try-head { grid-row: 1; }
 .js .tabs { grid-row: 2; }
-.try-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px 40px; margin-bottom: 28px; }
+.try-head { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: 8px 40px; margin-bottom: 24px; }
 .prompt { font: var(--w-display) var(--fs-prompt)/1.15 var(--display); letter-spacing: var(--ls-display); }
 .caption { color: var(--muted); font-size: 15px; }
 .caption a { margin-left: 20px; }
@@ -160,17 +189,29 @@ html:not(.js) .tabs, html:not(.js) .bench .ctl { display: none; }
 .said { display: block; quotes: none; margin-top: 4px; font: var(--quote-style) var(--w-display) var(--fs-quote)/1.25 var(--display); }
 .stage .frame { max-width: 320px; overflow: hidden; }
 .stage .frame > img { aspect-ratio: 4 / 3; filter: var(--f, none) brightness(var(--dim)); }
-/* One fine bar per step, each as long as its share; the current one is inked. */
-.marks { display: grid; gap: 22px; padding: 10px 0 10px 64px; border-left: 1px solid var(--line); }
-.marks li { position: relative; height: 1px; background: var(--line); }
-.marks li::after { content: ''; position: absolute; left: 0; top: -1px; height: 3px; border-radius: 2px; width: max(3px, calc(var(--n) * 100%)); background: color-mix(in srgb, var(--muted) 45%, var(--surface)); transition: background-color .4s; }
-.marks li.on::after { background: var(--text); }
-.ro-one { min-height: 80px; }
+/* The funnel: one fine mark per frame decoded; those kept at each later step are picked out, mid-tone then accent.
+   The three steps under it are native radios; the chosen one lifts its own marks. All of it reads with JS off. */
+.panel.k-marks { display: block; padding: 44px 48px 30px; }
+.marks { display: grid; grid-template-columns: repeat(60, 1fr); gap: 9px 0; justify-items: center; }
+.marks i { width: 2px; height: 24px; border-radius: 1px; background: var(--tick); transition: background-color .4s, transform .4s; }
+.marks .l1 { background: var(--muted); }
+.marks .l2, .marks .l3 { background: var(--accent); }
+.funnel { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 40px; margin-top: 36px; }
+.funnel label { position: relative; display: block; padding: 16px 0 12px; border-top: 1px solid var(--line); cursor: pointer; transition: border-color .3s; }
+.funnel input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0.001; cursor: pointer; }
+.funnel b { display: block; font: var(--w-display) calc(var(--fs-name) * 1.2)/1.1 var(--display); font-variant-numeric: lining-nums; color: var(--muted); transition: color .3s; }
+.funnel span { display: block; margin-top: 6px; font-size: 15px; }
+.funnel small { display: block; margin-top: 2px; min-height: 1.6em; font-size: var(--tiny); color: var(--muted); }
+.funnel label:has(:checked) { border-color: var(--accent); }
+.funnel label:has(:checked) b { color: var(--text); }
+.funnel label:has(:focus-visible) { outline: 1px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+.panel:has(.funnel label:nth-of-type(2) :checked) .marks i:not(.l1, .l2, .l3) { background: color-mix(in srgb, var(--tick) 55%, var(--surface)); }
+.panel:has(.funnel label:nth-of-type(3) :checked) .marks i:not(.l1, .l2, .l3) { background: color-mix(in srgb, var(--tick) 55%, var(--surface)); }
+.panel:has(.funnel label:nth-of-type(2) :checked) .marks :is(.l1, .l2) { background: var(--text); }
+.panel:has(.funnel label:nth-of-type(3) :checked) .marks .l1 { background: var(--tick); }
+.panel:has(.funnel label:nth-of-type(3) :checked) .marks .l2 { transform: scaleY(1.35); }
 .ro-one .ans { font: var(--w-display) clamp(34px, 3vw, 44px)/1.1 var(--display); letter-spacing: var(--ls-display); font-variant-numeric: lining-nums; }
 .ro-one .tag { margin-top: 8px; font-size: 15px; }
-.panel.k-marks { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 64px; padding-block: 32px 36px; }
-.k-marks .steps > li { border: 0; margin: 0; padding: 0; }
-.k-marks .ctl { margin-bottom: 28px; }
 .split { display: flex; height: 3px; background: var(--line); }
 .split span:first-child { width: calc(var(--a) * 100%); background: var(--text); transition: width .4s var(--ease); }
 .split-k { display: flex; justify-content: space-between; gap: 1rem; margin-top: 10px; }
@@ -198,13 +239,12 @@ html:not(.js) .tabs, html:not(.js) .bench .ctl { display: none; }
 .ro dd { font-size: 17px; }
 
 /* ── Recognition: the photo in the same frame, its caption beside it at mid-height. ── */
-.award { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 56px; align-items: center; }
-.what { font: var(--w-display) var(--fs-name)/1.2 var(--display); letter-spacing: var(--ls-display); }
+.award { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 40px; align-items: center; }
+.what { font: var(--w-display) calc(var(--fs-name) * .93)/1.25 var(--display); letter-spacing: var(--ls-display); }
 
 /* ── Close: the day's list and the role line left, three ways to reach me right. On every page. ── */
-.close { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px 40px; padding-block: 56px 72px; font-size: 15px; }
-.close::before { content: ''; flex: 0 0 100%; margin-bottom: 44px; border-top: 1px solid var(--line-soft); }
-main { padding-bottom: var(--sec); }
+.close { display: flex; justify-content: space-between; align-items: flex-end; flex-wrap: wrap; gap: 12px 40px; padding-block: 0 52px; font-size: 15px; }
+.close::before { content: ''; flex: 0 0 100%; margin-bottom: 24px; border-top: 1px solid var(--line-soft); }
 .close .role { color: var(--muted); }
 .close ul { display: flex; flex-wrap: wrap; gap: 0 32px; }
 .close li a { display: inline-flex; align-items: center; min-height: 44px; color: var(--muted); text-decoration: none; transition: color .25s; }
@@ -212,39 +252,54 @@ main { padding-bottom: var(--sec); }
 
 @media (max-width: 900px) {
   .nav { display: block; min-height: 0; padding: 14px 0 4px; }
-  .nav .site-nav { column-gap: 0; justify-content: space-between; margin-left: -5px; }
-  .nav .site-nav li:last-child a { justify-content: flex-end; }
-  .hero { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-block: 44px 72px; }
-  .way-in { margin-top: 20px; }
-  .card-wrap::before { inset: -8% 0; }
-  .card { padding: 22px 20px 16px; }
-  .record > div { grid-template-columns: 96px minmax(0, 1fr); }
-  .heard, .record .status { grid-column: 2; justify-self: start; }
-  .heard { grid-template-columns: 72px auto; }
-  .record .blank { display: none; }
-  .row { grid-template-columns: minmax(0, 1fr); row-gap: 20px; }
-  .row .body, .row:not(:has(.frame)) .body, .num { grid-column: 1; }
+  .nav .site-nav { column-gap: 0; justify-content: space-between; margin-inline: -6px; }
+  .nav .site-nav a { padding-inline: 6px; min-width: 0; }
+  /* On a phone the card's last row, the field that was never said, has to be on the first screen. */
+  .hero { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-block: 24px 56px; }
+  .hero h1 { font-size: min(var(--fs-h1), 34px); }
+  .way-in { margin-top: 8px; }
+  .card-wrap::before { inset: -30px 0; }
+  .card { padding: 16px 18px 14px; }
+  .card blockquote { margin: 4px 0 12px; font-size: 17px; line-height: 1.3; }
+  .record > div { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; min-height: 0; padding-block: 6px; }
+  .record dd { font-size: 15px; line-height: 1.35; }
+  .card-foot { margin-top: 12px; }
+  .record dt { grid-column: 1 / 3; }
+  .work { grid-template-columns: minmax(0, 1fr); gap: 44px; }
+  .work > .feat { padding-bottom: 44px; }
+  .feat .proj, .work > li:last-child:nth-child(even) .proj:has(.frame) { display: flex; gap: 22px; }
+  .feat .name { font-size: min(calc(var(--fs-name) * 1.13), 34px); }
+  .feat .one, .feat .fact { font-size: 16px; }
+  .feat .fact { margin-top: 14px; padding-top: 14px; }
   .name { font-size: min(var(--fs-name), 28px); }
-  .kind { display: block; margin: 8px 0 0; }
-  .num { margin-top: -8px; }
-  .num b { line-height: 1.5; }
-  .num span { margin-top: 2px; }
-  .num:has(.fact) { border: 0; padding: 0; }
-  .num .fact { max-width: none; }
-  .try-head { display: block; margin-bottom: 16px; }
+  .frame { padding: min(var(--frame-pad), 7px); }
+  .proj:not(:has(.frame)) .body, .work > li:last-child:nth-child(even) .proj:not(:has(.frame)) .body { min-height: 220px; padding: 24px 22px; }
+  .proj:not(:has(.frame)) .name { font-size: min(calc(var(--fs-name) * 1.07), 32px); }
+  .question { margin-bottom: 28px; font-size: min(calc(var(--fs-name) * .97), 29px); }
+  .notes { grid-template-columns: minmax(0, 1fr); }
+  .notes a { padding: 14px 0 16px; }
+  .more { margin-top: 6px; }
+  .try-head { display: block; margin-bottom: 20px; }
   .caption { margin-top: 10px; }
   .caption a { display: flex; margin: 0; }
   .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
   .tab { justify-self: start; }
-  .panel, .panel.k-marks { display: block; padding: 26px 20px 20px; }
-  .marks { margin-top: 20px; padding: 10px 0 0; border: 0; }
-  .opts { gap: 0 20px; }
+  .panel { display: block; padding: 26px 20px 20px; }
+  .panel.k-marks { padding: 24px 20px 14px; }
+  .marks { grid-template-columns: repeat(30, 1fr); gap: 7px 0; }
+  .marks i { height: 16px; }
+  .funnel { margin-top: 26px; gap: 0 14px; }
+  .funnel b { font-size: min(calc(var(--fs-name) * 1.2), 30px); }
+  .funnel span { font-size: 14px; }
   .stage, .bench .ctl { margin-bottom: 20px; }
+  .opts { gap: 0 20px; }
   .ro > div { grid-template-columns: 84px minmax(0, 1fr); gap: 4px 10px; }
   .ro dd { font-size: 16px; }
-  .award { grid-template-columns: minmax(0, 1fr); gap: 24px; }
-  .close { display: block; padding-block: 40px 56px; }
-  .close::before { display: block; margin-bottom: 28px; }
+  .award { grid-template-columns: 132px minmax(0, 1fr); gap: 20px; }
+  .what { font-size: min(calc(var(--fs-name) * .93), 22px); }
+  .close { display: block; padding-bottom: 48px; }
+  .close ul { gap: 0 20px; }
+  .close::before { display: block; margin-bottom: 20px; }
 }
 
 /* ── Sub-pages: the same label, then a headline in the display face and one muted line. ── */
@@ -275,7 +330,7 @@ main { padding-bottom: var(--sec); }
 .cs-sec .evidence { margin-block: 0; max-width: 40rem; }
 .cs-fig { display: grid; gap: 1.5rem; max-width: 46rem; }
 .evidence { display: grid; gap: .45rem; padding-left: 1rem; border-left: 1px solid var(--accent); margin-block: .25rem; }
-.evidence .num, .finding .num { font: 400 var(--num)/1.1 var(--sans); letter-spacing: -.01em; font-variant-numeric: lining-nums tabular-nums; color: var(--text); }
+.evidence .num, .finding .num { grid-column: auto; font: 400 var(--num)/1.1 var(--sans); letter-spacing: -.01em; font-variant-numeric: lining-nums tabular-nums; color: var(--text); }
 .evidence p:not(.num) { font-size: 15px; line-height: 1.5; }
 .ev-n { color: var(--muted); }
 
@@ -493,13 +548,14 @@ main { padding-bottom: var(--sec); }
   }
   html { scroll-behavior: smooth; }
   .name span { transition: background-size .45s; }
-  .row .frame { transition: transform .45s var(--ease); }
-  .row:hover .frame, .row:focus-visible .frame { transform: translateY(-2px); }
+  .notes span { transition: background-size .45s; }
+  .proj .frame { transition: transform .45s var(--ease); }
+  .proj:hover .frame, .proj:focus-visible .frame { transform: translateY(-2px); }
   /* The card arrives once, then its rows one after another. `backwards`: the resting style is the finished card. */
   .card { animation: arrive 1s var(--ease) backwards; }
   .record > div, .card-foot { animation: arrive .7s var(--ease) backwards; animation-delay: calc(.5s + var(--i, 5) * .3s); }
 }
-@keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
+@keyframes arrive { from { opacity: 0; transform: translateY(8px); } }
 
 @media print {
   .skip, .nav .site-nav, .close, .ctl, video { display: none !important; }
