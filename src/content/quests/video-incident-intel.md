@@ -32,7 +32,7 @@ demo:
     - { label: Decoded, stimulus: { split: [300, 0] }, answer: 300 frames }
     - { label: Sampled, stimulus: { split: [20, 280] }, answer: 20 frames, note: One frame a second }
     - { label: Sent to the model, stimulus: { split: [8, 292] }, answer: 8 frames, note: A local motion filter drops the rest }
-  sample: The repo’s own self-check clip.
+  sample: A synthetic clip from the repo’s own self-check.
 demoCredit: The footage in the demo is from a public synthetic warehouse dataset, credited in the repo’s README.
 problem: Cameras record everything and answer nothing. Footage gets watched once, after something has already gone wrong. Ten hours at 30 fps is 1,080,000 frames; sent 12 to a request, that is 90,000 requests.
 measured:

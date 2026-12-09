@@ -22,24 +22,6 @@ export const profile = {
     'I also build small AI systems in public and measure where each one breaks.',
   ],
 
-  // The card on the home page's first screen: one sample note turned into a record. The note, its values and the
-  // times are FieldNote's README sample. `at` is where in the note a value was heard, in seconds; a row without
-  // one was never said, so it stays blank.
-  card: {
-    label: 'Field note',
-    note: '“Aisle four, bay seven. Damaged pallet, three cartons crushed on the bottom layer. Medium severity, needs replacing before the Monday shift. Reference WH4921.”',
-    length: 19.3,
-    rows: [
-      { field: 'Location', value: 'aisle four, bay seven', at: [1.1, 2.6] },
-      { field: 'What is wrong', value: 'damaged pallet', at: [2.7, 4.1] },
-      { field: 'Severity', value: 'medium', at: [11.7, 12.0] },
-      { field: 'Reference', value: 'WH4921', at: [17.5, 18.7] },
-      { field: 'Reported by' },
-    ],
-    missing: 'Not heard',
-    foot: 'Sample note. One field was never said.',
-  },
-
   experience: [
     {
       id: 'kyndryl',
@@ -82,6 +64,7 @@ export const profile = {
     {
       when: '2024 — 25',
       title: 'UPL OpenAg Awards · Winner',
+      caption: 'UPL OpenAg Award 2024-2025. Winner.', // beside the photo
       line: 'The “Win win win” award in the Living the Values Awards, with a Certificate of Excellence signed by UPL’s Chairman & Group CEO, for my AI demand-forecasting project.',
       image: { src: '/images/upl-openag-award-2025.jpg', w: 899, h: 1200, focus: '50% 66%', alt: 'UPL OpenAg Awards 2024–2025 trophy reading “Harsh Soni, Winner” beside a UPL Certificate of Excellence' },
     },

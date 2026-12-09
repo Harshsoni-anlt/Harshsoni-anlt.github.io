@@ -1,9 +1,8 @@
 ---
 // The first screen's card: one sample note and the record made from it, each value with where it was heard, and
-// one field that was never said left blank. All of it comes from `card` in src/data/profile.ts. The reveal is a CSS
-// animation only; without it (reduced motion, or no animation support) the card is simply there, complete.
-import { profile } from '../data/profile'
-const c = profile.card
+// one field that was never said left blank. All of it is src/data/hero-note.json (one run's output: swap the file
+// to change the card). The reveal is a CSS animation only; without it the card is simply there, complete.
+import c from '../data/hero-note.json'
 const t = (n: number) => n.toFixed(1)
 ---
 <div class="card-wrap">
@@ -14,10 +13,10 @@ const t = (n: number) => n.toFixed(1)
       {c.rows.map((r, i) => (
         <div style={`--i:${i}`}>
           <dt>{r.field}</dt>
-          {'at' in r ? (
+          {r.heard ? (
             <>
               <dd>{r.value}</dd>
-              <dd class="heard"><i style={`--a:${r.at[0] / c.length};--w:${(r.at[1] - r.at[0]) / c.length}`} aria-hidden="true"></i><span><span class="vh">heard at </span>{t(r.at[0])}–{t(r.at[1])}s</span></dd>
+              <dd class="heard"><i style={`--a:${r.from! / c.seconds};--w:${(r.to! - r.from!) / c.seconds}`} aria-hidden="true"></i><span><span class="vh">heard at </span>{t(r.from!)}–{t(r.to!)}s</span></dd>
             </>
           ) : (
             <>

@@ -44,7 +44,7 @@ const award = profile.awards.find(a => 'image' in a)
         <h2 class="label" id="l-rec">Recognition</h2>
         <figure class="award">
           <span class="frame crop" style={`--focus:${award.image.focus}`}><img src={award.image.src} width={award.image.w} height={award.image.h} alt={award.image.alt} loading="lazy" decoding="async" /></span>
-          <figcaption class="what">{award.title}</figcaption>
+          <figcaption class="what">{award.caption}</figcaption>
         </figure>
       </section>
     )}

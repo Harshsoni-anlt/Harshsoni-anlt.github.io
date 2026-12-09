@@ -69,7 +69,7 @@ const noAward = home.replace(/UPL OpenAg Awards?|UPL Certificate of Excellence|u
 for (const org of [/Kyndryl/i, /\bUPL\b/, /HPCL|Hindustan Petroleum/i, /HCL Foundation/i]) if (org.test(noAward)) fail(`home: names an employer (${org})`)
 const rec = home.match(/<section[^>]*id="recognition"[\s\S]*?<\/section>/)?.[0] ?? ''
 if (!/<img[^>]*src="\/images\/upl-openag-award[^"]*"/.test(rec) || !existsSync(join(DIST, rec.match(/src="\/(images\/[^"]+)"/)?.[1] ?? 'x'))) fail('home: the award photo is missing')
-if (!text(rec).includes('UPL OpenAg Awards · Winner')) fail('home: the award caption is missing or changed')
+if (!text(rec).includes('UPL OpenAg Award 2024-2025. Winner.')) fail('home: the award caption is missing or changed')
 
 // 1c. Home is short. Counted as the page first shows it: one demo panel, one step, nothing visually hidden. A word
 //     is a run of characters between spaces that holds a letter or a digit. The first-screen card (a sample record,

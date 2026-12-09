@@ -1,0 +1,14 @@
+{
+  "label": "Field note",
+  "note": "“Aisle four, bay seven. Damaged pallet, three cartons crushed on the bottom layer. Medium severity, needs replacing before the Monday shift. Reference WH4921.”",
+  "seconds": 19.3,
+  "rows": [
+    { "field": "Location", "value": "aisle four, bay seven", "heard": true, "from": 1.1, "to": 2.6 },
+    { "field": "What is wrong", "value": "damaged pallet", "heard": true, "from": 2.7, "to": 4.1 },
+    { "field": "Severity", "value": "medium", "heard": true, "from": 11.7, "to": 12.0 },
+    { "field": "Reference", "value": "WH4921", "heard": true, "from": 17.5, "to": 18.7 },
+    { "field": "Reported by", "value": null, "heard": false }
+  ],
+  "missing": "Not heard",
+  "foot": "Real output from one sample note, in a synthetic voice. One field was never said."
+}
