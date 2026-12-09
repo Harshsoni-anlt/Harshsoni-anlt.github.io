@@ -146,15 +146,15 @@ details > summary { min-height: 44px; padding-block: .6rem; font-size: var(--sma
 .work > li:last-child:nth-child(even) { grid-column: 1 / -1; }
 .work > li:last-child:nth-child(even) .proj:has(.frame) { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 40px; align-items: center; }
 /* No screenshot: a typographic card of the same size, in the same frame. */
-.proj:not(:has(.frame)) .body { flex: 1; display: flex; flex-direction: column; min-height: 300px; padding: 34px 36px 32px; background: var(--mat); border: 1px solid var(--frame-line); border-radius: var(--radius); box-shadow: var(--shadow); }
+.proj:not(:has(.frame)) .body { padding: 34px 36px 32px; background: var(--mat); border: 1px solid var(--frame-line); border-radius: var(--radius); box-shadow: var(--shadow); }
 .proj:not(:has(.frame)) .kind { display: flex; align-items: center; gap: 12px; margin-bottom: 18px; }
 .proj:not(:has(.frame)) .kind::before { content: ''; width: 20px; height: 1px; background: var(--muted); }
 .proj:not(:has(.frame)) .name { font-size: calc(var(--fs-name) * 1.45); font-weight: var(--w-display); line-height: 1.1; }
-/* Its fact sits at the foot in the display face, so the card is full from top to bottom. */
-.proj:not(:has(.frame)) .fact { margin-top: auto; padding-top: 18px; font: var(--w-display) calc(var(--fs-name) * .8)/1.3 var(--display); letter-spacing: var(--ls-display); }
-.proj:not(:has(.frame)) .one { margin-bottom: 40px; font-size: 17px; }
+/* The card takes its natural height, content from the top; its fact is in the display face. */
+.proj:not(:has(.frame)) .fact { margin-top: 22px; padding-top: 18px; font: var(--w-display) calc(var(--fs-name) * .8)/1.3 var(--display); letter-spacing: var(--ls-display); }
+.proj:not(:has(.frame)) .one { font-size: 17px; }
+.work > li:has(.proj:not(:has(.frame))) { align-self: start; }
 .proj:not(:has(.frame)) .one { margin-top: 12px; max-width: 26em; }
-.work > li:last-child:nth-child(even) .proj:not(:has(.frame)) .body { min-height: 230px; }
 .proj:has(.frame) .kind { margin-bottom: 4px; }
 
 /* ── Research: the question in one line, the newest notes, two quiet links. ── */
@@ -193,23 +193,25 @@ html:not(.js) .tabs, html:not(.js) .bench .ctl { display: none; }
    The three steps under it are native radios; the chosen one lifts its own marks. All of it reads with JS off. */
 .panel.k-marks { display: block; padding: 44px 48px 30px; }
 .marks { display: grid; grid-template-columns: repeat(60, 1fr); gap: 9px 0; justify-items: center; }
-.marks i { width: 2px; height: 24px; border-radius: 1px; background: var(--tick); transition: background-color .4s, transform .4s; }
-.marks .s { background: var(--muted); }
+.marks i { position: relative; width: 1px; height: 24px; background: var(--frame-line); transition: opacity .5s; }
+/* Three glyphs, told apart by shape as well as tone: plain, taller in the mid-tone, accent with a cap. */
+.marks .s { width: 2px; background: var(--muted); transform: scaleY(1.25); }
 .marks .m { background: var(--accent); }
-.funnel { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 40px; margin-top: 36px; }
-.funnel label { position: relative; display: block; padding: 16px 0 12px; border-top: 1px solid var(--line); cursor: pointer; transition: border-color .3s; }
+.marks .m::after { content: ''; position: absolute; left: -3px; top: -4px; width: 8px; height: 2px; background: var(--accent); }
+.funnel { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 0 40px; margin-top: 36px; }
+.funnel label { position: relative; display: block; padding: 16px 0 0; border-top: 1px solid var(--line); cursor: pointer; transition: border-color .3s; }
 .funnel input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0.001; cursor: pointer; }
-.funnel b { display: block; font: var(--w-display) calc(var(--fs-name) * 1.2)/1.1 var(--display); font-variant-numeric: lining-nums; color: var(--muted); transition: color .3s; }
+.funnel b { display: flex; align-items: center; gap: 12px; font: var(--w-display) calc(var(--fs-name) * 1.2)/1.1 var(--display); font-variant-numeric: lining-nums; color: var(--muted); transition: color .3s; }
+/* The key: each count beside its own glyph. */
+.funnel b::before { content: ''; flex: none; width: 8px; height: .6em; opacity: .6; background: linear-gradient(var(--muted), var(--muted)) center / 1px 100% no-repeat; }
+.funnel label:nth-of-type(2) b::before { height: .8em; opacity: 1; background-size: 2px 100%; }
+.funnel label:nth-of-type(3) b::before { height: .8em; opacity: 1; background: linear-gradient(var(--accent), var(--accent)) center / 2px 100% no-repeat, linear-gradient(var(--accent), var(--accent)) top / 100% 2px no-repeat; }
 .funnel span { display: block; margin-top: 6px; font-size: 15px; }
-.funnel small { display: block; margin-top: 2px; min-height: 1.6em; font-size: var(--tiny); color: var(--muted); }
+.funnel small { display: block; margin-top: 2px; font-size: var(--tiny); color: var(--muted); }
 .funnel label:has(:checked) { border-color: var(--accent); }
 .funnel label:has(:checked) b { color: var(--text); }
 .funnel label:has(:focus-visible) { outline: 1px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
-.panel:has(.funnel label:nth-of-type(2) :checked) .marks i:not(.s) { background: color-mix(in srgb, var(--tick) 55%, var(--surface)); }
-.panel:has(.funnel label:nth-of-type(3) :checked) .marks i:not(.s) { background: color-mix(in srgb, var(--tick) 55%, var(--surface)); }
-.panel:has(.funnel label:nth-of-type(2) :checked) .marks .s { background: var(--text); }
-.panel:has(.funnel label:nth-of-type(3) :checked) .marks .s:not(.m) { background: var(--tick); }
-.panel:has(.funnel label:nth-of-type(3) :checked) .marks .m { transform: scaleY(1.35); }
+.panel:has(.funnel label:nth-of-type(2) :checked) .marks i:not(.s), .panel:has(.funnel label:nth-of-type(3) :checked) .marks i:not(.m) { opacity: .25; }
 .ro-one .ans { font: var(--w-display) clamp(34px, 3vw, 44px)/1.1 var(--display); letter-spacing: var(--ls-display); font-variant-numeric: lining-nums; }
 .ro-one .tag { margin-top: 8px; font-size: 15px; }
 .split { display: flex; height: 3px; background: var(--line); }
@@ -239,7 +241,7 @@ html:not(.js) .tabs, html:not(.js) .bench .ctl { display: none; }
 .ro dd { font-size: 17px; }
 
 /* ── Recognition: the photo in the same frame, its caption beside it at mid-height. ── */
-.award { display: grid; grid-template-columns: 232px minmax(0, 1fr); gap: 40px; align-items: center; }
+.award { display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; align-items: center; }
 .what { font: var(--w-display) calc(var(--fs-name) * .93)/1.25 var(--display); letter-spacing: var(--ls-display); }
 
 /* ── Close: the day's list and the role line left, three ways to reach me right. On every page. ── */
@@ -251,16 +253,16 @@ html:not(.js) .tabs, html:not(.js) .bench .ctl { display: none; }
 .close li a:hover { color: var(--text); }
 
 @media (max-width: 900px) {
-  .nav { display: block; min-height: 0; padding: 14px 0 4px; }
+  .nav { display: block; min-height: 0; padding: 8px 0 0; }
   .nav .site-nav { column-gap: 0; justify-content: space-between; margin-inline: -6px; }
   .nav .site-nav a { padding-inline: 6px; min-width: 0; }
   /* On a phone the card's last row, the field that was never said, has to be on the first screen. */
   .hero { grid-template-columns: minmax(0, 1fr); gap: 20px; padding-block: 24px 56px; }
-  .hero h1 { font-size: min(var(--fs-h1), 34px); }
+  .hero h1 { font-size: min(var(--fs-h1), 32px); }
   .way-in { margin-top: 8px; }
   .card-wrap::before { inset: -30px 0; }
   .card { padding: 16px 18px 14px; }
-  .card blockquote { margin: 4px 0 12px; font-size: 17px; line-height: 1.3; }
+  .card blockquote { margin: 4px 0 10px; font-size: 16px; line-height: 1.3; }
   .record > div { grid-template-columns: minmax(0, 1fr) auto; gap: 0 12px; min-height: 0; padding-block: 6px; }
   .record dd { font-size: 15px; line-height: 1.35; }
   .card-foot { margin-top: 12px; }
@@ -273,7 +275,7 @@ html:not(.js) .tabs, html:not(.js) .bench .ctl { display: none; }
   .feat .fact { margin-top: 14px; padding-top: 14px; }
   .name { font-size: min(var(--fs-name), 28px); }
   .frame { padding: min(var(--frame-pad), 7px); }
-  .proj:not(:has(.frame)) .body, .work > li:last-child:nth-child(even) .proj:not(:has(.frame)) .body { min-height: 220px; padding: 24px 22px; }
+  .proj:not(:has(.frame)) .body { padding: 24px 22px; }
   .proj:not(:has(.frame)) .name { font-size: min(calc(var(--fs-name) * 1.07), 32px); }
   .question { margin-bottom: 28px; font-size: min(calc(var(--fs-name) * .97), 29px); }
   .notes { grid-template-columns: minmax(0, 1fr); }
@@ -295,7 +297,7 @@ html:not(.js) .tabs, html:not(.js) .bench .ctl { display: none; }
   .opts { gap: 0 20px; }
   .ro > div { grid-template-columns: 84px minmax(0, 1fr); gap: 4px 10px; }
   .ro dd { font-size: 16px; }
-  .award { grid-template-columns: 132px minmax(0, 1fr); gap: 20px; }
+  .award { grid-template-columns: 150px minmax(0, 1fr); gap: 20px; }
   .what { font-size: min(calc(var(--fs-name) * .93), 22px); }
   .close { display: block; padding-bottom: 48px; }
   .close ul { gap: 0 20px; }

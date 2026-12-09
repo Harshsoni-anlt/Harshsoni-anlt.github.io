@@ -21,7 +21,7 @@
   --accent: #C6AE82;
   --status: #D0937A;
   --shadow: 0 28px 56px -36px rgba(0, 0, 0, .75);
-  --dim: .93;
+  --dim: .9;
 }
 @media (prefers-color-scheme: light) {
   :root {

@@ -55,7 +55,7 @@ const award = profile.awards.find(a => 'image' in a)
     )}
 
     {award && 'image' in award && (
-      <section class="sec alt" id="recognition" aria-labelledby="l-rec">
+      <section class="sec" id="recognition" aria-labelledby="l-rec">
         <h2 class="label" id="l-rec">Recognition</h2>
         <figure class="award">
           <span class="frame sm"><span class="clip toned" style={`--o:${award.image.focus}`}><img src={award.image.src} width={award.image.w} height={award.image.h} alt={award.image.alt} loading="lazy" decoding="async" /></span></span>

@@ -19,7 +19,7 @@ home:
   fact: Every answer cites the frame it came from.
 hold: true
 featured: true
-media: { w: 1280, h: 800, small: true, focus: "34% 0%", zoom: 1.94, alt: "Video Incident Intelligence: warehouse footage with flagged moments on a timeline, a plain-English question answered with timestamps, and the evidence frames" }
+media: { w: 1280, h: 800, small: true, focus: "33% 0%", zoom: 1.8, alt: "Video Incident Intelligence: warehouse footage with flagged moments on a timeline, a plain-English question answered with timestamps, and the evidence frames" }
 # The one demo a visitor can re-run: `python -m backend.pipeline` in the repo prints these three counts for its
 # own self-check clip. `verified` lets it show while the system's other numbers are on hold.
 demo:

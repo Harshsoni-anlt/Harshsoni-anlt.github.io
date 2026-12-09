@@ -76,7 +76,7 @@ export const profile = {
       title: 'UPL OpenAg Awards · Winner',
       caption: 'UPL OpenAg Award 2024-2025. Winner.', // beside the photo
       line: 'The “Win win win” award in the Living the Values Awards, with a Certificate of Excellence signed by UPL’s Chairman & Group CEO, for my AI demand-forecasting project.',
-      image: { src: '/images/upl-openag-award-2025.jpg', w: 899, h: 1200, focus: '50% 66%', alt: 'UPL OpenAg Awards 2024–2025 trophy reading “Harsh Soni, Winner” beside a UPL Certificate of Excellence' },
+      image: { src: '/images/upl-openag-award-2025.jpg', w: 899, h: 1200, focus: '50% 67%', alt: 'UPL OpenAg Awards 2024–2025 trophy reading “Harsh Soni, Winner” beside a UPL Certificate of Excellence' },
     },
     {
       when: '2025',
