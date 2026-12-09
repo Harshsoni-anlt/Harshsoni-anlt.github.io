@@ -1,0 +1,59 @@
+/* Look s1: warm paper, serif-led, one ink-blue accent. Light is the default; dark follows the system setting.
+   Tokens only (see s3.css). The surface and soft-line colours are not in the s1 palette table; they were chosen
+   here to sit between its ground and tint, and scripts/contrast.mjs checks them like the rest. */
+@import '@fontsource/cormorant-garamond/latin-500.css';
+@import '@fontsource/cormorant-garamond/latin-600.css';
+@import '@fontsource/cormorant-garamond/latin-500-italic.css';
+@import '@fontsource-variable/hanken-grotesk/wght.css';
+
+:root {
+  color-scheme: light;
+  --bg: #F6F4EF;
+  --surface: #FAF8F4;
+  --mat: #ECE8DF;
+  --line: #DAD5CA;
+  --line-soft: #E6E2D9;
+  --text: #1E1B17;
+  --muted: #665F55;
+  --accent: #2F4A66;
+  --shadow: 0 1px 2px rgba(40, 32, 20, .04), 0 18px 40px -24px rgba(40, 32, 20, .22);
+  --dim: 1;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #161412;
+    --surface: #1B1917;
+    --mat: #1F1C19;
+    --line: #332F2A;
+    --line-soft: #262320;
+    --text: #EAE5DB;
+    --muted: #A69E91;
+    --accent: #A7BBD0;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 18px 40px -24px rgba(0, 0, 0, .7);
+    --dim: .86;
+  }
+}
+
+:root {
+  --display: 'Cormorant Garamond', Georgia, serif;
+  --sans: 'Hanken Grotesk Variable', system-ui, sans-serif;
+  --w-display: 500;
+  --ls-display: -.012em;
+  --fs-body: 16px;
+  --fs-h1: clamp(36px, 4.03vw, 58px);
+  --fs-name: 30px;
+  --fs-prompt: clamp(30px, 2.4vw, 34px);
+  --fs-quote: clamp(23px, 1.8vw, 25px);
+  --quote-style: italic;
+  --fs-mark: 24px;
+  --w-mark: 500;
+  --label-font: 400 14.5px/1.6 var(--sans);
+  --label-caps: normal;
+  --label-ls: 0;
+  --label-rule: 28px;
+  --radius: 6px;
+  --radius-in: 2px;
+  --frame-pad: 14px;
+  --frame-pad-sm: 0px;
+}

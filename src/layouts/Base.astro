@@ -1,23 +1,20 @@
 ---
+import '@look'
 import '../styles/site.css'
+import { getCollection } from 'astro:content'
 import { profile } from '../data/profile'
-import { NAV } from '../lib/site'
-// Latin subsets only, self-hosted. The first screen needs the serif and the sans, so only those are preloaded.
-import serif from '@fontsource-variable/newsreader/files/newsreader-latin-opsz-normal.woff2?url'
-import sans from '@fontsource-variable/inter/files/inter-latin-wght-normal.woff2?url'
-import mono from '@fontsource-variable/jetbrains-mono/files/jetbrains-mono-latin-wght-normal.woff2?url'
+import { NAV, fmtDate, sortDaily } from '../lib/site'
 
-interface Props { title: string; description: string; home?: boolean }
-const { title, description, home = false } = Astro.props
+// The look (astro.config.mjs) is imported once, above; its name is also on <html> for anything that needs to know.
+declare const __LOOK__: string
+interface Props { title: string; description: string }
+const { title, description } = Astro.props
 const canonical = new URL(Astro.url.pathname, Astro.site)
 const here = Astro.url.pathname
-const LATIN = 'U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD'
-const face = (family: string, url: string, w: string) =>
-  `@font-face{font-family:'${family}';src:url(${url}) format('woff2');font-weight:${w};font-style:normal;font-display:swap;unicode-range:${LATIN}}`
-const faces = face('Newsreader', serif, '200 800') + face('Inter', sans, '100 900') + face('JetBrains Mono', mono, '100 800')
+const [today] = sortDaily(await getCollection('daily'))
 ---
 <!doctype html>
-<html lang="en-IN">
+<html lang="en-IN" data-look={__LOOK__}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -29,8 +26,6 @@ const faces = face('Newsreader', serif, '200 800') + face('Inter', sans, '100 90
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="alternate" type="application/rss+xml" title={`${profile.name}: notes`} href="/notes/rss.xml" />
   <meta name="color-scheme" content="light dark" />
-  <meta name="theme-color" media="(prefers-color-scheme: light)" content="#F5F5F1" />
-  <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#101114" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
@@ -47,37 +42,32 @@ const faces = face('Newsreader', serif, '200 800') + face('Inter', sans, '100 90
   <meta name="twitter:image:alt" content={`${profile.name}: ${profile.statement}`} />
   <!-- Inline so the browser sees the cross-document view-transition opt-in before any stylesheet loads. -->
   <style is:inline>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}</style>
-  <!-- Before first paint, so the bench never shows its no-JS layout and then collapses. -->
+  <!-- Before first paint, so the demo never shows its no-JS list and then collapses. -->
   <script is:inline>document.documentElement.classList.add('js')</script>
-  <style is:inline set:html={faces}></style>
-  <link rel="preload" href={serif} as="font" type="font/woff2" crossorigin />
-  <link rel="preload" href={sans} as="font" type="font/woff2" crossorigin />
   <script type="speculationrules" is:inline>{"prefetch":[{"where":{"or":[{"href_matches":"/work/*"},{"href_matches":"/notes/*"}]},"eagerness":"moderate"}]}</script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
-  {!home && (
-    <header class="wrap top">
-      <a class="back" href="/"><span aria-hidden="true">←</span> {profile.name}</a>
-      <nav aria-label="Sections">
-        <ul class="site-nav">{NAV.map(([label, href]) => <li><a href={href} aria-current={here.startsWith(href) ? 'page' : undefined}>{label}</a></li>)}</ul>
-      </nav>
-    </header>
-  )}
+  <header class="wrap">
+    <nav class="nav" aria-label="Main">
+      <a class="mark" href="/">{profile.name}</a>
+      <ul class="site-nav">{NAV.map(([label, href]) => <li><a href={href} aria-current={here.startsWith(href) ? 'page' : undefined}>{label}</a></li>)}</ul>
+    </nav>
+  </header>
   <slot />
-  {!home && (
-    <footer class="wrap foot">
-      <p><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
-      <nav aria-label="Elsewhere">
-        <ul class="links">
-          <li><a href={profile.resume}>Résumé</a></li>
-          <li><a href={profile.linkedin}>LinkedIn <span aria-hidden="true">↗</span></a></li>
-          <li><a href={profile.github}>GitHub <span aria-hidden="true">↗</span></a></li>
-        </ul>
-      </nav>
-      <p class="muted">{profile.footer}</p>
-    </footer>
-  )}
+  <footer class="wrap close" id="contact">
+    <div>
+      {today && <a href="/daily/"><span class="link">Daily · <time datetime={today.id}>{fmtDate(new Date(today.id))}</time></span></a>}
+      <p class="role">{profile.role} · {profile.location} · <a href="/now/"><span class="link">Now</span></a></p>
+    </div>
+    <nav aria-label="Contact">
+      <ul>
+        <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
+        <li><a href={profile.linkedin}>LinkedIn</a></li>
+        <li><a href={profile.github}>GitHub</a></li>
+      </ul>
+    </nav>
+  </footer>
 </body>
 </html>
 

@@ -1,0 +1,55 @@
+/* Look s2: light, one sans, a slate-blue accent. Light is the default; dark follows the system setting.
+   Tokens only (see s3.css). */
+@import '@fontsource-variable/instrument-sans/wght.css';
+
+:root {
+  color-scheme: light;
+  --bg: #FAFBFC;
+  --surface: #F2F4F6;
+  --mat: #FFFFFF;
+  --line: #E2E5EA;
+  --line-soft: #E2E5EA;
+  --text: #1D2025;
+  --muted: #5C626B;
+  --accent: #36597F;
+  --shadow: 0 1px 2px rgba(22, 28, 38, .05), 0 18px 40px -18px rgba(22, 28, 38, .18);
+  --dim: 1;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #131518;
+    --surface: #1A1D21;
+    --mat: #1A1D21;
+    --line: #2A2E34;
+    --line-soft: #2A2E34;
+    --text: #E6E8EB;
+    --muted: #9AA0A9;
+    --accent: #9FB6D4;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 18px 40px -18px rgba(0, 0, 0, .6);
+    --dim: .9;
+  }
+}
+
+:root {
+  --display: 'Instrument Sans Variable', system-ui, sans-serif;
+  --sans: 'Instrument Sans Variable', system-ui, sans-serif;
+  --w-display: 500;
+  --ls-display: -.024em;
+  --fs-body: 17px;
+  --fs-h1: clamp(36px, 3.4vw, 49px);
+  --fs-name: 20px;
+  --fs-prompt: clamp(23px, 1.8vw, 26px);
+  --fs-quote: 20px;
+  --quote-style: normal;
+  --fs-mark: 17px;
+  --w-mark: 600;
+  --label-font: 500 15px/1.6 var(--sans);
+  --label-caps: normal;
+  --label-ls: 0;
+  --label-rule: 28px;
+  --radius: 14px;
+  --radius-in: 13px;
+  --frame-pad: 0px;
+  --frame-pad-sm: 0px;
+}

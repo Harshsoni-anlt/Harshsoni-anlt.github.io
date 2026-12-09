@@ -74,12 +74,12 @@ export const NOTE_TYPE: Record<Note['data']['type'], string> = {
   built: 'Built in the open',
 }
 
-// The site's sections, on every page.
+// The site's sections, on every page, in this order.
 export const NAV = [
   ['Work', '/work/'],
-  ['Findings', '/#findings'],
+  ['Research', '/research/'],
   ['Notes', '/notes/'],
   ['Daily', '/daily/'],
-  ['Research', '/research/'],
   ['About', '/about/'],
+  ['Résumé', '/resume/'],
 ] as const

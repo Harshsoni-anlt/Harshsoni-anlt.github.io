@@ -1,0 +1,59 @@
+/* Look s3: ink with a brass accent. Dark is the default; light follows the system setting.
+   A look file holds tokens only: fonts, colours for both themes, radius, shadow, label style. Layout is in site.css.
+   scripts/contrast.mjs reads the two colour blocks below. */
+@import '@fontsource/cormorant-garamond/latin-500.css';
+@import '@fontsource/cormorant-garamond/latin-600.css';
+@import '@fontsource/cormorant-garamond/latin-500-italic.css';
+@import '@fontsource-variable/hanken-grotesk/wght.css';
+
+:root {
+  color-scheme: dark;
+  --bg: #121419;
+  --surface: #171A20;
+  --mat: #1B1E25;
+  --line: #302F2D;
+  --line-soft: #24252A;
+  --text: #EAE5DA;
+  --muted: #A39E93;
+  --accent: #C6AE82;
+  --shadow: 0 28px 56px -36px rgba(0, 0, 0, .75);
+  --dim: .93;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #F5F1E8;
+    --surface: #FAF7F0;
+    --mat: #FCFAF5;
+    --line: #D9D2C3;
+    --line-soft: #E6E0D3;
+    --text: #211F1B;
+    --muted: #6B665C;
+    --accent: #735A2A;
+    --shadow: 0 28px 56px -36px rgba(60, 48, 24, .35);
+    --dim: 1;
+  }
+}
+
+:root {
+  --display: 'Cormorant Garamond', 'Iowan Old Style', Georgia, serif;
+  --sans: 'Hanken Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --w-display: 500;
+  --ls-display: -.005em;
+  --fs-body: 16px;
+  --fs-h1: clamp(35px, 3.75vw, 54px);
+  --fs-name: 30px;
+  --fs-prompt: clamp(34px, 2.8vw, 40px);
+  --fs-quote: clamp(27px, 2.3vw, 32px);
+  --quote-style: italic;
+  --fs-mark: 24px;
+  --w-mark: 500;
+  --label-font: 600 20px/1 var(--display);
+  --label-caps: all-small-caps;
+  --label-ls: .14em;
+  --label-rule: 28px;
+  --radius: 8px;
+  --radius-in: 3px;
+  --frame-pad: 10px;
+  --frame-pad-sm: 6px;
+}

@@ -36,7 +36,7 @@ const rules = [
 // Hand-drawn marks: a rising stroke, an underline with a tick, a wave. Wave length scales with the word.
 const wave = 'M1 5' + Array.from({ length: 12 }, (_, i) => ` Q${(1 + i * 8.17 + 4.08).toFixed(2)} ${i % 2 ? 8.6 : 1.4} ${(1 + (i + 1) * 8.17).toFixed(2)} 5`).join('')
 ---
-<Base title={`${profile.name} — Forward Deployed Engineer (AI)`} description={profile.description} home>
+<Base title={`${profile.name} — Forward Deployed Engineer (AI)`} description={profile.description}>
   <header class="wrap mast">
     <p class="who"><span class="name">{profile.name}</span> <span class="role">{profile.role.replace(' at ', ' · ')}</span></p>
     <div class="mast-links">
