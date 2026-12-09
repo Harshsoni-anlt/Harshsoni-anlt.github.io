@@ -137,6 +137,7 @@ details > summary:hover { color: var(--accent); }
 .who .name { color: var(--text); font-weight: 700; letter-spacing: .06em; text-transform: uppercase; margin-right: .5em; }
 .site-nav { display: flex; flex-wrap: wrap; column-gap: clamp(.7rem, 3.4vw, 1.4rem); font: 500 .8125rem/1.2 var(--mono); letter-spacing: .02em; }
 .site-nav a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--muted); text-decoration-color: var(--rule); }
+@media (max-width: 30rem) { .site-nav { column-gap: .25rem; } .site-nav a:not([aria-current]) { text-decoration: none; } }
 .site-nav a:hover, .site-nav a[aria-current] { color: var(--text); text-decoration-color: var(--accent); }
 .mast .links a { font-size: .9375rem; }
 @media (min-width: 48rem) { .who { font-size: .75rem; } }
@@ -598,7 +599,7 @@ details > summary:hover { color: var(--accent); }
 .close > .wrap { padding-block: clamp(4rem, 11vw, 9rem) clamp(2.5rem, 5vw, 4rem); }
 .close .say { margin-top: 1.25rem; max-width: 17ch; font: 400 clamp(2.25rem, 1.1rem + 4.6vw, 6rem)/1.04 var(--serif); letter-spacing: -.022em; text-wrap: balance; }
 .close .mail { display: inline-flex; align-items: center; min-height: 44px; margin-top: clamp(1.75rem, 4vw, 2.75rem); font: 500 clamp(1.25rem, .85rem + 1.8vw, 2.5rem)/1.2 var(--mono); letter-spacing: -.02em; text-decoration-thickness: 2px; text-underline-offset: .2em; }
-.close .career-line, .close .next { font: 400 .875rem/1.6 var(--mono); max-width: 70ch; }
+.close .career-line { font: 400 .875rem/1.6 var(--mono); max-width: 70ch; }
 .close .career-line { margin-top: clamp(2.5rem, 6vw, 4rem); padding-top: 1rem; border-top: 1px solid var(--rule); }
 .close .links { margin-top: .5rem; }
 .close .links a:hover { color: inherit; }
@@ -649,6 +650,27 @@ details > summary:hover { color: var(--accent); }
 .plain-page { padding-block: 2rem 3rem; }
 .plain-page > * { max-width: 52rem; }
 .plain-page h1 { font: 400 clamp(2.25rem, 1.6rem + 3vw, 3.5rem)/1.05 var(--serif); letter-spacing: -.015em; }
+
+/* ── /daily/: one day's items by section. Built from the existing pieces (cs-head, q-title, cs-sec, r-meta,
+   stack, label, site-nav); what is added below takes every colour, face and gap from the tokens above, so
+   a restyle of those restyles this. Measures are in ch. The day picker comes last. ── */
+.dy { display: grid; grid-template-columns: minmax(0, 1fr); }
+.dy-items > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: .15rem; padding-block: calc(var(--gap) * .4); border-top: 1px solid var(--rule); overflow-wrap: anywhere; }
+.dy-items > li:first-child { padding-top: 0; border-top: 0; }
+.dy-items > li:last-child { padding-bottom: 0; }
+.dy-t { font: 400 var(--step-2)/1.3 var(--serif); max-width: 60ch; text-wrap: pretty; }
+.dy time { white-space: nowrap; }
+.dy-a { text-decoration: none; }
+.dy-a:hover, .dy-a:focus-visible { text-decoration: underline; text-decoration-color: var(--accent); }
+/* The explainer is one piece to read: a headline, a lede and a body at reading size. */
+.dy-read { display: grid; grid-template-columns: minmax(0, 1fr); gap: var(--gap); overflow-wrap: anywhere; }
+.dy-read .dy-t { font-size: var(--claim); line-height: 1.1; max-width: 20ch; text-wrap: balance; }
+.dy-read .dy-hook { font: 400 var(--step-3)/1.35 var(--serif); max-width: 34ch; }
+.dy-read .dy-why { font-size: var(--step-1); line-height: 1.7; max-width: 50ch; }
+.dy-days { padding-block: var(--gap); border-top: 1px solid var(--rule); }
+.dy-days .site-nav { display: grid; grid-template-columns: repeat(auto-fill, minmax(12ch, 1fr)); }
+.dy-days .site-nav a { justify-content: flex-start; }
+.dy-days a[aria-current] { font-weight: 700; }
 
 /* ── Motion. Base styles above are the finished state; everything here only adds. ── */
 /* The pen: each mark is revealed left to right by a clip, so nothing (not even a round cap) shows before it starts. */

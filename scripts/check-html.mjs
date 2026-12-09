@@ -186,6 +186,24 @@ for (const n of notes) {
 }
 if (!/<section[^>]*id="notes"[\s\S]*?href="\/notes\/[^"]+\/"/.test(home)) fail('home: no notes listed')
 
+// 4b. Daily: /daily/ exists once there is a day file, and every day file has its own page and nothing else sits
+//     under daily/. Every item links out over http(s), and the page text carries no stray data key or file path.
+const dailyDir = join(SRC, 'content/daily')
+const days = existsSync(dailyDir) ? readdirSync(dailyDir).filter(f => f.endsWith('.json')).map(f => f.replace(/\.json$/, '')) : []
+const dailyPages = pages.filter(f => f.replace(DIST, '').startsWith('daily/'))
+if (days.length && !page('daily')) fail('no /daily/ page although there are day files')
+for (const d of days) if (!page(`daily/${d}`)) fail(`daily: no page for ${d}`)
+if (days.length && dailyPages.length !== days.length + 1) fail(`daily: ${dailyPages.length} pages under /daily/, expected ${days.length + 1} (the newest day plus one per day file)`)
+const DAILY_PRIVATE = [/marked_at/, /\b\d\d_[a-z]{3,}/i, /\/Users\//, /\bmemory\//]
+for (const f of dailyPages) {
+  const h = read(f), name = f.replace(DIST, '/')
+  const words = h.replace(/<[^>]+>/g, ' ')
+  for (const r of DAILY_PRIVATE) if (r.test(words)) fail(`${name}: a data key or file path in the text of a daily page (${r})`)
+  const links = [...h.matchAll(/<a class="dy-a" href="([^"]*)"/g)].map(x => x[1])
+  if (!links.length) fail(`${name}: no item links`)
+  for (const href of links) if (!/^https?:\/\//.test(href)) fail(`${name}: item link is not http(s): ${href}`)
+}
+
 // 5. /about/ carries the career; /now/ exists; /research/ keeps its six areas and the question.
 const about = text(page('about'))
 if (!/<h2[^>]*id="h-career"[^>]*>Career<\/h2>/.test(page('about'))) fail('/about/: no career section')
@@ -259,5 +277,5 @@ if (js > 3072) fail(`home: ${js} bytes of JS (budget 3 KB)`)
 fails.forEach(m => console.log('FAIL', m))
 console.log(fails.length
   ? `html check failed (${fails.length})`
-  : `html check: ${pages.length} pages, ${nFindings} findings each with a number or label, its sample and its limit in one block, ${quests.length} systems (${shipped} shipped) all on /work/, ${benchQuests.length} bench demos with ${nSteps} steps each with an answer and a check, ${notes.length} notes each with both dates and a type, every count from content, every link resolves, nothing forbidden, home ${Buffer.byteLength(home)} B HTML, home JS ${js} B`)
+  : `html check: ${pages.length} pages, ${nFindings} findings each with a number or label, its sample and its limit in one block, ${quests.length} systems (${shipped} shipped) all on /work/, ${benchQuests.length} bench demos with ${nSteps} steps each with an answer and a check, ${notes.length} notes each with both dates and a type, ${days.length} daily page${days.length === 1 ? '' : 's'} by date, every count from content, every link resolves, nothing forbidden, home ${Buffer.byteLength(home)} B HTML, home JS ${js} B`)
 process.exit(fails.length ? 1 : 0)
