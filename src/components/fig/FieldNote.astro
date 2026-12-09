@@ -1,25 +1,22 @@
 ---
-// FieldNote sweep: 10_repos/fieldnote-voice/README.md "How noisy can it be". scripts/robustness.py re-runs the
-// conditions down to 0 dB; the −5/−10/−15 dB rows come from an extended run that script doesn't include.
-// Gate: backend/audio.py blocks the conditions that collapse (1/6 and worse); every 6/6 condition passes it.
+// FieldNote sweep: scripts/robustness.py in the repo's noise-sweep pull request. `ok` is the lenient score on the one
+// draw of the noise the model saw (20 dB got no answer in that run, so it has no column). `refused` is how many
+// of 20 other draws the local noise check refused at that level: it has no fixed threshold, so no zone is drawn.
 const rows = [
   { label: 'clean', name: 'No added noise', ok: 6 },
-  { label: '20', ok: 6 },
-  { label: '10', ok: 6 },
-  { label: '5', ok: 6 },
-  { label: '0', ok: 6 },
-  { label: '−5', ok: 6 },
-  { label: '−10', ok: 1, note: ' “Aisle four, bay seven” came back as “apartment 4 day care”, stated as confidently as a right answer.' },
-  { label: '−15', ok: 0 },
+  { label: '10', ok: 6, refused: 0 },
+  { label: '5', ok: 6, refused: 0 },
+  { label: '0', ok: 6, refused: 3 },
+  { label: '−5', ok: 6, refused: 12 },
+  { label: '−10', ok: 1, refused: 14, note: ' “Aisle four, bay seven” came back as “the hall”, with no error.' },
+  { label: '−15', ok: 0, refused: 17, note: ' It returned an empty transcript.' },
 ]
-const DEFAULT = 6
+const DEFAULT = 5
 const say = (r: (typeof rows)[number]) =>
-  `${r.name ?? `${r.label} dB SNR`}: ${r.ok} of 6 fields correct. ${r.ok < 6 ? 'The gate refuses this recording.' : 'The gate lets it through.'}${r.note ?? ''}`
+  `${r.name ?? `${r.label} dB SNR`}: ${r.ok} of 6 fields right by a lenient score${r.refused === undefined ? '' : ', on one draw of the noise'}.${r.refused === undefined ? '' : ` The local check refused ${r.refused} of 20 draws at this level.`}${r.note ?? ''}`
 ---
 <figure class="fig" data-x>
   <div class="cols" style={`--n:${rows.length}`}>
-    <p class="zone holds" style="grid-column: 1 / 7">Gate lets it through</p>
-    <p class="zone breaks" style="grid-column: 7 / 9">Gate refuses</p>
     {rows.map((r, i) => (
       <div class:list={['col', { on: i === DEFAULT, refused: r.ok < 6 }]} data-say={say(r)} data-label={r.name ?? `${r.label} dB`}>
         <span class="val">{r.ok}/6</span>
@@ -31,6 +28,6 @@ const say = (r: (typeof rows)[number]) =>
   <p class="axis">Signal-to-noise ratio, dB <span aria-hidden="true">→</span> noisier</p>
   <input class="step ctl" type="range" min="0" max={rows.length - 1} step="1" value={DEFAULT} style={`--n:${rows.length}`} aria-label="Noise level" aria-valuetext={`${rows[DEFAULT].label} dB`} hidden />
   <p class="vh" aria-live="polite" data-out>{say(rows[DEFAULT])}</p>
-  <p class="callout"><b>At −10 dB it invented:</b> <span class="said">“aisle four, bay seven”</span> came back as <span class="inv">“apartment 4 day care”.</span></p>
-  <figcaption>Fields right, out of 6, as noise rises; one note in a synthetic voice.</figcaption>
+  <p class="callout"><b>At −10 dB it invented:</b> <span class="said">“aisle four, bay seven”</span> came back as <span class="inv">“the hall”.</span></p>
+  <figcaption>Fields right by a lenient score, out of 6, as noise rises, in red where fewer than six came back right. One clip in a synthetic voice, one draw of the noise; 20 dB is left out because that run got no answer.</figcaption>
 </figure>

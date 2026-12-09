@@ -1,5 +1,5 @@
 ---
-title: "Sampling removes 96.5% of frames; the filter’s share depends on the footage"
+title: "Sampling removed 96.5% of frames on 30 fps clips; the filter’s share depends on the footage"
 workDate: 2026-08-01
 writtenDate: 2026-11-15
 type: revision
@@ -7,8 +7,10 @@ n: "Four synthetic clips, 1,446 frames"
 status: open
 question: q-cctv
 system: video-incident-intel
-summary: "Measured on all four clips: sampling removes 96.5% on any footage, the motion filter 66% of the rest, from 10% to 88% by clip."
+summary: "Measured on four synthetic 30 fps clips: sampling at 1 fps removed 96.5%, the motion filter 66% of the rest, from 10% to 88% by clip."
 ---
+
+**Corrected 10 Dec 2026.** The 96.5% does not hold for every camera. It is what sampling one frame a second removed from these 30 fps clips, and the share changes with the camera’s frame rate. The filter’s figures are at its default motion threshold of 0.02, for the clips as fetched on 1 Aug 2026. Where the note calls measuring free, read: it needed no API calls. `scripts/measure_filter.py` now prints the table, in an open pull request on the repo. The text below is as written on 15 Nov.
 
 Two reductions sit between the camera and the model, and they have to be quoted separately.
 

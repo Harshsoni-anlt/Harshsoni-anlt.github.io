@@ -1,6 +1,6 @@
 ---
-// 10_repos/video-incident-intel/README.md "Measured on real footage": exact frame counts per clip (a table in the
-// README; no checked-in script prints it). One dot per frame, 100 to a row. Filter share = 1 − sent/sampled.
+// The repo's README, "Measured on four sample clips": exact frame counts per clip, all synthetic,
+// at the default motion threshold (scripts/measure_filter.py in the repo's README pull request prints the table). One dot per frame, 100 to a row. Filter share = 1 − sent/sampled.
 interface Props { table?: boolean }
 const { table = false } = Astro.props
 const clips = [
@@ -61,5 +61,5 @@ const id = table ? 'vc' : 'vh' // unique ids whether the figure is on the home p
       </tbody>
     </table>
   )}
-  <figcaption>One dot per frame. The counts are a table in the repo’s README; no script prints it yet.</figcaption>
+  <figcaption>One dot per frame. Four synthetic 30 fps clips as fetched on 1 Aug 2026, at the default motion threshold; <code>scripts/measure_filter.py</code> prints the table, in a pull request on the repo.</figcaption>
 </figure>
