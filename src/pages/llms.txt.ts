@@ -1,7 +1,7 @@
 import { getCollection } from 'astro:content'
 import { profile } from '../data/profile'
 import { findings, openQuestions } from '../data/research'
-import { NOTE_TYPE, iso, plain, repoUrl, sortNotes, sortNow, sortQuests, sortWork, tally, word } from '../lib/site'
+import { NOTE_TYPE, iso, onHold, plain, repoUrl, sortNotes, sortNow, sortQuests, sortWork, tally, word } from '../lib/site'
 
 // The llms.txt convention: a plain summary a language model can read in one fetch.
 export async function GET({ site }: { site: URL }) {
@@ -11,6 +11,10 @@ export async function GET({ site }: { site: URL }) {
   const [now] = sortNow(await getCollection('now'))
   const u = (p: string) => new URL(p, site).href
   const t = tally(quests)
+  // A system on hold gives its one-sentence description only; a finding or question carrying a held figure is left out.
+  const held = new Set(quests.filter(q => q.data.hold).map(q => q.id))
+  const shownFindings = findings.filter(f => !(f.kind === 'measured' && held.has(f.system)) && !onHold(f.num, f.what, f.claim, f.limit))
+  const shownOpen = openQuestions.filter(o => !onHold(o.q, o.why, o.answer))
   const lines = [
     `# ${profile.name}`,
     '',
@@ -27,18 +31,18 @@ export async function GET({ site }: { site: URL }) {
     `- Reading: ${plain(now.data.reading)}`,
     '',
     '## What I have found so far',
-    ...findings.map(f => `- ${f.claim} ${f.kind === 'measured' ? `Measured: ${f.num}` : `Built in the open, not measured: ${f.num}`} ${plain(f.what)} Sample: ${f.n} Limit: ${f.limit} Note: ${u(`/notes/${f.note}/`)}`),
+    ...shownFindings.map(f => `- ${f.claim} ${f.kind === 'measured' ? `Measured: ${f.num}` : `Built in the open, not measured: ${f.num}`} ${plain(f.what)} Sample: ${f.n} Limit: ${f.limit} Note: ${u(`/notes/${f.note}/`)}`),
     '',
     '## Open questions',
-    ...openQuestions.map(o => `- ${o.q} ${o.why} What would answer it: ${o.answer} Status: ${o.status} (raised ${o.raised}).`),
+    ...shownOpen.map(o => `- ${o.q} ${o.why} What would answer it: ${o.answer} Status: ${o.status} (raised ${o.raised}).`),
     '',
     '## Notes (newest first; work date, then written date)',
-    ...notes.map(n => `- [${n.data.title}](${u(`/notes/${n.id}/`)}) · ${NOTE_TYPE[n.data.type]} · work ${iso(n.data.workDate)} · written ${iso(n.data.writtenDate)}`),
+    ...notes.filter(n => !onHold(n.data.title)).map(n => `- [${n.data.title}](${u(`/notes/${n.id}/`)}) · ${NOTE_TYPE[n.data.type]} · work ${iso(n.data.workDate)} · written ${iso(n.data.writtenDate)}`),
     '',
     `## Open-source systems (${word(t.shipped)} shipped, ${word(t.measuring)} measured but not built)`,
     ...quests.map(q => {
       const name = repoUrl(q) ? `[${q.data.title}](${repoUrl(q)})` : `${q.data.title} (in progress: measured, not built; no repo)`
-      return `- ${name}: ${plain(q.data.resumeLine)} Limit: ${plain(q.data.limit)} Case study: ${u(`/work/${q.id}/`)}`
+      return `- ${name}: ${q.data.hold ? plain(q.data.ask) : `${plain(q.data.resumeLine)} Limit: ${plain(q.data.limit)}`} Case study: ${u(`/work/${q.id}/`)}`
     }),
     '',
     '## Work',
@@ -53,7 +57,7 @@ export async function GET({ site }: { site: URL }) {
     `- [Research](${u('/research/')})`,
     `- [Notes](${u('/notes/')}) ([RSS](${u('/notes/rss.xml')}))`,
     `- [Now](${u('/now/')})`,
-    `- [Career, awards and education](${u('/about/')})`,
+    `- [About](${u('/about/')})`,
     `- [Résumé](${u('/resume/')})`,
     `- [Profile JSON](${u('/profile.json')})`,
     `- [GitHub](${profile.github})`,

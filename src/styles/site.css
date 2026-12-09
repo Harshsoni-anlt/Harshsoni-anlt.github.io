@@ -8,7 +8,7 @@
   --serif: var(--display);
   --mono: var(--sans);
   --holds: var(--text);
-  --breaks: var(--accent);
+  --breaks: var(--status);
   --mark: transparent;
   --mark-fg: var(--text);
   --step-1: var(--fs-body);
@@ -73,16 +73,13 @@ details > summary { min-height: 44px; padding-block: .6rem; font-size: var(--sma
 
 /* ── The image frame: the same mat, hairline, radius and shadow on every image. ── */
 .frame { display: block; padding: var(--frame-pad); background: var(--mat); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
-.frame > img, .frame > video, .frame > .ph {
+.frame > img, .frame > video {
   display: block; width: 100%; border-radius: var(--radius-in); object-fit: cover; object-position: top left;
   outline: 1px solid rgba(128, 124, 116, .22); outline-offset: -1px;
 }
 .frame > img, .frame > video { filter: brightness(var(--dim)); transition: filter .5s; }
 .frame.sm { padding: var(--frame-pad-sm); border-radius: calc(var(--radius) - 2px); }
-.frame.wide > img, .frame > .ph { aspect-ratio: 16 / 10; }
-.frame.tall > img { aspect-ratio: 3 / 4; object-position: center; }
-/* No screenshot: the same frame, holding one quiet word in the display face. */
-.ph { display: flex; align-items: center; justify-content: center; background: var(--bg); font: var(--w-display) 30px/1 var(--display); color: var(--muted); }
+.frame.crop > img { aspect-ratio: 4 / 3; object-position: var(--focus, center); }
 
 /* ── Nav: the name, then the six sections. On a phone the name sits above and the six spread across one row. ── */
 .nav { display: flex; align-items: center; justify-content: space-between; min-height: 84px; border-bottom: 1px solid var(--line-soft); }
@@ -93,26 +90,52 @@ details > summary { min-height: 44px; padding-block: .6rem; font-size: var(--sma
 .nav .site-nav { flex-wrap: nowrap; }
 .nav .site-nav a[aria-current] { box-shadow: inset 0 -1px var(--accent); }
 
-/* ── First screen: headline and one link left, the framed image right (7 of 12 columns). ── */
+/* ── First screen: headline and one link left, the record card right. ── */
 .hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; padding-block: 72px 96px; }
-.hero h1, .cs-head h1, .plain-page h1 { font: var(--w-display) var(--fs-h1)/1.12 var(--display); letter-spacing: var(--ls-display); text-wrap: balance; }
+.hero h1, .cs-head h1, .plain-page h1 { font: var(--w-display) var(--fs-h1)/1.1 var(--display); letter-spacing: var(--ls-display); text-wrap: balance; }
+.hero h1 em { font-style: italic; }
 .way-in { margin-top: 32px; }
+/* The card: a sample note and the record made from it. A faint warm light sits behind it. */
+.card-wrap { position: relative; }
+.card-wrap::before { content: ''; position: absolute; inset: -12% -8%; background: radial-gradient(closest-side, color-mix(in srgb, var(--accent) 14%, transparent), transparent); pointer-events: none; }
+.card { position: relative; padding: 32px 36px 24px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 1px 2px rgba(0, 0, 0, .06), 0 12px 24px -16px rgba(0, 0, 0, .25), var(--shadow); }
+.card .tag { font-size: var(--tiny); color: var(--muted); }
+.card blockquote { margin-top: 6px; font: var(--quote-style) var(--w-display) clamp(19px, 1.6vw, 22px)/1.35 var(--display); letter-spacing: var(--ls-display); }
+.record { margin-top: 24px; border-top: 1px solid var(--line); }
+.record > div { display: grid; grid-template-columns: 112px minmax(0, 1fr) 150px; column-gap: 16px; align-items: baseline; padding-block: 11px; border-bottom: 1px solid var(--line-soft); }
+.record dt { font-size: var(--tiny); color: var(--muted); }
+.record dd { font-size: 16px; }
+.record .blank { align-self: end; height: 1px; margin-bottom: 7px; background: var(--line); }
+/* Where it was heard: the time, and a tick at that place on a thin line the length of the note. */
+.heard { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; font-size: var(--tiny); color: var(--muted); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.heard i { position: relative; height: 1px; background: var(--line); }
+.heard i::after { content: ''; position: absolute; left: calc(var(--a) * 100%); width: max(3px, calc(var(--w) * 100%)); top: -3px; height: 7px; background: var(--muted); }
+/* The status tone: only for a value that was not heard or a step that failed, always with its word and a dot. */
+.status { display: inline-flex; align-items: center; gap: 8px; color: var(--status); white-space: nowrap; }
+.status::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--status); }
+.record .status { justify-self: end; font-size: var(--small); }
+.card-foot { margin-top: 16px; font-size: var(--tiny); color: var(--muted); }
 
-/* ── Work: one row per system. Framed thumb · name and one line · figure with a small qualifier. ── */
+/* ── Work: one row per system. Framed screenshot · name and one line · one plain fact (or a figure). ── */
 .work { margin-block: -28px; }
 .work > li + li { border-top: 1px solid var(--line); }
-.row { display: grid; grid-template-columns: 232px minmax(0, 1fr) 270px; column-gap: 48px; align-items: center; padding-block: 28px; text-decoration: none; }
+.row { display: grid; grid-template-columns: 264px minmax(0, 430px) minmax(240px, 1fr); column-gap: 48px; align-items: center; padding-block: 28px; text-decoration: none; }
+.row .body { grid-column: 2; }
+/* No screenshot: no tile; the text starts at the left edge and the fact stays in its column. */
+.row:not(:has(.frame)) .body { grid-column: 1 / 3; }
 .name { font: var(--w-display) var(--fs-name)/1.15 var(--display); letter-spacing: var(--ls-display); }
 .name span { background: linear-gradient(var(--accent), var(--accent)) 0 100% / 0 1px no-repeat; }
 .row:hover .name span, .row:focus-visible .name span { background-size: 100% 1px; }
 .row:hover .frame > img { filter: none; }
 .kind { margin-left: 12px; font: 400 var(--tiny)/1 var(--sans); letter-spacing: 0; color: var(--muted); white-space: nowrap; }
 .one { margin-top: 8px; color: var(--muted); font-size: 15px; line-height: 1.55; }
-.num { color: var(--muted); }
-/* The figure sits level with the name, the qualifier with the one-liner; a plain fact takes the qualifier's line. */
+.num { grid-column: 3; color: var(--muted); }
+/* A figure sits level with the name, its qualifier with the one-liner. */
 .num b { display: block; font: 400 18px/calc(var(--fs-name) * 1.15) var(--sans); color: var(--text); font-variant-numeric: lining-nums tabular-nums; }
 .num span { display: block; margin-top: 8px; font-size: var(--small); line-height: 1.65; }
-.num span:only-child { margin-top: calc(var(--fs-name) * 1.15 + 8px); }
+/* A plain fact: text size, set off by a hairline. */
+.num:has(.fact) { border-left: 1px solid var(--line); padding-left: 28px; }
+.num .fact { margin: 0; max-width: 17em; font-size: 16px; line-height: 1.55; color: var(--text); text-wrap: balance; }
 
 /* ── Try it: any system's `demo` block (src/components/Bench.astro). Header line, tabs, one calm panel.
    Without JS every panel and every step is listed; with JS one panel and one step show at a time. ── */
@@ -132,11 +155,22 @@ html:not(.js) .tabs, html:not(.js) .bench .ctl { display: none; }
 .tab input:checked + span, .opts input:checked + span { color: var(--text); border-color: var(--accent); }
 .tab input:focus-visible + span, .opts input:focus-visible + span { outline: 1px solid var(--accent); outline-offset: 2px; }
 .panel { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 0 72px; align-items: center; padding: 40px 48px; background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow); }
-.tag, .ctl-head, .ro dt, .st-name, .split-k { font-size: var(--tiny); color: var(--muted); }
+.panel .tag, .ctl-head, .ro dt, .st-name, .split-k { font-size: var(--tiny); color: var(--muted); }
 .stage { margin-bottom: 28px; }
 .said { display: block; quotes: none; margin-top: 4px; font: var(--quote-style) var(--w-display) var(--fs-quote)/1.25 var(--display); }
 .stage .frame { max-width: 320px; overflow: hidden; }
 .stage .frame > img { aspect-ratio: 4 / 3; filter: var(--f, none) brightness(var(--dim)); }
+/* One fine bar per step, each as long as its share; the current one is inked. */
+.marks { display: grid; gap: 22px; padding: 10px 0 10px 64px; border-left: 1px solid var(--line); }
+.marks li { position: relative; height: 1px; background: var(--line); }
+.marks li::after { content: ''; position: absolute; left: 0; top: -1px; height: 3px; border-radius: 2px; width: max(3px, calc(var(--n) * 100%)); background: color-mix(in srgb, var(--muted) 45%, var(--surface)); transition: background-color .4s; }
+.marks li.on::after { background: var(--text); }
+.ro-one { min-height: 80px; }
+.ro-one .ans { font: var(--w-display) clamp(34px, 3vw, 44px)/1.1 var(--display); letter-spacing: var(--ls-display); font-variant-numeric: lining-nums; }
+.ro-one .tag { margin-top: 8px; font-size: 15px; }
+.panel.k-marks { grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 0 64px; padding-block: 32px 36px; }
+.k-marks .steps > li { border: 0; margin: 0; padding: 0; }
+.k-marks .ctl { margin-bottom: 28px; }
 .split { display: flex; height: 3px; background: var(--line); }
 .split span:first-child { width: calc(var(--a) * 100%); background: var(--text); transition: width .4s var(--ease); }
 .split-k { display: flex; justify-content: space-between; gap: 1rem; margin-top: 10px; }
@@ -147,9 +181,9 @@ html:not(.js) .tabs, html:not(.js) .bench .ctl { display: none; }
 .dial input::-moz-range-track { height: 1px; background: var(--muted); }
 .dial input::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; margin-top: -10px; border-radius: 50%; background: var(--surface); border: 1px solid var(--text); box-shadow: inset 0 0 0 5px var(--surface), inset 0 0 0 10px var(--text); transition: border-color .3s, box-shadow .3s; }
 .dial input::-moz-range-thumb { width: 18px; height: 18px; border-radius: 50%; background: var(--text); border: 1px solid var(--text); }
-/* The quiet failure state: the thumb, a dot and one word take the accent. Nothing is painted. */
-.demo[data-fail] .dial input::-webkit-slider-thumb { border-color: var(--accent); box-shadow: inset 0 0 0 5px var(--surface), inset 0 0 0 10px var(--accent); }
-.demo[data-fail] .dial input::-moz-range-thumb { background: var(--accent); border-color: var(--accent); }
+/* The quiet failure state: the thumb, a dot and one word take the status tone. Nothing is painted. */
+.demo[data-fail] .dial input::-webkit-slider-thumb { border-color: var(--status); box-shadow: inset 0 0 0 5px var(--surface), inset 0 0 0 10px var(--status); }
+.demo[data-fail] .dial input::-moz-range-thumb { background: var(--status); border-color: var(--status); }
 .dial input:focus-visible { outline: 1px solid var(--accent); outline-offset: 0; }
 .ticks { display: flex; justify-content: space-between; font-size: var(--tiny); color: var(--muted); font-variant-numeric: tabular-nums; }
 .ticks li { width: 20px; display: flex; justify-content: center; white-space: nowrap; }
@@ -162,11 +196,9 @@ html:not(.js) .tabs, html:not(.js) .bench .ctl { display: none; }
 .ro > div { display: grid; grid-template-columns: 120px minmax(0, 1fr) auto; gap: 16px; align-items: baseline; padding-block: 13px; }
 .ro > div + div { border-top: 1px solid var(--line-soft); }
 .ro dd { font-size: 17px; }
-.ro .vd { display: inline-flex; align-items: center; gap: 8px; font-size: var(--tiny); font-weight: 400; color: var(--accent); }
-.ro .vd::before { content: ''; width: 5px; height: 5px; border-radius: 50%; background: var(--accent); }
 
 /* ── Recognition: the photo in the same frame, its caption beside it at mid-height. ── */
-.award { display: grid; grid-template-columns: 360px minmax(0, 1fr); gap: 56px; align-items: center; }
+.award { display: grid; grid-template-columns: 400px minmax(0, 1fr); gap: 56px; align-items: center; }
 .what { font: var(--w-display) var(--fs-name)/1.2 var(--display); letter-spacing: var(--ls-display); }
 
 /* ── Close: the day's list and the role line left, three ways to reach me right. On every page. ── */
@@ -184,20 +216,29 @@ main { padding-bottom: var(--sec); }
   .nav .site-nav li:last-child a { justify-content: flex-end; }
   .hero { grid-template-columns: minmax(0, 1fr); gap: 36px; padding-block: 44px 72px; }
   .way-in { margin-top: 20px; }
-  .hero .frame { padding: min(var(--frame-pad), 7px); }
+  .card-wrap::before { inset: -8% 0; }
+  .card { padding: 22px 20px 16px; }
+  .record > div { grid-template-columns: 96px minmax(0, 1fr); }
+  .heard, .record .status { grid-column: 2; justify-self: start; }
+  .heard { grid-template-columns: 72px auto; }
+  .record .blank { display: none; }
   .row { grid-template-columns: minmax(0, 1fr); row-gap: 20px; }
-  .row .frame:has(.ph) { display: none; }
+  .row .body, .row:not(:has(.frame)) .body, .num { grid-column: 1; }
   .name { font-size: min(var(--fs-name), 28px); }
   .kind { display: block; margin: 8px 0 0; }
   .num { margin-top: -8px; }
   .num b { line-height: 1.5; }
-  .num span, .num span:only-child { margin-top: 2px; white-space: normal; }
+  .num span { margin-top: 2px; }
+  .num:has(.fact) { border: 0; padding: 0; }
+  .num .fact { max-width: none; }
   .try-head { display: block; margin-bottom: 16px; }
   .caption { margin-top: 10px; }
   .caption a { display: flex; margin: 0; }
   .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 0 20px; }
   .tab { justify-self: start; }
-  .panel { display: block; padding: 26px 20px 20px; }
+  .panel, .panel.k-marks { display: block; padding: 26px 20px 20px; }
+  .marks { margin-top: 20px; padding: 10px 0 0; border: 0; }
+  .opts { gap: 0 20px; }
   .stage, .bench .ctl { margin-bottom: 20px; }
   .ro > div { grid-template-columns: 84px minmax(0, 1fr); gap: 4px 10px; }
   .ro dd { font-size: 16px; }
@@ -238,7 +279,15 @@ main { padding-bottom: var(--sec); }
 .evidence p:not(.num) { font-size: 15px; line-height: 1.5; }
 .ev-n { color: var(--muted); }
 
-/* About: the text, then the award photo in the frame. */
+/* About: the text, the award photo beside it in the frame. Résumé: plain sections under small labels. */
+.cv h2 { margin: 2.5rem 0 .75rem; }
+.cv h3 { font: 500 1rem/1.4 var(--sans); }
+.cv .when { font-size: var(--tiny); color: var(--muted); margin-bottom: .35rem; }
+.cv section p + p { margin-top: .6rem; }
+.cv .item + .item { margin-top: 1.5rem; }
+.cv ul:not(.links) { margin-top: .6rem; padding-left: 1.1rem; list-style: disc; }
+.cv ul:not(.links) li { margin-bottom: .45rem; font-size: 15px; }
+.cv ul:not(.links) li::marker { color: var(--muted); }
 .about-grid { display: grid; gap: 40px 56px; align-items: start; }
 .about-grid figcaption { margin-top: 12px; font-size: var(--small); color: var(--muted); }
 @media (min-width: 60rem) { .about-grid { grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); } }
@@ -446,7 +495,9 @@ main { padding-bottom: var(--sec); }
   .name span { transition: background-size .45s; }
   .row .frame { transition: transform .45s var(--ease); }
   .row:hover .frame, .row:focus-visible .frame { transform: translateY(-2px); }
-  .hero .frame { animation: arrive 1.4s var(--ease) backwards; }
+  /* The card arrives once, then its rows one after another. `backwards`: the resting style is the finished card. */
+  .card { animation: arrive 1s var(--ease) backwards; }
+  .record > div, .card-foot { animation: arrive .7s var(--ease) backwards; animation-delay: calc(.5s + var(--i, 5) * .3s); }
 }
 @keyframes arrive { from { opacity: 0; transform: translateY(10px); } }
 

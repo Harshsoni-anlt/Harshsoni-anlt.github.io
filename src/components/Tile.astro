@@ -1,30 +1,21 @@
 ---
-// One system as a gallery tile (home and /work/): its real screenshot, or with none a type-set tile built from its
-// number; then modality · date, name, the one-line "found", and links. A system that is only measured shows its
-// status instead of a repo link.
+// One system as a row (home and /work/): its screenshot, whole, in the frame (with none there is no tile
+// and the text starts at the left edge); the name and one line; then one plain fact, or a figure with its qualifier once one is set and the
+// system is not on hold. The whole row is one link.
 import type { CollectionEntry } from 'astro:content'
-import { STATUS_MEASURING, fmtMonth, md, repoUrl } from '../lib/site'
 
 interface Props { q: CollectionEntry<'quests'> }
 const { q } = Astro.props
-const d = q.data
-const repo = repoUrl(q)
+const d = q.data, h = d.home
+const figure = !d.hold && h.figure
 ---
 <li id={q.id}>
-  {d.media ? (
-    <a class="shot" href={`/work/${q.id}/`}><img src={`/demos/${q.id}.jpg`} srcset={d.media.small ? `/demos/${q.id}-640.jpg 640w, /demos/${q.id}.jpg ${d.media.w}w` : undefined} sizes={d.media.small ? '(min-width: 76rem) 36rem, (min-width: 48rem) 46vw, 92vw' : undefined} width={d.media.w} height={d.media.h} loading="lazy" decoding="async" alt={d.media.alt} style={`view-transition-name: s-${q.id}`} /></a>
-  ) : (
-    <a class="shot set" href={`/work/${q.id}/`}>
-      <span class:list={['set-num', { plain: !d.number.measured }]} style={`--len:${d.number.value.length}`}>{d.number.measured ? <mark>{d.number.value}</mark> : d.number.value}</span>
-      <span class="set-what" set:html={md(d.number.what)} />
-      <span class="set-n" set:html={md(d.number.n)} />
-    </a>
-  )}
-  <p class="sys-meta">{d.kicker} · {fmtMonth(d.date)}</p>
-  <h3 style={`view-transition-name: t-${q.id}`}>{d.title}</h3>
-  <p class="sys-found" set:html={md(d.found)} />
-  <ul class="links sys-links">
-    {repo ? <li><a href={repo}>Repo <span aria-hidden="true">↗</span><span class="vh"> for {d.title}</span></a></li> : <li class="s-status">{STATUS_MEASURING}</li>}
-    <li><a href={`/work/${q.id}/`}>Case study<span class="vh">: {d.title}</span> <span aria-hidden="true">→</span></a></li>
-  </ul>
+  <a class="row" href={`/work/${q.id}/`}>
+    {d.media && <span class="frame sm"><img src={d.media.small ? `/demos/${q.id}-640.jpg` : `/demos/${q.id}.jpg`} width={d.media.w} height={d.media.h} loading="lazy" decoding="async" alt="" style={`view-transition-name: s-${q.id}`} /></span>}
+    <div class="body">
+      <h3 class="name"><span style={`view-transition-name: t-${q.id}`}>{d.title}</span>{h.kind && <> <small class="kind">{h.kind}</small></>}</h3>
+      <p class="one">{h.line}</p>
+    </div>
+    <p class="num">{figure ? <><b>{figure}</b>{h.qualifier && <span>{h.qualifier}</span>}</> : <span class="fact">{h.fact}</span>}</p>
+  </a>
 </li>

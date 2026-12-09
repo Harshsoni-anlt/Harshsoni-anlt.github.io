@@ -1,6 +1,6 @@
-// JS-off check on the built site (dist/). A recruiter with scripts blocked, or a résumé crawler, must still get
-// every route, every finding with its number (or label) and its limit, every system, every note with both dates,
-// and nothing private or forbidden may ship. Exits 1 on any failure. Run after `npm run build`.
+// JS-off check on the built site (dist/). A visitor with scripts blocked, or a crawler, must still get every route,
+// the six sections in the nav, every system, every demo step, every note with both dates; the home page stays
+// short and names no employer; no figure on hold and nothing private or forbidden may ship. Exits 1 on any failure. Run after `npm run build`.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -28,7 +28,7 @@ const front = (dir, f) => {
 }
 const quests = readdirSync(join(SRC, 'content/quests')).map(f => {
   const { id, get, src } = front('quests', f)
-  return { id, title: get('title'), status: get('status'), date: get('date'), featured: get('featured') === 'true', demo: /^demo:$/m.test(src), value: src.match(/^\s+value: "?(.+?)"?$/m)?.[1] }
+  return { id, title: get('title'), order: +get('order'), status: get('status'), date: get('date'), featured: get('featured') === 'true', hold: get('hold') === 'true', demo: /^demo:$/m.test(src), verified: /^  verified: true$/m.test(src), line: src.match(/^  line: "?(.+?)"?$/m)?.[1] }
 })
 const notes = readdirSync(join(SRC, 'content/notes')).map(f => {
   const { id, get, src } = front('notes', f)
@@ -38,126 +38,133 @@ const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eig
 const word = n => WORDS[n] ?? String(n)
 const shipped = quests.filter(q => q.status === 'shipped').length
 const measuring = quests.length - shipped
-// Findings and open questions live in a TS module; their ids are counted the same dumb way.
-const researchSrc = read(join(SRC, 'data/research.ts'))
-const nFindings = (researchSrc.match(/\bid: 'f-/g) ?? []).length
-const nOpen = (researchSrc.match(/\bid: 'q-/g) ?? []).length
 
 // 0. Every page the site promises exists.
 for (const p of ['index.html', 'work/index.html', 'about/index.html', 'notes/index.html', 'now/index.html', 'research/index.html', 'resume/index.html', 'notes/rss.xml', 'profile.json', 'llms.txt', '404.html', ...quests.map(q => `work/${q.id}/index.html`)])
   if (!existsSync(join(DIST, p))) fail(`required page missing: /${p.replace(/index\.html$/, '')}`)
 
-// 1. Home page, without JS: routes, contacts, the statement and the question, a dated "now".
-for (const r of [/href="\/resume\/"/, /href="\/about\/"/, /href="\/notes\/"/, /href="\/research\/"/, /href="mailto:harshsoni\.hsw@gmail\.com"/, /linkedin\.com\/in\/harsh--soni/, /href="https:\/\/github\.com\/Harshsoni-anlt"/])
+// 1. Home page, without JS: the headline, the way in, the six sections in the nav, the close.
+const NAV = [['Work', '/work/'], ['Research', '/research/'], ['Notes', '/notes/'], ['Daily', '/daily/'], ['About', '/about/'], ['Résumé', '/resume/']]
+for (const r of [/href="mailto:harshsoni\.hsw@gmail\.com"/, /linkedin\.com\/in\/harsh--soni/, /href="https:\/\/github\.com\/Harshsoni-anlt"/, /href="\/now\/"/, /href="\/daily\/"/])
   if (!r.test(home)) fail(`home: missing ${r}`)
-if (!homeText.includes('I make AI work inside real businesses, and build it to say when it doesn’t know.')) fail('home: H1 statement missing or changed')
-if (!homeText.includes('The question under all of it: when does a model invent')) fail('home: the question is not the sentence after the statement')
-if (!/id="now"[\s\S]*?<time datetime="\d{4}-\d\d-\d\d"/.test(home.match(/<section[^>]*id="now"[\s\S]*?<\/section>/)?.[0] ?? '')) fail('home: no dated "now" line')
-for (const label of ['Measuring', 'Next', 'Reading']) if (!new RegExp(`id="now"[\\s\\S]*?<dt>${label}</dt>`).test(home)) fail(`home: now has no ${label} line`)
-if (!/href="\/work\/"/.test(home)) fail('home: no link to /work/')
-
-// 2. Findings (home tiles and /research/ rows): each has a highlighted number, or the "Built in the open" label and
-//    no highlighter; its sample and its limit sit in the same evidence block as the number; it links its note and
-//    its system. Home shows the newest four (fewer if there are fewer); /research/ shows every one.
-for (const [name, h, want] of [['home', home, Math.min(4, nFindings)], ['/research/', page('research'), nFindings]]) {
-  const rows = [...h.matchAll(/<article class="finding[^"]*" id="([^"]+)"[\s\S]*?<\/article>/g)]
-  if (rows.length !== want) fail(`${name}: ${rows.length} findings, expected ${want}`)
-  for (const [row, id] of rows) {
-    const t = text(row)
-    const ev = row.match(/<div class="evidence">[\s\S]*?<\/div>/)?.[0] ?? ''
-    const measured = /<mark>/.test(ev)
-    const built = t.includes('Built in the open')
-    if (!/class="num[^"]*">[^<]*(<mark>)?[^<\s]/.test(ev)) fail(`${name}: finding ${id} has no number or label in its evidence block`)
-    if (!measured && !built) fail(`${name}: finding ${id} has neither a measured number nor a label`)
-    if (measured && built) fail(`${name}: finding ${id} is labelled built but highlights a number`)
-    if (!/class="ev-n"[^>]*>[^<]+</.test(ev)) fail(`${name}: finding ${id}: its number has no sample in the same block`)
-    if (!/Limit: \S/.test(text(ev))) fail(`${name}: finding ${id}: its limit is not in the same block as its number`)
-    if (!/href="\/notes\/[^"]+\/"/.test(row) || !/href="\/work\/[^"]+\/"/.test(row)) fail(`${name}: finding ${id} doesn't link its note and its system`)
-  }
+if (!homeText.includes('I build enterprise AI that says when it doesn’t know.')) fail('home: headline missing or changed')
+if (!/<a[^>]*href="\/work\/"[^>]*><span class="link">See the work<\/span>/.test(home)) fail('home: no "See the work" link to /work/')
+if (!/<footer[^>]*id="contact"[\s\S]*?href="mailto:/.test(home)) fail('home: the close is not a <footer> with the email')
+if (/<video/.test(home)) fail('home: a <video> ships in the HTML')
+// The same nav on every page: the name (home), then the six, in order.
+for (const f of pages) {
+  const h = read(f), name = f.replace(DIST, '/')
+  if (/http-equiv="refresh"/.test(h)) continue
+  const nav = h.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] ?? ''
+  const links = [...nav.matchAll(/<li><a href="([^"]+)"[^>]*>([^<]+)<\/a><\/li>/g)].map(m => `${m[2]} ${m[1]}`)
+  if (links.join() !== NAV.map(n => n.join(' ')).join()) fail(`${name}: nav is not the six sections in order`)
+  if (!/<a class="mark" href="\/">Harsh Soni<\/a>/.test(nav)) fail(`${name}: the name does not link home`)
+  if (!/<html[^>]*data-look="s[123]"/.test(h)) fail(`${name}: no data-look on <html>`)
+  if (/fonts\.(googleapis|gstatic)\.com/.test(h)) fail(`${name}: loads fonts from outside the site`)
 }
 
-// 3. Systems. /work/ lists every one (shipped first), each with a case study that has a Limits section; home's
-//    gallery shows the newest four shipped, featured ones; a measured-only system is labelled, never has a repo link, is never
-//    counted as shipped. Every count printed on home, /work/, profile.json and llms.txt matches the content.
-const m = homeText.match(/\b(\w+) shipped systems and (\w+) measurements? so far/i)
-if (!m || m[1].toLowerCase() !== word(shipped) || m[2].toLowerCase() !== word(measuring)) fail(`home: the count line doesn't match ${shipped} shipped / ${measuring} measured`)
+// 1b. Home says who employs nobody: no employer in the text, the <head> or any attribute. "UPL" is allowed only as
+//     the award's own name. The award photo is there with its caption.
+const noAward = home.replace(/UPL OpenAg Awards?|UPL Certificate of Excellence|upl-openag-award/g, '')
+for (const org of [/Kyndryl/i, /\bUPL\b/, /HPCL|Hindustan Petroleum/i, /HCL Foundation/i]) if (org.test(noAward)) fail(`home: names an employer (${org})`)
+const rec = home.match(/<section[^>]*id="recognition"[\s\S]*?<\/section>/)?.[0] ?? ''
+if (!/<img[^>]*src="\/images\/upl-openag-award[^"]*"/.test(rec) || !existsSync(join(DIST, rec.match(/src="\/(images\/[^"]+)"/)?.[1] ?? 'x'))) fail('home: the award photo is missing')
+if (!text(rec).includes('UPL OpenAg Awards · Winner')) fail('home: the award caption is missing or changed')
+
+// 1c. Home is short. Counted as the page first shows it: one demo panel, one step, nothing visually hidden. A word
+//     is a run of characters between spaces that holds a letter or a digit. The first-screen card (a sample record,
+//     an illustration) is counted and printed separately; the ceiling applies to the rest.
+const strip = (h, r) => h.replace(r, ' ')
+let shownHome = home.match(/<body[\s\S]*<\/body>/)?.[0] ?? ''
+shownHome = strip(shownHome, /<a class="skip"[\s\S]*?<\/a>/g)
+shownHome = strip(shownHome, /<(span|legend|p|caption)[^>]*class="[^"]*\bvh\b[^"]*"[^>]*>[\s\S]*?<\/\1>/g)
+shownHome = strip(shownHome, /<li(?![^>]*class="on")[^>]*data-step[^>]*>[\s\S]*?<\/li>/g)
+shownHome = strip(shownHome, /<p class="st-name">[\s\S]*?<\/p>/g)
+const panels = shownHome.match(/<section[^>]*data-panel[\s\S]*?<\/section>/g) ?? []
+for (const pnl of panels.slice(1)) shownHome = shownHome.replace(pnl, ' ')
+const count = h => text(h).split(' ').filter(w => /[\p{L}\p{N}]/u.test(w)).length
+const card = shownHome.match(/<figure class="card"[\s\S]*?<\/figure>/)?.[0] ?? ''
+const homeWords = count(shownHome.replace(card, ' ')), cardWords = count(card)
+if (homeWords > 180) fail(`home: ${homeWords} words outside the card (ceiling 180)`)
+
+// 2. /research/ findings: each has a number or the "Built in the open" label, its sample and its limit in the same
+//    block, and links its note and its system.
+for (const [row, id] of page('research').matchAll(/<article class="finding[^"]*" id="([^"]+)"[\s\S]*?<\/article>/g)) {
+  const ev = row.match(/<div class="evidence">[\s\S]*?<\/div>/)?.[0] ?? ''
+  if (!/class="num[^"]*">[^<]*(<mark>)?[^<\s]/.test(ev)) fail(`/research/: finding ${id} has no number or label in its evidence block`)
+  if (!/class="ev-n"[^>]*>[^<]+</.test(ev)) fail(`/research/: finding ${id}: its number has no sample in the same block`)
+  if (!/Limit: \S/.test(text(ev))) fail(`/research/: finding ${id}: its limit is not in the same block as its number`)
+  if (!/href="\/notes\/[^"]+\/"/.test(row) || !/href="\/work\/[^"]+\/"/.test(row)) fail(`/research/: finding ${id} doesn't link its note and its system`)
+}
+
+// 3. Systems. Home lists every one as a row, in `order`; /work/ lists every one, shipped first. Each row is one
+//    link to its page, with its one line and its plain fact (or figure). A measured-only system carries its label,
+//    never has a repo link, and is never counted as shipped. Each has a page with a Limits section.
 const workIndex = page('work')
-const tile = (h, id) => h.match(new RegExp(`<li id="${id}">[\\s\\S]*?</li>\\s*</ul>\\s*</li>`))?.[0]
-const gallery = home.match(/<ol class="gallery">[\s\S]*?<\/ol>/)?.[0] ?? ''
-const homeTiles = [...gallery.matchAll(/<li id="([^"]+)">/g)].map(x => x[1])
-const galleryWant = quests.filter(q => q.featured && q.status === 'shipped').sort((a, b) => b.date.localeCompare(a.date)).slice(0, 4).map(q => q.id)
-if (homeTiles.join() !== galleryWant.join()) fail(`home: gallery shows ${homeTiles.join()}, expected the newest shipped featured ${galleryWant.join()}`)
+const rowOf = (h, id) => h.match(new RegExp(`<li id="${id}">[\\s\\S]*?</li>`))?.[0]
+const homeRows = [...(home.match(/<ol class="work">[\s\S]*?<\/ol>/)?.[0] ?? '').matchAll(/<li id="([^"]+)">/g)].map(x => x[1])
+const byOrder = [...quests].sort((a, b) => a.order - b.order).map(q => q.id)
+if (homeRows.join() !== byOrder.join()) fail(`home: work rows are ${homeRows.join()}, expected every system in order: ${byOrder.join()}`)
 const order = [...workIndex.matchAll(/<li id="([^"]+)">/g)].map(x => quests.find(q => q.id === x[1])?.status)
 if (order.lastIndexOf('shipped') > order.indexOf('measuring') && order.includes('measuring')) fail('/work/: an in-progress system is listed before a shipped one')
 for (const q of quests) {
-  const row = tile(workIndex, q.id)
-  if (!row) fail(`/work/: no tile for ${q.id}`)
-  else if (!row.includes(`href="/work/${q.id}/"`)) fail(`/work/: ${q.id} doesn't link its case study`)
-  if (!page(`work/${q.id}`)) fail(`no case-study page for ${q.id}`)
+  for (const [where, h] of [['home', home], ['/work/', workIndex]]) {
+    const row = rowOf(h, q.id)
+    if (!row) { fail(`${where}: no row for ${q.id}`); continue }
+    if (!new RegExp(`<a class="row" href="/work/${q.id}/"`).test(row)) fail(`${where}: ${q.id} row doesn't link its page`)
+    if (!text(row).includes(q.line)) fail(`${where}: ${q.id} row lacks its one line`)
+    if (!/class="num"[^>]*>\s*<(b|span)[^>]*>[^<\s]/.test(row)) fail(`${where}: ${q.id} row has neither a fact nor a figure`)
+    if (q.hold && /class="num"[^>]*>\s*<b/.test(row)) fail(`${where}: ${q.id} is on hold but its row shows a figure`)
+    if (q.status === 'measuring' && !/<small class="kind">[^<\s]/.test(row)) fail(`${where}: ${q.id} is measured only but carries no label`)
+    if (/github\.com/.test(row)) fail(`${where}: ${q.id} row links a repo`)
+  }
+  if (!page(`work/${q.id}`)) fail(`no page for ${q.id}`)
   else if (!/<h2[^>]*>Limits<\/h2>/.test(page(`work/${q.id}`))) fail(`work/${q.id}: no Limits section`)
   if (q.status === 'measuring') {
-    for (const [where, r] of [['/work/', row], ['home', tile(home, q.id)]]) {
-      if (r && !text(r).includes('In progress: measured, not built')) fail(`${where}: ${q.id} not labelled "In progress: measured, not built"`)
-      if (r && /Repo/.test(text(r))) fail(`${where}: ${q.id} has a repo link in its tile`)
-    }
     if (files.some(f => /\.(html|json|txt|xml)$/.test(f) && read(f).includes(`github.com/Harshsoni-anlt/${q.id}`))) fail(`${q.id} links to a repo it doesn't have`)
     if (new RegExp(`"title": "${esc(q.title)}",\\s*"status": "shipped"`).test(read(join(DIST, 'profile.json')))) fail(`profile.json: ${q.id} counted as shipped`)
   }
 }
 const llms = read(join(DIST, 'llms.txt')), profileJson = read(join(DIST, 'profile.json'))
-for (const [where, t] of [['home', homeText], ['/work/', text(workIndex)], ['profile.json', profileJson], ['llms.txt', llms]]) {
+for (const [where, t] of [['profile.json', profileJson], ['llms.txt', llms], ['/resume/', text(page('resume'))]]) {
   for (const [, n] of t.matchAll(/shipped (\w+) AI systems/g)) if (n !== word(shipped)) fail(`${where}: "shipped ${n} AI systems", content has ${shipped}`)
   for (const [, n] of t.matchAll(/with (\w+) more being measured/g)) if (n !== word(measuring)) fail(`${where}: "${n} more being measured", content has ${measuring}`)
   for (const [, a, b] of t.matchAll(/\((\w+) shipped, (\w+) measured but not built\)/g)) if (a !== word(shipped) || b !== word(measuring)) fail(`${where}: "(${a} shipped, ${b} measured…)" doesn't match the content`)
 }
-for (const [label, n] of [['All work', quests.length], ['All findings', nFindings], ['All notes', notes.length], ['All open questions', nOpen]]) {
-  const got = homeText.match(new RegExp(`${label} \\((\\d+)\\)`))?.[1]
-  if (+got !== n) fail(`home: "${label} (${got})", content has ${n}`)
-}
+// No copy types a count of systems on the home page.
+if (/\b(two|three|four|five|six|seven|eight|nine|\d+) (shipped|systems|projects)\b/i.test(homeText)) fail('home: a count of systems is typed into the copy')
 
-// 3b. The bench: one tab per featured system with a demo, each with a case study; every step shown without JS, each
-//     with an answer (or score) and a check; it starts on a step where the model isn't failing; sample and limit
-//     sit under each panel; controls are labelled and the read-outs are a polite live region.
-const benchQuests = quests.filter(q => q.featured && q.demo).map(q => `demo-${q.id}`)
+// 3b. Try it: one panel per featured system whose demo may be shown (not on hold, or the demo is verified), tabs only
+//     when there are several. Every step is in the HTML with its answer; it starts on a step where the model is not
+//     failing; the control is a native input with a label or legend; a polite live region reads the step out.
+const benchQuests = quests.filter(q => q.featured && q.demo && (!q.hold || q.verified)).map(q => `demo-${q.id}`)
+const panelIds = [...home.matchAll(/<section[^>]*id="(demo-[^"]+)"[^>]*data-panel/g)].map(x => x[1])
+if ([...panelIds].sort().join() !== [...benchQuests].sort().join()) fail(`home: demo panels (${panelIds.join()}) don't match the systems whose demo may be shown (${benchQuests.join()})`)
 const tabs = [...home.matchAll(/<input[^>]*value="(demo-[^"]+)"[^>]*data-tab/g)].map(x => x[1])
-if (!/class="bench"/.test(home)) fail('home: no bench')
-if (benchQuests.length > 1 && (tabs.length !== benchQuests.length || tabs.some(t => !benchQuests.includes(t)))) fail(`home: bench tabs (${tabs.join()}) don't match the featured systems with a demo (${benchQuests.join()})`)
-let nSteps = 0
-for (const id of benchQuests) {
+if (tabs.join() !== (benchQuests.length > 1 ? panelIds.join() : '')) fail(`home: demo tabs (${tabs.join() || 'none'}) don't match the panels`)
+if (benchQuests.length && !/<h2[^>]*class="label"[^>]*>Try it<\/h2>/.test(home)) fail('home: no "Try it" section')
+for (const id of panelIds) {
   const slug = id.slice(5)
-  if (!existsSync(join(DIST, 'work', slug, 'index.html'))) fail(`bench: tab ${id} has no system page /work/${slug}/`)
-  const panel = home.match(new RegExp(`<section[^>]*id="${id}"[\\s\\S]*?</section>`))?.[0]
-  if (!panel) { fail(`bench: no panel for ${id}`); continue }
-  if (!panel.includes(`href="/work/${slug}/"`)) fail(`bench: ${id} doesn't link its case study`)
-  if (!/<h2[^>]*class="prompt"/.test(panel)) fail(`bench: ${id} has no prompt heading`)
+  const panel = home.match(new RegExp(`<section[^>]*id="${id}"[\\s\\S]*?</section>`))?.[0] ?? ''
+  if (!panel.includes(`href="/work/${slug}/"`)) fail(`demo ${id}: no link to its page`)
+  if (!/<h3[^>]*class="prompt"[^>]*>[^<\s]/.test(panel)) fail(`demo ${id}: no prompt`)
   const steps = [...panel.matchAll(/<li[^>]*data-step[^>]*>[\s\S]*?<\/li>/g)].map(x => x[0])
-  nSteps += steps.length
-  if (steps.length < 2) fail(`bench: ${id} has ${steps.length} steps in its HTML`)
+  if (steps.length < 2) fail(`demo ${id}: ${steps.length} steps in its HTML`)
   steps.forEach((st, j) => {
-    if (!text(st.match(/<span class="ans">[\s\S]*?<\/span>/)?.[0] ?? '').trim()) fail(`bench: ${id} step ${j} has no answer or score`)
-    if (!text(st.match(/<span class="chk">[\s\S]*?<\/span>/)?.[0] ?? '').trim()) fail(`bench: ${id} step ${j} has no check`)
-    if (!/data-label="[^"]+"/.test(st)) fail(`bench: ${id} step ${j} has no name`)
+    if (!text(st.match(/class="ans"[^>]*>[\s\S]*?<\/(span|p)>/)?.[0] ?? '').trim()) fail(`demo ${id}: step ${j} has no answer`)
+    if (!/data-label="[^"]+"/.test(st) || !/data-say="[^"]+"/.test(st)) fail(`demo ${id}: step ${j} has no name or nothing to read out`)
   })
-  const start = steps.find(st => /^<li[^>]*class="on"/.test(st))
-  if (!start) fail(`bench: ${id} marks no start step`)
-  else if (/class="ro-a" data-tone="bad"/.test(start)) fail(`bench: ${id} starts on a step where the model fails`)
-  const cap = text(panel.match(/<p class="demo-cap">[\s\S]*?<\/p>/)?.[0] ?? '')
-  if (!/\S/.test(text(panel.match(/<span class="ev-n">[\s\S]*?<\/span>/)?.[0] ?? '')) || !/Limit: \S/.test(cap)) fail(`bench: ${id} has no sample and limit under it`)
-  if (!/<ol class="steps" aria-live="polite">/.test(panel)) fail(`bench: ${id} read-outs are not a polite live region`)
+  const start = steps.filter(st => /^<li[^>]*class="on"/.test(st))
+  if (start.length !== 1) fail(`demo ${id}: ${start.length} start steps`)
+  else if (/data-fail/.test(start[0])) fail(`demo ${id}: starts on a step where the model fails`)
+  if (!/<p class="vh" aria-live="polite" data-out>/.test(panel)) fail(`demo ${id}: no polite live region`)
   const r = panel.match(/<input id="([^"]+)" type="range"/)
-  if (r && !new RegExp(`<label for="${r[1]}">[^<]+</label>`).test(panel)) fail(`bench: ${id} range has no label`)
-  if (!r && !/<fieldset class="ctl choice"[^>]*>\s*<legend>[^<\s][^<]*/.test(panel)) fail(`bench: ${id} has neither a labelled range nor a choice with a legend`)
-  // Every failing model read-out and every refusing check is loud; nothing else is.
-  for (const [blk, tone] of panel.matchAll(/<div class="ro-[ac]" (?:data-tone="(\w+)")?[^>]*>/g)) {
-    const loud = blk.includes('data-loud'), isCheck = blk.includes('ro-c')
-    if (loud !== (isCheck ? !!tone && tone !== 'neutral' : tone === 'bad')) fail(`bench: ${id} has a ${isCheck ? 'check' : 'model'} read-out (${tone ?? 'no verdict'}) that is ${loud ? '' : 'not '}loud`)
-  }
+  if (r && !new RegExp(`<label for="${r[1]}">[^<]+</label>`).test(panel)) fail(`demo ${id}: range has no label`)
+  if (!r && !/<fieldset class="ctl choice"[^>]*>\s*<legend[^>]*>[^<\s][^<]*/.test(panel)) fail(`demo ${id}: neither a labelled range nor a choice with a legend`)
+  if (!r && (panel.match(/<input class="vh" type="radio" name="c-/g) ?? []).length !== steps.length) fail(`demo ${id}: not one radio per step`)
+  // A failed step is a word in the status tone, never a painted block.
+  if (/data-loud|data-tone/.test(panel)) fail(`demo ${id}: the old loud read-out markup is back`)
 }
-// Tab order: where the model fails first, then where only the check refuses, then the rest; newest first in each.
-const rank = id => { const p = home.match(new RegExp(`<section[^>]*id="${id}"[\\s\\S]*?</section>`))?.[0] ?? ''; return /class="ro-a" data-tone="bad"/.test(p) ? 0 : /class="ro-c" data-tone="(good|bad)"/.test(p) ? 1 : 2 }
-const date = id => quests.find(q => `demo-${q.id}` === id)?.date ?? ''
-const wantTabs = [...tabs].sort((a, b) => rank(a) - rank(b) || date(b).localeCompare(date(a)))
-if (tabs.join() !== wantTabs.join()) fail(`home: bench tabs in order ${tabs.join()}, expected ${wantTabs.join()}`)
 
 // 4. Notes: every note has its own page showing both dates and its type, ≤ 500 words, and is listed.
 const notesIndex = page('notes')
@@ -184,8 +191,6 @@ for (const n of notes) {
   if (words > 500) fail(`note ${n.id}: ${words} words (limit 500)`)
   if (!notesIndex.includes(`href="/notes/${n.id}/"`)) fail(`/notes/: ${n.id} not listed`)
 }
-if (!/<section[^>]*id="notes"[\s\S]*?href="\/notes\/[^"]+\/"/.test(home)) fail('home: no notes listed')
-
 // 4b. Daily: /daily/ exists once there is a day file, and every day file has its own page and nothing else sits
 //     under daily/. Every item links out over http(s), and the page text carries no stray data key or file path.
 const dailyDir = join(SRC, 'content/daily')
@@ -204,19 +209,31 @@ for (const f of dailyPages) {
   for (const href of links) if (!/^https?:\/\//.test(href)) fail(`${name}: item link is not http(s): ${href}`)
 }
 
-// 5. /about/ carries the career; /now/ exists; /research/ keeps its six areas and the question.
+// 5. /about/ is the short version: 4+ years, the award photo, no call to contact; the career detail is on the
+//    résumé. /now/ is dated. /research/ keeps its sections.
 const about = text(page('about'))
-if (!/<h2[^>]*id="h-career"[^>]*>Career<\/h2>/.test(page('about'))) fail('/about/: no career section')
-for (const org of ['Kyndryl', 'UPL', 'HPCL', 'HCL Foundation', 'TISS']) if (!about.includes(org)) fail(`/about/: ${org} missing`)
-if ((page('about').match(/<img /g) ?? []).length < 2) fail('/about/: award photos missing')
+if (!about.includes('4+ years')) fail('/about/: "4+ years" missing')
+if (!/<img[^>]*src="\/images\/upl-openag-award/.test(page('about'))) fail('/about/: award photo missing')
+for (const org of ['UPL', 'HPCL', 'HCL Foundation', 'TISS']) if (!text(page('resume')).includes(org)) fail(`/resume/: ${org} missing`)
 if (!/<time datetime="\d{4}-\d\d-\d\d"/.test(page('now'))) fail('/now/: no dated entry')
 const rt = text(page('research'))
 if (!rt) fail('no /research/ page')
-for (const area of ['Documents & OCR', 'Agentic AI', 'NLP', 'Speech', 'Vision', 'Small models, local vs cloud'])
-  if (!rt.includes(area)) fail(`/research/: area "${area}" missing`)
 for (const h of ['Why this question', 'What has been measured', 'What is open', 'What would show it wrong', 'Reading, not run'])
   if (!rt.includes(h)) fail(`/research/: section "${h}" missing`)
 if (!/OCR[\s\S]*?Applied at work/.test(rt)) fail('/research/: OCR is no longer "Applied at work"')
+
+// 5b. Figures on hold (a number is shown only when a visitor can re-run it from the repo). None may appear on a page
+//     this check owns. They are also listed, without failing, for the pages built from files it does not own: the
+//     project pages and the notes, whose text is kept as written until the hold is settled.
+const HELD = /6\/6|[−-]\s?(5|10) dB|apartment 4 day care|0\.(99|10|98)(?!\d)|0\.897|0\.877|96\.5%|17 of 1,446|(?<![\d.])(68|66|10|88)%(?! accuracy)|\b(29|45) [a-z ]*tests/g
+const handedOn = []
+if (quests.some(q => q.hold)) for (const f of files.filter(f => /\.(html|json|txt|xml)$/.test(f))) {
+  const name = f.replace(DIST, '/'), raw = read(f)
+  const hits = [...new Set((f.endsWith('.html') ? text(raw.replace(/<[^>]+>/g, m => m.replace(/\s(style|d|points|viewBox|srcset|sizes)="[^"]*"/g, ''))) + ' ' + [...raw.matchAll(/\s(?:alt|content|data-say|aria-valuetext|title)="([^"]*)"/g)].map(m => m[1]).join(' ') : raw).match(HELD) ?? [])]
+  if (!hits.length) continue
+  if (/^\/(work\/[^/]+\/|notes\/|daily\/)/.test(name)) handedOn.push(`${name}: ${hits.join(', ')}`)
+  else fail(`${name}: a figure on hold is shown (${hits.join(', ')})`)
+}
 
 // 6. Nothing forbidden, anywhere the site ships text.
 const FORBIDDEN = [
@@ -228,6 +245,9 @@ const FORBIDDEN = [
   [/freelanc|upwork|mercor|cal\.com/i, 'freelancing'],
   [/\b(five|5) (shipped|systems shipped)|shipped five/i, 'Decision Gate counted as shipped'],
   [/harshsoni\.skha/i, 'the old email'],
+  [/(over|more than) (five|5) years|\b5\+ years/i, 'years of experience other than "4+ years"'],
+  [/\d\d_(website|research|plan|ops|repos|linkedin)\b|\bmemory\//, 'a workspace folder name'],
+  [/open to (work|roles|opportunit)|looking for (a |my )?(new |next )?(role|job|position)|available for hire|hire me/i, 'a line that reads as job hunting'],
   [/tested on real data/i, 'the old field-log promise'],
   [/\bweekly\b/i, '"weekly" (a promise that becomes the visible failure)'],
   [/preprint|arxiv|submitted to/i, 'a publication that doesn’t exist'],
@@ -262,9 +282,6 @@ for (const f of pages) {
     if (hash && doc && !new RegExp(`id="${esc(hash)}"`).test(doc)) fail(`${name}: anchor ${href} has no target`)
   }
 }
-if (!/<footer[^>]*id="contact"[\s\S]*?href="mailto:/.test(home)) fail('home: contact is not in a <footer> with the email')
-if (/<video/.test(home)) fail('home: a <video> ships in the HTML')
-
 // 8. Content never waits on an animation, and the home page's JS stays small.
 const cssFiles = files.filter(f => f.endsWith('.css'))
 // Keyframes may start from invisible (that is the animation); resting styles may not.
@@ -274,8 +291,10 @@ const js = [...home.matchAll(/<script(?![^>]*speculationrules)[^>]*>([\s\S]*?)<\
   + [...home.matchAll(/<script[^>]*src="([^"]+)"/g)].reduce((n, m) => n + statSync(join(DIST, m[1])).size, 0)
 if (js > 3072) fail(`home: ${js} bytes of JS (budget 3 KB)`)
 
+if (handedOn.length) console.log(`figures on hold still shown on pages built from other files (${handedOn.length}):\n  ` + handedOn.join('\n  '))
+console.log(`home: ${homeWords} words outside the first-screen card (ceiling 180), ${cardWords} in the card`)
 fails.forEach(m => console.log('FAIL', m))
 console.log(fails.length
   ? `html check failed (${fails.length})`
-  : `html check: ${pages.length} pages, ${nFindings} findings each with a number or label, its sample and its limit in one block, ${quests.length} systems (${shipped} shipped) all on /work/, ${benchQuests.length} bench demos with ${nSteps} steps each with an answer and a check, ${notes.length} notes each with both dates and a type, ${days.length} daily page${days.length === 1 ? '' : 's'} by date, every count from content, every link resolves, nothing forbidden, home ${Buffer.byteLength(home)} B HTML, home JS ${js} B`)
+  : `html check: ${pages.length} pages, six nav links on each, ${quests.length} systems (${shipped} shipped) as rows on home and /work/, ${panelIds.length} demo${panelIds.length === 1 ? '' : 's'} with every step in the HTML, ${notes.length} notes each with both dates and a type, ${days.length} daily page${days.length === 1 ? '' : 's'} by date, no employer and no figure on hold on home, every link resolves, nothing forbidden, home ${Buffer.byteLength(home)} B HTML, home JS ${js} B`)
 process.exit(fails.length ? 1 : 0)

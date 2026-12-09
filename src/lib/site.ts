@@ -49,6 +49,14 @@ export const tally = (q: Quest[]) => {
 // Newest first.
 export const byDate = (q: Quest[]) => [...q].sort((a, b) => +b.data.date - +a.data.date)
 
+// Systems on hold show no measured number and no demo (a demo marked `verified` excepted).
+export const benchable = (q: Quest) => !!q.data.demo && (!q.data.hold || q.data.demo.verified)
+// The figures on hold, as they are written in content. Free text that carries one (a research item, a résumé line)
+// is left out while any system is on hold. scripts/check-html.mjs keeps the same list and fails the build on a leak.
+// ponytail: a text match, not a link from each sentence to its system; tag the entries if this list grows.
+const HELD = /6\/6|[−-]\s?(5|10) dB|apartment 4 day care|0\.(99|10|98)(?!\d)|0\.897|0\.877|96\.5%|17 of 1,446|(?<![\d.])(68|66|10|88)%(?! accuracy)|\b(29|45) [a-z ]*tests/
+export const onHold = (...text: (string | undefined)[]) => text.some(t => t && HELD.test(t))
+
 // Bench verdicts: the word shown and its tone (good = holds colour, bad = breaks colour). The content schema takes
 // its allowed values from these keys, so a new verdict is one line here. A model read-out that is bad, and a check
 // read-out that is not neutral (it refused something), are "loud": a solid block, the event the visitor causes.

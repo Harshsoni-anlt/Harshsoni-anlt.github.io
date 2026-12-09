@@ -9,8 +9,8 @@ const entries = sortNow(await getCollection('now'))
 <Base title={`Now · ${profile.name}`} description="What I’m measuring, what’s next, and what I’m reading. Dated, with earlier entries kept below.">
   <main id="content" class="wrap">
     <header class="cs-head">
-      <h1>Now</h1>
-      <p class="s-ask">What I’m measuring, what’s next and what I’m reading. Each entry is dated, and earlier ones stay below it.</p>
+      <p class="kicker">Now</p>
+      <h1 class="q-title">What I’m measuring, what’s next and what I’m reading.</h1>
     </header>
     <ol class="dated now-all">
       {entries.map(e => (

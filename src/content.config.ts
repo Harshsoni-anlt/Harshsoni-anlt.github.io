@@ -10,6 +10,7 @@ const keys = (o: object) => Object.keys(o) as [string, ...string[]]
 // control moves between them and nothing interpolates. Every step, answer and number is transcribed from the
 // system's figure, its quest file or the content inventory. No recorded answer text → the measured score.
 const demo = z.object({
+  verified: z.boolean().default(false), // a visitor can re-run it from the repo: shown even while the quest is on hold
   tab: z.string(), // tab label, ≤ 2 words
   prompt: z.string(), // the instruction, imperative, ≤ 6 words
   hint: z.string().optional(), // beside the control until first use; default "Drag until it breaks" / "Pick one and see"
@@ -17,9 +18,9 @@ const demo = z.object({
   stimulus: z.discriminatedUnion('kind', [
     z.object({ kind: z.literal('quote'), label: z.string(), text: z.string() }),
     z.object({ kind: z.literal('image'), src: z.string(), w: z.number(), h: z.number(), alt: z.string(), credit: z.string().optional() }),
-    z.object({ kind: z.literal('bar'), left: z.string(), right: z.string() }), // per step: split [left, right] counts
+    z.object({ kind: z.literal('bar'), left: z.string().optional(), right: z.string().optional() }), // per step: split [left, right] counts; the two labels are optional
   ]),
-  labels: z.object({ answer: z.string().default('The model'), check: z.string().default('My check'), metric: z.string().optional() }).default({}),
+  labels: z.object({ answer: z.string().default('The model'), check: z.string().default('The check'), metric: z.string().optional() }).default({}),
   start: z.number().int().default(0), // the step shown first: always one where the model is not failing
   steps: z.array(z.object({
     label: z.string(), // short, under the control
@@ -30,11 +31,12 @@ const demo = z.object({
     answer: z.string(), // what the model returned, or the measured score
     verdict: z.enum(keys(VERDICT)).optional(), // shown as a word plus colour; omit only when nothing was judged
     metric: z.string().optional(), // a measured number, on the highlighter
-    check: z.string(), // what the cheap check did
+    check: z.string().optional(), // what the cheap check did; a step without one reads out its answer large, with `note` under it
+    note: z.string().optional(),
     checkVerdict: z.enum(keys(CHECK)).optional(),
   }).strict()).min(2), // strict: an unquoted comma in a YAML {…} row makes a stray key, so fail instead of dropping it
-  sample: z.string(),
-  limit: z.string(),
+  sample: z.string(), // the caption beside the prompt
+  limit: z.string().optional(),
 }).strict().superRefine((d, ctx) => {
   const s = d.steps[d.start]
   if (!s) ctx.addIssue({ code: 'custom', message: `demo start ${d.start} is not a step` })
@@ -64,6 +66,12 @@ const quests = defineCollection({
     limit: z.string(), // shown in the same block as the number
     stack: z.array(z.string()),
     repo: z.string().optional(),
+    // The row on the home page and /work/: one line and one plain fact. `figure` + `qualifier` replace the fact once
+    // a number can be re-run from the repo; none is set today. `kind` is a small label beside the name.
+    home: z.object({ line: z.string(), fact: z.string(), figure: z.string().optional(), qualifier: z.string().optional(), kind: z.string().optional() }).strict(),
+    // On hold: show no measured number and no demo for this system anywhere, until a re-run backs them.
+    // (A demo marked `verified` is the exception.)
+    hold: z.boolean().default(false),
     featured: z.boolean().default(false), // eligible for the home gallery (newest four) and, with a demo, the bench
     // public/demos/<id>{.jpg,.mp4}: screenshot + video; small: true when <id>-640.jpg exists for the gallery's srcset
     media: z.object({ alt: z.string(), w: z.number(), h: z.number(), small: z.boolean().default(false) }).optional(),

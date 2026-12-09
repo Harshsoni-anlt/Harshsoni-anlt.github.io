@@ -14,6 +14,10 @@ number:
 limit: Blur and darkness tested on one photo, one call per condition. The sharpness floor (200) is a default, and it also refuses the dark copy and light blur that the model read.
 stack: [Gemini Flash-Lite, OpenCV, SQLite, FastAPI, React, TypeScript]
 repo: Harshsoni-anlt/listing-lens
+home:
+  line: A product photo becomes a marketplace listing.
+  fact: Each field says whether the photo confirms it.
+hold: true
 featured: true
 media: { w: 1280, h: 800, small: true, alt: "Listing Lens: a photo of a water bottle, an English and Hindi description, and listing fields each marked confirmed or not confirmed" }
 # Bench demo: src/components/fig/ListingLens.astro (Harshsoni-anlt/listing-lens README "Blur and darkness, measured on one photo", docs/blur-darkness-results.txt, backend/quality.py floor 200).

@@ -14,23 +14,25 @@ number:
 limit: "The filter’s saving depends on the footage: 10% on continuous action, 88% on a mostly still aisle. Four synthetic clips can’t predict yours."
 stack: [Gemini Flash-Lite, OpenCV, numpy, SQLite, FastAPI, React, TypeScript]
 repo: Harshsoni-anlt/video-incident-intel
+home:
+  line: Plain-English questions, asked of camera footage.
+  fact: Every answer cites the frame it came from.
+hold: true
 featured: true
 media: { w: 1280, h: 800, small: true, alt: "Video Incident Intelligence: warehouse footage with flagged moments on a timeline, a plain-English question answered with timestamps, and the evidence frames" }
-# Bench demo: the per-clip frame counts in src/components/fig/Video.astro (README "Measured on four sample clips").
-# Nothing about answers was measured per clip, so no step carries a verdict.
+# The one demo a visitor can re-run: `python -m backend.pipeline` in the repo prints these three counts for its
+# own self-check clip. `verified` lets it show while the system's other numbers are on hold.
 demo:
+  verified: true
   tab: Camera frames
-  prompt: Pick a clip.
-  control: { kind: choice, label: Clip }
-  stimulus: { kind: bar, left: sent to the model, right: dropped by the motion filter }
-  labels: { answer: Sent to the model, check: Motion filter, metric: Filter removed }
+  prompt: Follow the frames.
+  control: { kind: choice, label: Stage }
+  stimulus: { kind: bar }
   steps:
-    - { label: Collision, stimulus: { split: [2, 14] }, answer: 2 of 451 frames., metric: 88%, check: Drops 14 of the 16 frames sampled at 1 fps. }
-    - { label: Pickup, name: Box pickup, stimulus: { split: [3, 11] }, answer: 3 of 418 frames., metric: 79%, check: Drops 11 of the 14 frames sampled at 1 fps. }
-    - { label: Fire, stimulus: { split: [3, 7] }, answer: 3 of 277 frames., metric: 70%, check: Drops 7 of the 10 frames sampled at 1 fps. }
-    - { label: Near-miss, stimulus: { split: [9, 1] }, answer: 9 of 300 frames., metric: 10%, check: Drops 1 of the 10 frames sampled at 1 fps. }
-  sample: 4 synthetic warehouse clips, 1080p at 30 fps, as fetched on 1 Aug 2026; the counts are a table in the README.
-  limit: "The filter’s saving depends on the footage: 10% on continuous action, 88% on a mostly still aisle. Four synthetic clips can’t predict yours."
+    - { label: Decoded, stimulus: { split: [300, 0] }, answer: 300 frames }
+    - { label: Sampled, stimulus: { split: [20, 280] }, answer: 20 frames, note: One frame a second }
+    - { label: Sent to the model, stimulus: { split: [8, 292] }, answer: 8 frames, note: A local motion filter drops the rest }
+  sample: The repo’s own self-check clip.
 demoCredit: The footage in the demo is from a public synthetic warehouse dataset, credited in the repo’s README.
 problem: Cameras record everything and answer nothing. Footage gets watched once, after something has already gone wrong. Ten hours at 30 fps is 1,080,000 frames; sent 12 to a request, that is 90,000 requests.
 measured:

@@ -1,6 +1,7 @@
 /* Look s2: light, one sans, a slate-blue accent. Light is the default; dark follows the system setting.
    Tokens only (see s3.css). */
 @import '@fontsource-variable/instrument-sans/wght.css';
+@import '@fontsource-variable/instrument-sans/wght-italic.css';
 
 :root {
   color-scheme: light;
@@ -12,6 +13,7 @@
   --text: #1D2025;
   --muted: #5C626B;
   --accent: #36597F;
+  --status: #8C4B38;
   --shadow: 0 1px 2px rgba(22, 28, 38, .05), 0 18px 40px -18px rgba(22, 28, 38, .18);
   --dim: 1;
 }
@@ -26,6 +28,7 @@
     --text: #E6E8EB;
     --muted: #9AA0A9;
     --accent: #9FB6D4;
+  --status: #CC9684;
     --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 18px 40px -18px rgba(0, 0, 0, .6);
     --dim: .9;
   }
@@ -37,7 +40,7 @@
   --w-display: 500;
   --ls-display: -.024em;
   --fs-body: 17px;
-  --fs-h1: clamp(36px, 3.4vw, 49px);
+  --fs-h1: clamp(36px, 3.75vw, 54px);
   --fs-name: 20px;
   --fs-prompt: clamp(23px, 1.8vw, 26px);
   --fs-quote: 20px;
