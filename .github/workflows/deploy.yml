@@ -30,9 +30,11 @@ jobs:
       - run: npm run build
         env:
           GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-      # Either check failing stops the deploy.
+      # Any check failing stops the deploy.
       - run: node scripts/contrast.mjs
       - run: node scripts/check-html.mjs
+      # Retired claims (scripts/retired-claims.txt): the checker's self-test, then the built site.
+      - run: node scripts/check-claims.mjs --selftest && node scripts/check-claims.mjs
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist

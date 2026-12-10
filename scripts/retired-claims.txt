@@ -1,0 +1,26 @@
+# Claims this site has retired. scripts/check-claims.mjs fails the build if the built site (HTML, llms.txt,
+# profile.json, RSS) still says any of them. One claim per line.
+#
+#   A plain line is a phrase. Case, spacing, curly or straight quotes and invisible joiners are ignored.
+#   A line starting "re:" is a regular expression (case-insensitive), then " => " and an example sentence it must catch.
+#
+# A note may keep its earlier text under a dated "Corrected <day> <Mon> <year>." paragraph: text after that
+# paragraph, to the end of the note, is history and is not checked. The correction itself and everything else is.
+
+guaranteed
+four real warehouse clips
+costs nothing
+hours of footage
+audio stays on your machine
+fully offline
+
+# A noise level stated as a threshold. "It has no dB threshold" and "at −5 dB" are fine.
+re: \b(reliabl\w*|works?|worked|holds?|held|accurate|usable|robust)\s+(down\s+)?to\s+[−–-]?\s?\d+(\.\d+)?\s?dB => Reliable to −5 dB SNR.
+re: \bdown to\s+[−–-]?\s?\d+(\.\d+)?\s?dB => Every field held down to −5 dB.
+re: \b(below|under|above|beyond|past)\s+[−–-]?\s?\d+(\.\d+)?\s?dB => The gate refuses below −10 dB.
+re: [−–-]?\d+(\.\d+)?\s?dB(\s+SNR)?\s+(threshold|cut-?off|floor|limit)\b => A −10 dB threshold refuses the rest.
+re: \b(threshold|cut-?off|floor|limit)\s+(of|at|is)\s+[−–-]?\s?\d+(\.\d+)?\s?dB => The cut-off is −10 dB SNR.
+
+# Any MAPE figure. Naming MAPE without a number is fine.
+re: \bMAPE\b[^.;!?]{0,40}?\d => The forecast has a MAPE of 12.5%.
+re: \d+(\.\d+)?\s?%?\s?\(?MAPE\b => It scores 12.5% MAPE.
