@@ -1,14 +1,16 @@
 ---
-title: "Below −10 dB it doesn’t error, it invents"
+title: "At −10 dB it didn’t error, it invented"
 workDate: 2026-08-09
 writtenDate: 2026-11-15
 type: measured
-n: "One note, synthetic voice, 12 conditions"
+n: "One clip, synthetic voice, one draw of the noise per level"
 status: open
 question: q-voice
 system: fieldnote-voice
-summary: "All six fields held down to −5 dB SNR. At −10 dB it got one field of six right, and “aisle four, bay seven” came back as “apartment 4 day care”."
+summary: "On one draw of the noise all six fields held at −5 dB SNR, by both scores. At −10 dB it got one field of six right by a lenient score, and “aisle four, bay seven” came back as “the hall”."
 ---
+
+**Corrected 10 Dec 2026.** The August scores below came from one draw of the noise and a scorer that accepted any one matching word, and their outputs weren’t saved. In a saved re-run, scored two ways, the clean clip is 6 of 6 lenient and 5 of 6 strict, 0 dB the same, and −10 dB 1 of 6 lenient and 0 strict. 20 dB and the reverberant room alone got no answer, and the stacked −5 dB condition wasn’t run. At −10 dB the re-run returned “the hall” for “aisle four, bay seven”; the phrase quoted below for −10 dB is from the unsaved run. Over 20 draws of the same noise the check refused 12 at −5 dB, so it doesn’t reliably lean toward letting audio through, and let 6 through at −10 dB, so it has no dB threshold. The model saw one draw. The −5 to −15 dB rows are now in the repo’s script. The text below is as written on 15 Nov.
 
 All six fields came back right down to −5 dB SNR, where the noise is louder than the speech. At −10 dB it got one of six, and at −15 dB none. FieldNote turns a spoken note into the fields you define; I degraded one known note the ways a site does and re-read it each time.
 

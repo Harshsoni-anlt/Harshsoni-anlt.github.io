@@ -635,7 +635,7 @@ details > summary:hover { color: var(--accent); }
 
 /* A note: both dates and its type up front, then the body. */
 .note .cs-head h1 { font-size: clamp(2rem, 1.4rem + 2.6vw, 3.25rem); line-height: 1.1; max-width: 24ch; text-wrap: balance; }
-.note-meta { display: grid; gap: .3rem; margin: .25rem 0 0; }
+.note-meta { display: grid; gap: .3rem; margin: .25rem 0 0; max-width: 66ch; } /* the body column (.prose), so a long row wraps above the rule */
 .note-meta div { display: grid; grid-template-columns: 6rem minmax(0, 1fr); column-gap: 1rem; align-items: baseline; }
 .note-meta dt { font: 500 .75rem/1.6 var(--mono); letter-spacing: .04em; text-transform: uppercase; color: var(--muted); }
 .note-meta dd { margin: 0; font-size: .9375rem; }

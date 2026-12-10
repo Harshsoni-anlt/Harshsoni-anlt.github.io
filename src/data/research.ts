@@ -4,7 +4,7 @@
 // (WarehouseOps and FieldNote posts, the FieldNote and Listing Lens READMEs, the Listing Lens brief and post text.)
 export const why = [
   'Most AI demos die the moment they meet a customer’s data. I’m a forward deployed engineer, and the job is making AI work inside someone’s actual operation, with their actual constraints.',
-  'I measured how noisy a spoken note can get before it fails. On one note in a synthetic voice, it holds to −5 dB signal-to-noise. Past −10 dB it does not error, it invents: “aisle four, bay seven” came back as “apartment 4 day care”, stated as confidently as a correct answer. So it checks the noise floor first and refuses rather than guessing.',
+  'I measured what happens to a spoken note as the noise rises. On one clip in a synthetic voice, with the noise well above the speech, it did not error. At one level it invented: “aisle four, bay seven” came back as “the hall”, returned like any other answer. So a local check looks at the noise first and refuses what it scores as unusable. That check has no dB threshold: under heavy noise its verdict changed from one draw of the same noise to the next.',
   'With photos, I measured what actually breaks a rushed phone photo, rather than assuming. Not darkness. Blur is what destroys it. So a local sharpness check runs before the photo is ever sent, for free.',
   'A system that states what it can’t see is more useful than one that guesses convincingly.',
 ]
@@ -19,9 +19,9 @@ export type Finding = {
 export const findings: Finding[] = [
   {
     id: 'f-noise', topic: 'Noisy audio', kind: 'measured', fig: true,
-    claim: 'When a spoken note gets too noisy, the model doesn’t error. It invents, as confidently as a right answer.',
-    num: '6/6 → 1/6', what: 'fields right at −5 dB SNR, then at −10 dB; 0/6 at −15 dB. A local gate now refuses those recordings.',
-    n: 'One note, synthetic voice, 12 conditions.',
+    claim: 'On my test clip, heavy noise didn’t make the model error. At one level it invented, and returned that like any other answer.',
+    num: '6/6 → 1/6', what: 'fields right at −5 dB SNR, then at −10 dB, by a lenient score on one draw of the noise (strict: 6/6, then 0/6). Over 20 draws a local check refused 12 at −5 dB and let 6 through at −10 dB.',
+    n: 'One clip, synthetic voice; one model run per level, 20 noise draws for the check.',
     limit: 'Every test used a synthetic voice; it hasn’t been tested on a person on a real site.',
     note: '2026-08-09-noise-invents', system: 'fieldnote-voice',
   },
@@ -56,8 +56,8 @@ export const findings: Finding[] = [
 export const openQuestions = [
   {
     id: 'q-voice', raised: '2026-08-09', status: 'Next',
-    q: 'Does the noise gate hold on a real human voice, on a real site?',
-    why: 'Every test so far used a synthetic voice.',
+    q: 'How often does the noise check catch a recording the model gets wrong, on a real human voice, on a real site?',
+    why: 'Every test so far used a synthetic voice, and the model was run on one draw of the noise per level.',
     answer: 'Record real people on a real site and run the same sweep on their notes.',
   },
   {
@@ -88,7 +88,7 @@ export const openQuestions = [
 
 export const wrongIf = [
   'If the model’s own flags or stated confidence catch the invented values as well as a check outside it does, the check adds nothing. On the blurred photo, brand confidence did fall to 0.10, so this is live.',
-  'If thresholds set on one synthetic voice and three photos refuse good real inputs or pass bad ones, a cheap check doesn’t catch it first in practice. So far it only has on my samples.',
+  'If thresholds set on one synthetic voice and three photos refuse good real inputs or pass bad ones, a cheap check doesn’t catch it first in practice. So far it has only on my own samples, and for the voice only on the one draw of the noise the model saw, with the cut-off set on that clip.',
   'If, with the threshold chosen on held-out messages, the messages a model keeps are no more accurate than the ones it passes on, its confidence can’t do the refusing.',
   'If a model invents as often on clean inputs as on degraded ones, nothing on the input side can catch it.',
 ]
@@ -150,8 +150,8 @@ export const research: { area: string; note?: string; items: Item[] }[] = [
   {
     area: 'Speech',
     items: [
-      { kind: 'measured', claim: 'Field extraction from a spoken note holds all six fields down to −5 dB SNR, then gets 1 of 6 at −10 dB and 0 at −15 dB. Below about −10 dB it invents rather than errors.', num: '6/6 at −5 dB', how: 'Script and table: `scripts/robustness.py` re-runs 10 conditions down to 0 dB; the −5, −10 and −15 dB rows come from an extended run that isn’t in the checked-in script.', limit: 'One note in a synthetic voice, 12 conditions in the README’s results table.', href: '/notes/2026-08-09-noise-invents/', link: 'The note' },
-      { kind: 'measured', claim: 'A percentile SNR estimate could not tell −5 dB from −10 dB. The share of loudness-envelope energy at the 2–16 Hz syllable rate could, on the measured conditions.', how: 'Table: the measured values sit in the comments of the repo’s `backend/audio.py`; no script re-derives them.', limit: 'A coarse gate set on a small synthetic set, not a grade.', href: '/notes/2026-08-09-envelope-gate/', link: 'The note' },
+      { kind: 'measured', claim: 'On one draw of the noise, field extraction from a spoken clip kept all six fields at −5 dB SNR by both scores, got 1 of 6 at −10 dB by a lenient score (0 by the strict one), and returned an empty transcript at −15 dB. At −10 dB it invented rather than errored.', num: '6/6 → 1/6', how: 'Script and saved outputs: `scripts/robustness.py`, in the repo, with a lenient and a strict score per condition.', limit: 'One clip in a synthetic voice, one run per condition; 11 of 13 conditions answered.', href: '/notes/2026-08-09-noise-invents/', link: 'The note' },
+      { kind: 'measured', claim: 'A percentile SNR estimate could not tell −5 dB from −10 dB. The share of loudness-envelope energy at the 2–16 Hz syllable rate separated them on one draw of the noise, and not reliably over 20: the check built on it refused 12 at −5 dB and 14 at −10 dB.', how: 'Script: `scripts/robustness.py --gate-spread`; no model call.', limit: 'One synthetic clip. A coarse check, not a boundary between those levels.', href: '/notes/2026-08-09-envelope-gate/', link: 'The note' },
     ],
   },
   {
@@ -159,7 +159,7 @@ export const research: { area: string; note?: string; items: Item[] }[] = [
     items: [
       { kind: 'measured', claim: 'Blur, not darkness, breaks extraction. Brand confidence 0.99 on a sharp photo, 0.10 heavily blurred, 0.98 at 12% brightness.', num: '0.99 → 0.10', how: 'Table in the repo’s brief; no script re-runs the blur test yet.', limit: 'One photo, synthetic blur.', href: '/notes/2026-08-11-blur-not-darkness/', link: 'The note' },
       { kind: 'measured', claim: 'With a visible-in-photo flag per field, capacity and waterproofing came back unconfirmed instead of invented.', num: '3 of 3 photos', how: 'Script: `scripts/measure_extraction_risk.py`.', limit: 'Three photos.', href: '/work/listing-lens/', link: 'Listing Lens' },
-      { kind: 'measured', claim: 'Sampling plus a local motion filter: the filter’s share of the remaining frames ranged from 10% to 88% by clip.', num: '17 of 1,446 frames sent', how: 'Table in the README; no script prints it yet. The filter runs locally, so the counts are exact.', limit: 'Four synthetic clips.', href: '/notes/2026-08-01-sampling-vs-filter/', link: 'The note' },
+      { kind: 'measured', claim: 'Sampling plus a local motion filter: the filter’s share of the remaining frames ranged from 10% to 88% by clip.', num: '17 of 1,446 frames sent', how: 'Script: `scripts/measure_filter.py` prints the table, in the repo, at the default motion threshold.', limit: 'Four synthetic 30 fps clips, as fetched on 1 Aug 2026.', href: '/notes/2026-08-01-sampling-vs-filter/', link: 'The note' },
     ],
   },
   {
