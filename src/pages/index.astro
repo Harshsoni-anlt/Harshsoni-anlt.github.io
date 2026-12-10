@@ -9,7 +9,7 @@ import HeroCard from '../components/HeroCard.astro'
 import Bench from '../components/Bench.astro'
 import Tile from '../components/Tile.astro'
 import { profile } from '../data/profile'
-import { benchable, byDate, failRank, fmtDate, iso, onHold, sortDaily, sortNotes, sortQuests } from '../lib/site'
+import { benchable, byDate, failRank, fmtDate, iso, onHold, sortNotes, sortQuests } from '../lib/site'
 
 const quests = sortQuests(await getCollection('quests'))
 // The headline, with its key phrase in the display face's italic.
@@ -20,8 +20,7 @@ const work = featured ? [featured, ...quests.filter(q => q !== featured)] : ques
 const notes = sortNotes(await getCollection('notes')).filter(n => !onHold(n.data.title) && !/^\W*\d/.test(n.data.title)).slice(0, 3)
 const bench = byDate(quests.filter(q => q.data.featured && benchable(q))).sort((a, b) => failRank(a.data.demo!.steps) - failRank(b.data.demo!.steps))
 const award = profile.awards.find(a => 'image' in a)
-// The first screen's right half: one portrait of him, then Now (the newest system, the newest note, the newest daily page).
-const [day] = sortDaily(await getCollection('daily'))
+// The first screen's right half: one portrait of him, then Now (the newest system, the newest note).
 const building = byDate(quests)[0]
 ---
 <Base title={`${profile.name}, ${profile.role}`} description={profile.description}>
@@ -39,7 +38,6 @@ const building = byDate(quests)[0]
         <dl class="aside-list">
           {building && <div><dt>Building</dt><dd><a href={`/work/${building.id}/`}>{building.data.title}</a></dd></div>}
           {notes[0] && <div><dt>Latest note</dt><dd><a href={`/notes/${notes[0].id}/`}>{notes[0].data.title}</a></dd></div>}
-          {day && <div><dt>Daily</dt><dd><a href="/daily/">{fmtDate(new Date(day.id))}</a></dd></div>}
         </dl>
       </aside>
     </header>

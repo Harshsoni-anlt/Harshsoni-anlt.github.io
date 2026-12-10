@@ -1,5 +1,5 @@
 // JS-off check on the built site (dist/). A visitor with scripts blocked, or a crawler, must still get every route,
-// the six sections in the nav, every system, every demo step, every note with both dates; the home page stays
+// the five sections in the nav, every system, every demo step, every note with both dates; the home page stays
 // short and names no employer; no figure on hold and nothing private or forbidden may ship. Exits 1 on any failure. Run after `npm run build`.
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
@@ -43,21 +43,21 @@ const measuring = quests.length - shipped
 for (const p of ['index.html', 'work/index.html', 'about/index.html', 'notes/index.html', 'now/index.html', 'research/index.html', 'resume/index.html', 'notes/rss.xml', 'profile.json', 'llms.txt', '404.html', ...quests.map(q => `work/${q.id}/index.html`)])
   if (!existsSync(join(DIST, p))) fail(`required page missing: /${p.replace(/index\.html$/, '')}`)
 
-// 1. Home page, without JS: the headline, the way in, the six sections in the nav, the close.
-const NAV = [['Work', '/work/'], ['Research', '/research/'], ['Notes', '/notes/'], ['Daily', '/daily/'], ['About', '/about/'], ['Résumé', '/resume/']]
-for (const r of [/href="mailto:harshsoni\.hsw@gmail\.com"/, /linkedin\.com\/in\/harsh--soni/, /href="https:\/\/github\.com\/Harshsoni-anlt"/, /href="\/now\/"/, /href="\/daily\/"/])
+// 1. Home page, without JS: the headline, the way in, the five sections in the nav, the close.
+const NAV = [['Work', '/work/'], ['Research', '/research/'], ['Notes', '/notes/'], ['About', '/about/'], ['Résumé', '/resume/']]
+for (const r of [/href="mailto:harshsoni\.hsw@gmail\.com"/, /linkedin\.com\/in\/harsh--soni/, /href="https:\/\/github\.com\/Harshsoni-anlt"/, /href="\/now\/"/])
   if (!r.test(home)) fail(`home: missing ${r}`)
 if (!homeText.includes('I build enterprise AI that says when it doesn’t know.')) fail('home: headline missing or changed')
 if (!/<a[^>]*href="\/work\/"[^>]*><span class="link">See the work<\/span>/.test(home)) fail('home: no "See the work" link to /work/')
 if (!/<footer[^>]*id="contact"[\s\S]*?href="mailto:/.test(home)) fail('home: the close is not a <footer> with the email')
 if (/<video/.test(home)) fail('home: a <video> ships in the HTML')
-// The same nav on every page: the name (home), then the six, in order.
+// The same nav on every page: the name (home), then the five, in order.
 for (const f of pages) {
   const h = read(f), name = f.replace(DIST, '/')
   if (/http-equiv="refresh"/.test(h)) continue
   const nav = h.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] ?? ''
   const links = [...nav.matchAll(/<li><a href="([^"]+)"[^>]*>([^<]+)<\/a><\/li>/g)].map(m => `${m[2]} ${m[1]}`)
-  if (links.join() !== NAV.map(n => n.join(' ')).join()) fail(`${name}: nav is not the six sections in order`)
+  if (links.join() !== NAV.map(n => n.join(' ')).join()) fail(`${name}: nav is not the five sections in order`)
   if (!/<a class="mark" href="\/">Harsh Soni<\/a>/.test(nav)) fail(`${name}: the name does not link home`)
   if (!/<html[^>]*data-look="s[123](-r3)?"/.test(h)) fail(`${name}: no data-look on <html>`)
   if (/fonts\.(googleapis|gstatic)\.com/.test(h)) fail(`${name}: loads fonts from outside the site`)
@@ -217,23 +217,8 @@ for (const n of notes) {
   if (words > 500) fail(`note ${n.id}: ${words} words (limit 500)`)
   if (!notesIndex.includes(`href="/notes/${n.id}/"`)) fail(`/notes/: ${n.id} not listed`)
 }
-// 4b. Daily: /daily/ exists once there is a day file, and every day file has its own page and nothing else sits
-//     under daily/. Every item links out over http(s), and the page text carries no stray data key or file path.
-const dailyDir = join(SRC, 'content/daily')
-const days = existsSync(dailyDir) ? readdirSync(dailyDir).filter(f => f.endsWith('.json')).map(f => f.replace(/\.json$/, '')) : []
-const dailyPages = pages.filter(f => f.replace(DIST, '').startsWith('daily/'))
-if (days.length && !page('daily')) fail('no /daily/ page although there are day files')
-for (const d of days) if (!page(`daily/${d}`)) fail(`daily: no page for ${d}`)
-if (days.length && dailyPages.length !== days.length + 1) fail(`daily: ${dailyPages.length} pages under /daily/, expected ${days.length + 1} (the newest day plus one per day file)`)
-const DAILY_PRIVATE = [/marked_at/, /\b\d\d_[a-z]{3,}/i, /\/Users\//, /\bmemory\//]
-for (const f of dailyPages) {
-  const h = read(f), name = f.replace(DIST, '/')
-  const words = h.replace(/<[^>]+>/g, ' ')
-  for (const r of DAILY_PRIVATE) if (r.test(words)) fail(`${name}: a data key or file path in the text of a daily page (${r})`)
-  const links = [...h.matchAll(/<a class="dy-a" href="([^"]*)"/g)].map(x => x[1])
-  if (!links.length) fail(`${name}: no item links`)
-  for (const href of links) if (!/^https?:\/\//.test(href)) fail(`${name}: item link is not http(s): ${href}`)
-}
+// 4b. Nothing is built under /daily/.
+if (pages.some(f => f.replace(DIST, '').startsWith('daily/'))) fail('a page under /daily/ is built')
 
 // 5. /about/ is the short version: 5+ years (his call, 10 Dec 2026), the award photo, no call to contact; the career detail is on the
 //    résumé. /now/ is dated. /research/ keeps its sections.
@@ -259,7 +244,7 @@ if (quests.some(q => q.hold)) for (const f of files.filter(f => /\.(html|json|tx
   if (!hits.length) continue
   // A decibel figure fails on every page but the notes, whoever built the page.
   if (!name.startsWith('/notes/') && hits.some(h => /dB/.test(h))) fail(`${name}: a dB figure is shown (${hits.filter(h => /dB/.test(h)).join(', ')})`)
-  if (/^\/(work\/[^/]+\/|notes\/|daily\/)/.test(name)) handedOn.push(`${name}: ${hits.join(', ')}`)
+  if (/^\/(work\/[^/]+\/|notes\/)/.test(name)) handedOn.push(`${name}: ${hits.join(', ')}`)
   else fail(`${name}: a figure on hold is shown (${hits.join(', ')})`)
 }
 
@@ -324,5 +309,5 @@ console.log(`home: ${homeWords} words of copy in <main> (ceiling 180; ${homeWord
 fails.forEach(m => console.log('FAIL', m))
 console.log(fails.length
   ? `html check failed (${fails.length})`
-  : `html check: ${pages.length} pages, six nav links on each, ${quests.length} systems (${shipped} shipped) as cards on home and /work/${funnel ? `, a strip of ${funnel} marks` : ''}, ${panelIds.length} demo${panelIds.length === 1 ? '' : 's'} with every step in the HTML, ${notes.length} notes each with both dates and a type, ${days.length} daily page${days.length === 1 ? '' : 's'} by date, no employer and no figure on hold on home, every link resolves, nothing forbidden, home ${Buffer.byteLength(home)} B HTML, home JS ${js} B`)
+  : `html check: ${pages.length} pages, five nav links on each, ${quests.length} systems (${shipped} shipped) as cards on home and /work/${funnel ? `, a strip of ${funnel} marks` : ''}, ${panelIds.length} demo${panelIds.length === 1 ? '' : 's'} with every step in the HTML, ${notes.length} notes each with both dates and a type, no employer and no figure on hold on home, every link resolves, nothing forbidden, home ${Buffer.byteLength(home)} B HTML, home JS ${js} B`)
 process.exit(fails.length ? 1 : 0)

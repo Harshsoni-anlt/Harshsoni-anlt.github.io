@@ -1,9 +1,8 @@
 ---
 import '@look'
 import '../styles/site.css'
-import { getCollection } from 'astro:content'
 import { profile } from '../data/profile'
-import { NAV, fmtDate, sortDaily } from '../lib/site'
+import { NAV } from '../lib/site'
 
 // The look (astro.config.mjs) is imported once, above; its name is also on <html> for anything that needs to know.
 declare const __LOOK__: string
@@ -11,7 +10,6 @@ interface Props { title: string; description: string }
 const { title, description } = Astro.props
 const canonical = new URL(Astro.url.pathname, Astro.site)
 const here = Astro.url.pathname
-const [today] = sortDaily(await getCollection('daily'))
 ---
 <!doctype html>
 <html lang="en-IN" data-look={__LOOK__}>
@@ -57,7 +55,6 @@ const [today] = sortDaily(await getCollection('daily'))
   <slot />
   <footer class="wrap close" id="contact">
     <div>
-      {today && <p class="daily"><a href="/daily/"><span class="link">Daily</span></a><time datetime={today.id}>{fmtDate(new Date(today.id))}</time></p>}
       <p class="role"><span>{profile.role}</span><span>{profile.location}</span><a href="/now/"><span class="link">Now</span></a></p>
     </div>
     <nav aria-label="Contact">
