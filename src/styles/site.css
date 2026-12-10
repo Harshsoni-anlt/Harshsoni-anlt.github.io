@@ -32,6 +32,7 @@ body {
   margin: 0; background: var(--bg); color: var(--text);
   font: 400 var(--fs-body)/1.65 var(--sans); font-variant-numeric: lining-nums;
   -webkit-font-smoothing: antialiased; overflow-wrap: break-word;
+  overflow-x: clip; /* the card's glow reaches 40px past the card; on a narrow laptop that is past the window */
 }
 h1, h2, h3, h4, p, ol, ul, dl, dd, figure, fieldset, blockquote { margin: 0; }
 h1, h2, h3, h4 { font-weight: var(--w-display); }
@@ -105,7 +106,13 @@ details > summary { min-height: 44px; padding-block: .6rem; font-size: var(--sma
 /* The headline is broken by hand into three lines on a wide screen and balanced below that. Whether its key
    phrase is set apart is the look's own token. */
 .hero h1 .key { font-style: var(--headline-accent); }
-@media (min-width: 60rem) { .hero h1 .l { display: block; } }
+/* On a wide screen each hand-broken line stays whole: the headline is sized to its own column (--h1-fit, the
+   look's longest line measured against its face), never above the look's display size. */
+@media (min-width: 60rem) {
+  .hero > div:first-child { container-type: inline-size; }
+  .hero h1 { font-size: min(var(--fs-h1), var(--h1-fit, 11.2cqi)); }
+  .hero h1 .l { display: block; white-space: nowrap; }
+}
 .way-in { margin-top: 32px; }
 /* The card: a sample note and the record made from it, built in the page's own type. A faint warm light sits behind it. */
 .card-wrap { position: relative; }

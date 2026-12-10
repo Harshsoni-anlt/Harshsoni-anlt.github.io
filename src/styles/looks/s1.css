@@ -53,6 +53,7 @@
   --ls-h1: -.028em;
   --fs-body: 16px;
   --fs-h1: clamp(38px, 4.6vw, 66px);
+  --h1-fit: 11.4cqi; /* longest headline line in this face, plus 2% */
   --fs-name: 23px;
   --fs-prompt: clamp(25px, 2vw, 29px);
   --fs-quote: 18.5px;

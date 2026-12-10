@@ -21,7 +21,7 @@
   --text: #EAE5DA;
   --muted: #A39E93;
   --accent: #C6AE82;
-  --status: #DC9AC4;
+  --status: #F28BC8;
   --glow: transparent;
   --shadow: 0 28px 56px -36px rgba(0, 0, 0, .75);
   --dim: .9;
@@ -56,6 +56,7 @@
   --ls-h1: -.012em;
   --fs-body: 16px;
   --fs-h1: clamp(36px, 4.4vw, 64px);
+  --h1-fit: 11.7cqi; /* longest headline line in this face, plus 2% */
   --fs-name: 25px;
   --fs-prompt: clamp(28px, 2.3vw, 33px);
   --fs-quote: 18.5px;
