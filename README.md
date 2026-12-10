@@ -17,7 +17,7 @@ page. Every word and every number is in the HTML before any script runs; motion 
 | URL | What it is | Source |
 |---|---|---|
 | `/` | Statement and the bench → the question → newest work → newest findings → now, open questions and notes → how I work → contact | `src/pages/index.astro` |
-| `/work/` | Every system, shipped first, then in progress | `src/pages/work/index.astro` |
+| `/work/` | Every system, shipped first, then measured only | `src/pages/work/index.astro` |
 | `/research/` | The question, why it, what's measured, what's open, what would show it wrong, reading, the by-area index | `src/data/research.ts` |
 | `/notes/`, `/notes/<slug>/` | Dated notes: Measured · Revision · Reading, not run · Field note · Built in the open | `src/content/notes/*.md` |
 | `/notes/rss.xml` | RSS for the notes, written by hand | `src/pages/notes/rss.xml.ts` |
@@ -45,7 +45,7 @@ page. Every word and every number is in the HTML before any script runs; motion 
     formatOptions 70 <name>.jpg --out <name>-640.jpg`). Without `media` the tile is set in type from its number.
   - A `demo` block (below) puts it on the home bench as a tab when it is also featured, and gives its case study a
     working figure if it has no hand-drawn one in `src/components/fig/`.
-  A system that is only measured stays "In progress: measured, not built" with no repo link, and is never counted
+  A system that is only measured stays "Measured, not built" with no repo link, and is never counted
   as shipped.
 
 ### Adding a demo to a system

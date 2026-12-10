@@ -26,7 +26,7 @@ export const md = (s: string) =>
 export const plain = (s: string) => s.replace(/`/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\u2060/g, '') // a word joiner only steers line breaks on the page
 
 export const repoUrl = (q: Quest) => (q.data.repo ? `https://github.com/${q.data.repo}` : undefined)
-export const STATUS_MEASURING = 'In progress: measured, not built'
+export const STATUS_MEASURING = 'Measured, not built'
 
 // Counts always come from the content folder, never typed by hand.
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']

@@ -53,7 +53,7 @@ export async function GET({ site }: { site: URL }) {
     certifications: profile.certifications,
     projects: quests.map(q => ({
       title: q.data.title,
-      status: q.data.status === 'shipped' ? 'shipped' : 'in progress: measured, not built',
+      status: q.data.status === 'shipped' ? 'shipped' : 'measured, not built',
       date: iso(q.data.date),
       summary: plain(q.data.ask),
       ...(q.data.hold ? {} : {

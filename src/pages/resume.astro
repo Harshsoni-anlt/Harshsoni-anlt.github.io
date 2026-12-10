@@ -47,7 +47,7 @@ const jobs = profile.experience.map(e => ({ ...e, items: work.filter(w => w.data
       <h2 class="label">Open source</h2>
       <ul>
         {quests.map(q => (
-          <li><b>{q.data.title}</b> ({q.data.status === 'shipped' ? `shipped ${fmtDate(q.data.date)}` : 'in progress, measured, not built'}). {plain(q.data.hold ? q.data.ask : q.data.resumeLine)} <a href={`/work/${q.id}/`}>Case study</a></li>
+          <li><b>{q.data.title}</b> ({q.data.status === 'shipped' ? `shipped ${fmtDate(q.data.date)}` : 'measured, not built'}). {plain(q.data.hold ? q.data.ask : q.data.resumeLine)} <a href={`/work/${q.id}/`}>Case study</a></li>
         ))}
       </ul>
     </section>

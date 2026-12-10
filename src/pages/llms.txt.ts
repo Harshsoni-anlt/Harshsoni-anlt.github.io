@@ -41,7 +41,7 @@ export async function GET({ site }: { site: URL }) {
     '',
     `## Open-source systems (${word(t.shipped)} shipped, ${word(t.measuring)} measured but not built)`,
     ...quests.map(q => {
-      const name = repoUrl(q) ? `[${q.data.title}](${repoUrl(q)})` : `${q.data.title} (in progress: measured, not built; no repo)`
+      const name = repoUrl(q) ? `[${q.data.title}](${repoUrl(q)})` : `${q.data.title} (measured, not built; no repo)`
       return `- ${name}: ${q.data.hold ? plain(q.data.ask) : `${plain(q.data.resumeLine)} Limit: ${plain(q.data.limit)}`} Case study: ${u(`/work/${q.id}/`)}`
     }),
     '',
