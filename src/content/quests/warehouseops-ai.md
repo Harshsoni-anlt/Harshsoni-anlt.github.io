@@ -21,7 +21,7 @@ problem: Most AI demos die the moment they meet a customer’s data. A warehouse
 measured:
   - This was the first project, built before I started measuring first. The intent router matched keywords as substrings, so “Acme Steel Bolts” matched `bol` (bill of lading) and stock questions were answered by the document agent. I replaced it with whole-word weighted scoring, and 29 routing tests pin it, 4 of them the substring traps.
 decisions:
-  - It is built on an Apache-2.0 reference architecture, credited in the repo. That assumed a GPU cluster and paid services, so I removed the parts that needed them and replaced the infrastructure layer. It now runs on Groq’s free tier, or offline with Ollama.
+  - It is built on an Apache-2.0 reference architecture, credited in the repo. That assumed a GPU cluster and paid services, so I removed the parts that needed them and replaced the infrastructure layer. It now runs on Groq’s free tier, or with the assistant on a local Ollama model.
   - A LangGraph planner routes each question to one of six agents (inventory, equipment, operations, safety, forecasting, documents). The matched terms show in the UI, so you can see why a question went where it did.
   - Upload a CSV of inventory, stock movements or equipment. Your rows join the sample data, or replace that dataset’s sample rows if you switch that on, and the assistant answers from them.
   - 19 agent actions are exposed as MCP tools, and a test counts them. Before the fix, the 18 tools registered then had grown to 90 duplicate entries, because the registry keyed tools on a fresh ID on every discovery pass.
@@ -35,5 +35,5 @@ limits:
   - Guardrails are configured but lightly tested. The first chat after startup is slow while the embedding model loads.
 open:
   - A Tesseract fallback for scanned PDFs, and a naive baseline that every model has to beat.
-resumeLine: Multi-agent warehouse assistant (LangGraph, 6 agents, 19 MCP tools) answering from SQL, with bring-your-own-CSV import. Rebuilt an Apache-2.0 reference architecture to run on free tiers or offline, with 54 tests.
+resumeLine: Multi-agent warehouse assistant (LangGraph, 6 agents, 19 MCP tools) answering from SQL, with bring-your-own-CSV import. Rebuilt an Apache-2.0 reference architecture to run on free tiers or a local Ollama model, with 54 tests.
 ---
