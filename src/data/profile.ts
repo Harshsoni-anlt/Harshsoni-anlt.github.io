@@ -2,23 +2,37 @@
 // No client names, no phone number.
 export const profile = {
   name: 'Harsh Soni',
-  role: 'Forward Deployed Engineer at Kyndryl',
+  role: 'Forward Deployed Engineer',
   location: 'Bengaluru',
-  statement: 'I make AI work inside real businesses, and build it to say when it doesn’t know.',
+  statement: 'I build enterprise AI that says when it doesn’t know.',
+  // The same sentence as the home page sets it on a wide screen: three lines, broken by hand. *…* marks the key
+  // phrase, which a look may set apart (most do not).
+  statementLines: ['I build enterprise AI', 'that *says when*', '*it doesn’t know.*'], // set in the display face's italic on the home page
   question: 'When does a model invent instead of saying it can’t tell, and can a cheap check outside the model catch it first?',
-  next: 'Next: FDE, AI engineer or AI architect, building with frontier AI.',
-  description:
-    'Forward Deployed Engineer at Kyndryl, Bengaluru. I make AI work inside real businesses, and build it to say when it doesn’t know.',
+  description: 'Forward Deployed Engineer, Bengaluru. I build enterprise AI that says when it doesn’t know.',
   email: 'harshsoni.hsw@gmail.com',
   github: 'https://github.com/Harshsoni-anlt',
   linkedin: 'https://www.linkedin.com/in/harsh--soni/',
   resume: '/resume/',
 
+  // The About page, and the summary on the résumé, profile.json and llms.txt.
   about: [
-    'I build, ship and architect AI systems: over five years in data and AI, counting internships from December 2020, during my Master of Analytics at the Tata Institute of Social Sciences (TISS), Mumbai.',
-    'At Kyndryl I work with clients to turn business problems into AI solution architectures, take on RFQs, proposals and consulting, and take the work from proof of concept to production. At UPL, as a data scientist for four years, I won a UPL OpenAg Award for my demand-forecasting work.',
-    // The count line ("In 2026 I shipped …") is added from the content folder by tally() in src/lib/site.ts.
+    'I’m a forward deployed engineer with 5+ years in data science and enterprise AI.',
+    'I work with clients to turn business problems into AI solution architectures, and I take proofs of concept to production. I build AI agents, document processing, RAG and semantic search, and demand forecasting, on-prem and in the cloud.',
+    'The work spans banking and financial services, manufacturing, automotive, supply chain, crop protection and government.',
+    'At UPL I was a data scientist and technical lead on demand forecasting: 23,000 to 24,000 SKUs across 9 regions, with forecast accuracy up 30 to 35%. That project made me a winner at the UPL OpenAg Awards.',
+    'I also build small AI systems in public and measure where each one breaks.',
   ],
+
+  // The words on the home page's record card. Its note and rows are src/data/hero-note.json, one real run's output.
+  card: {
+    label: 'Field note',
+    heard: 'Heard',
+    missing: 'Not heard',
+    foot: 'Real output from one sample note, in a synthetic voice. One field was never said.',
+  },
+  // The research question in one line, for the home page.
+  questionShort: 'When does a model invent instead of saying it can’t tell?',
 
   experience: [
     {
@@ -26,7 +40,7 @@ export const profile = {
       when: '2026 — now',
       org: 'Kyndryl',
       title: 'Lead II, Forward Deployed Engineer',
-      place: 'Bengaluru (hybrid) · Jan 2026 – present',
+      place: 'Bengaluru (hybrid), Jan 2026 – present',
       line: 'I partner with clients to turn business problems into AI solution architectures, take on RFQs, proposals and consulting, and take proofs of concept to production across LLMs, agentic AI, RAG, document intelligence and MLOps.',
       short: 'Client problems into AI solution architectures; RFQs, proposals and consulting; proofs of concept to production.',
     },
@@ -35,7 +49,7 @@ export const profile = {
       when: '2022 — 2026',
       org: 'UPL',
       title: 'Data Scientist, Digital & Analytics CoE',
-      place: 'Bengaluru and Mumbai · Jan 2022 – Jan 2026',
+      place: 'Bengaluru and Mumbai, Jan 2022 – Jan 2026',
       line: 'Technical lead; I mentored a team of three data scientists and interns.',
     },
     {
@@ -43,7 +57,7 @@ export const profile = {
       when: '2021',
       org: 'Hindustan Petroleum Corporation Limited (HPCL)',
       title: 'Data Science Intern',
-      place: 'Mumbai · Jun – Aug 2021',
+      place: 'Mumbai, Jun – Aug 2021',
       line: 'A vector-space NLP model with semantic search in R, 88% accuracy, and a Shiny dashboard HR managers used to explore survey themes and form teams. I later extended it into my TISS dissertation.',
       short: 'NLP with semantic search in R (88% accuracy) and a Shiny dashboard for HR survey themes; extended into my TISS dissertation.',
     },
@@ -61,9 +75,10 @@ export const profile = {
   awards: [
     {
       when: '2024 — 25',
-      title: 'UPL OpenAg Awards · Winner',
+      title: 'UPL OpenAg Awards, Winner',
+      caption: 'UPL OpenAg Award 2024-2025. Winner.', // beside the photo
       line: 'The “Win win win” award in the Living the Values Awards, with a Certificate of Excellence signed by UPL’s Chairman & Group CEO, for my AI demand-forecasting project.',
-      image: { src: '/images/upl-openag-award-2025-640.jpg', full: '/images/upl-openag-award-2025.jpg', w: 640, h: 498, alt: 'UPL OpenAg Awards 2024–2025 trophy reading “Harsh Soni, Winner” beside a UPL Certificate of Excellence' },
+      image: { src: '/images/upl-openag-award-2025.jpg', w: 899, h: 1200, focus: '50% 67%', alt: 'UPL OpenAg Awards 2024–2025 trophy reading “Harsh Soni, Winner” beside a UPL Certificate of Excellence' },
     },
     {
       when: '2025',

@@ -14,8 +14,12 @@ number:
 limit: Every test used a synthetic voice (macOS `say`); it hasn’t been tested on a person on a real site.
 stack: [Gemini Flash-Lite, numpy, SQLite, FastAPI, React, Vite]
 repo: Harshsoni-anlt/fieldnote-voice
+home:
+  line: A spoken field note becomes a structured record.
+  fact: Every value links to the audio the model says it came from.
+hold: true
 featured: true
-media: { w: 1280, h: 800, small: true, alt: "FieldNote: the waveform of a spoken Hinglish note with each field marked where the model placed it, the transcript, and the structured record below it" }
+media: { w: 1280, h: 800, small: true, card: { src: "/demos/fieldnote-voice-wave.jpg", w: 690, h: 124, ground: "#09120F" }, alt: "FieldNote: the waveform of a spoken Hinglish note with each field marked where the model placed it, the transcript, and the structured record below it" }
 # Bench demo: the noise steps of the repo's sweep (scripts/robustness.py in the repo). Scores are the
 # lenient ones, from one draw of the noise; 20 dB got no answer in that run. The check line is the spread over 20
 # other draws, so no step asserts one verdict for a level. `level` only orders how much noise is drawn behind the quote.

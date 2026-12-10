@@ -1,27 +1,24 @@
 ---
-// The bench (the art direction, direction C): renders any system's `demo` block and knows nothing about
-// any particular system. Several systems → one tab each; one system → just its panel (a case study's fallback
-// figure). Without JS every step is a readable row: name → answer → check → number. With JS (Base.astro) one step
-// shows at a time, the stimulus takes that step's overrides, and the control moves between measured steps only.
-// A failing model read-out and a refusing check become solid blocks (modelLoud / checkLoud): that flip is the event.
+// Try it: renders any system's `demo` block and knows nothing about any particular system. Several systems → one
+// tab each; one → no tabs. Without JS every step is a readable row. With JS (Base.astro) one step shows at a time
+// and the control moves between measured steps only. A failing step is quiet: the thumb, a dot and one word take
+// the status tone; nothing is painted.
 import type { CollectionEntry } from 'astro:content'
-import { CHECK, STATUS_MEASURING, VERDICT, checkLoud, failRank, md, modelLoud } from '../lib/site'
+import { VERDICT, cap, md, modelLoud } from '../lib/site'
 
 interface Props { systems: CollectionEntry<'quests'>[]; level?: 2 | 3; link?: boolean }
-const { systems, level = 2, link = true } = Astro.props
+const { systems, level = 3, link = true } = Astro.props
 const H = `h${level}`
-type Demo = NonNullable<CollectionEntry<'quests'>['data']['demo']>
-type Step = Demo['steps'][number]
+type Step = NonNullable<CollectionEntry<'quests'>['data']['demo']>['steps'][number]
 const name = (s: Step) => s.name ?? s.label
 const split = (s: Step) => s.stimulus?.split
-// Per-step stimulus overrides travel as CSS custom properties: --f (image filter), --a (bar's left share), --lv (noise).
+// Per-step stimulus overrides travel as CSS custom properties: --f (image filter), --a (the bar's left share).
 const css = (s: Step) => [
   s.stimulus?.filter && `--f:${s.stimulus.filter}`,
   split(s) && `--a:${split(s)![0] / (split(s)![0] + split(s)![1])}`,
-  s.stimulus?.level !== undefined && `--lv:${s.stimulus.level}`,
 ].filter(Boolean).join(';')
-const verdict = (k?: string) => (k ? VERDICT[k as keyof typeof VERDICT] : undefined)
-const check = (k?: string) => (k ? CHECK[k as keyof typeof CHECK] : undefined)
+const word = (s: Step) => (modelLoud(s) ? cap(VERDICT[s.verdict as keyof typeof VERDICT][0]) : undefined)
+const plainText = (t: string) => t.replace(/`/g, '')
 ---
 <div class="bench">
   {systems.length > 1 && (
@@ -40,74 +37,94 @@ const check = (k?: string) => (k ? CHECK[k as keyof typeof CHECK] : undefined)
     const n = d.steps.length
     const s0 = d.steps[d.start]
     const st = d.stimulus
-    const range = d.control.kind === 'range'
-    const hint = d.hint ?? (range ? (failRank(d.steps) < 2 ? 'Drag until it breaks' : 'Drag to see') : 'Pick one and see')
-    const metric = d.steps.some(s => s.metric)
+    // What the live region reads out for a step.
+    const say = (s: Step) => [name(s), s.check ? `${d.labels.answer}: ${plainText(s.answer)}` : plainText(s.answer), word(s), s.check && `${d.labels.check}: ${plainText(s.check)}`, s.note].filter(Boolean).join('. ')
+    // A bar with no side labels is a funnel: one fine mark per unit of the first step's count, and each later
+    // step's count picked out among them, evenly spaced (the counts are the data; which marks is only a drawing).
+    // The control then carries each step's count, name and note, so every step reads without JS.
+    const marks = st.kind === 'bar' && !st.left
+    const counts = marks ? d.steps.map(s => split(s)![0]) : []
+    const level = Array.from({ length: counts[0] ?? 0 }, () => 0)
+    let pool = level.map((_, i) => i)
+    counts.slice(1).forEach((c, k) => {
+      pool = pool.filter((_, j) => Math.floor(((j + 1) * c) / pool.length) > Math.floor((j * c) / pool.length))
+      pool.forEach(i => (level[i] = k + 1))
+    })
+    const steps = (
+      <ol class="steps">
+        {d.steps.map((s, j) => (
+          <li class:list={{ on: j === d.start }} data-step data-label={name(s)} data-say={say(s)} data-css={css(s)} data-a={split(s)?.[0]} data-b={split(s)?.[1]} data-fail={modelLoud(s) ? '' : undefined}>
+            <p class="st-name">{name(s)}</p>
+            {s.check ? (
+              <dl class="ro">
+                <div><dt>{d.labels.answer}</dt><dd><span class="ans" set:html={md(s.answer)} />{word(s) && <> <span class="status">{word(s)}</span></>}</dd></div>
+                <div><dt>{d.labels.check}</dt><dd class="chk" set:html={md(s.check)} /></div>
+              </dl>
+            ) : (
+              <div class="ro-one"><p class="ans" set:html={md(s.answer)} />{s.note && <p class="tag">{s.note}</p>}</div>
+            )}
+          </li>
+        ))}
+      </ol>
+    )
     return (
-      <section class:list={['demo', `k-${st.kind}`, { on: i === 0 }]} id={`demo-${q.id}`} data-panel data-x aria-labelledby={`p-${q.id}`}>
-        <div class="demo-head">
-          <p class="demo-sys">{q.data.title} <span aria-hidden="true">·</span> {q.data.kicker}{q.data.status === 'measuring' && <> <span aria-hidden="true">·</span> <span class="demo-status">{STATUS_MEASURING}</span></>}</p>
+      <section class:list={['demo', { on: i === 0 }]} id={`demo-${q.id}`} data-panel data-x aria-labelledby={`p-${q.id}`}>
+        <div class="try-head">
           <H class="prompt" id={`p-${q.id}`}>{d.prompt}</H>
+          <p class="caption"><span set:html={md(d.sample)} />{link && <> <a href={`/work/${q.id}/`}><span class="link">How it was measured<span class="vh">: {q.data.title}</span></span></a></>}</p>
         </div>
-        <div class="stage" data-stage style={css(s0)}>
-          {st.kind === 'quote' && (
+        <div class:list={['panel', { 'k-marks': marks }]}>
+          {marks ? (
             <>
-              <p class="stim-k">{st.label}</p>
-              <div class="stim-quote">
-                {d.steps.some(s => s.stimulus?.level !== undefined) && <span class="stim-noise" aria-hidden="true"></span>}
-                <p class="stim-q">{st.text}</p>
+              <div class="marks" aria-hidden="true">{level.map(l => <i class:list={{ s: l > 0, m: l > 1 }}></i>)}</div>
+              <fieldset class="funnel">
+                <legend class="vh">{d.control.label}</legend>
+                {d.steps.map((s, j) => (
+                  <label class:list={{ on: j === d.start }} data-step data-label={name(s)} data-say={say(s)}>
+                    <input type="radio" name={`c-${q.id}`} checked={j === d.start} />
+                    <b class="ans">{split(s)![0]}</b><span>{s.label}</span><small>{s.note}</small>
+                  </label>
+                ))}
+              </fieldset>
+            </>
+          ) : (
+            <>
+              <div>
+                <div class="stage" data-stage style={css(s0)}>
+                  {st.kind === 'quote' && <p><span class="tag">{st.label}</span><q class="said">{st.text}</q></p>}
+                  {st.kind === 'image' && (
+                    <>
+                      <span class="frame sm"><img src={st.src} width={st.w} height={st.h} alt={st.alt} loading="lazy" decoding="async" /></span>
+                      {st.credit && <p class="tag" set:html={md(st.credit)} />}
+                    </>
+                  )}
+                  {st.kind === 'bar' && (
+                    <div aria-hidden="true">
+                      <p class="split"><span></span></p>
+                      <p class="split-k"><span><b data-s="a">{split(s0)![0]}</b> {st.left}</span><span><b data-s="b">{split(s0)![1]}</b> {st.right}</span></p>
+                    </div>
+                  )}
+                </div>
+                {d.control.kind === 'range' ? (
+                  <div class="ctl dial">
+                    <p class="ctl-head"><label for={`r-${q.id}`}>{d.control.label}</label>{d.control.high && <span aria-hidden="true">{d.control.high} →</span>}</p>
+                    <input id={`r-${q.id}`} type="range" min="0" max={n - 1} step="1" value={d.start} aria-valuetext={name(s0)} />
+                    <ol class="ticks" aria-hidden="true">{d.steps.map((s, j) => <li class:list={{ on: j === d.start }} data-tick>{s.label}</li>)}</ol>
+                  </div>
+                ) : (
+                  <fieldset class="ctl choice">
+                    <legend class="vh">{d.control.label}</legend>
+                    <div class="opts">
+                      {d.steps.map((s, j) => <label><input class="vh" type="radio" name={`c-${q.id}`} checked={j === d.start} /><span>{s.label}</span></label>)}
+                    </div>
+                  </fieldset>
+                )}
               </div>
+              {steps}
             </>
           )}
-          {st.kind === 'image' && <div class="stim-img"><img src={st.src} width={st.w} height={st.h} alt={st.alt} loading="lazy" decoding="async" /></div>}
-          {st.kind === 'bar' && (
-            <div class="stim-bar" aria-hidden="true">
-              <p class="split"><span></span><span></span></p>
-              <p class="split-k"><span><b data-s="a">{split(s0)![0]}</b> {st.left}</span><span><b data-s="b">{split(s0)![1]}</b> {st.right}</span></p>
-            </div>
-          )}
+          <p class="vh" aria-live="polite" data-out></p>
         </div>
-        <div class="gauge">
-          <p class="cond" data-s="label">{name(s0)}</p>
-          {metric && <p class="gauge-n" aria-hidden="true"><span>{d.labels.metric}</span> <mark data-s="metric">{s0.metric}</mark></p>}
-        </div>
-        {range ? (
-          <div class="ctl dial" style={`--n:${n};--s:${d.start}`}>
-            <p class="ctl-head"><label for={`r-${q.id}`}>{d.control.label}</label>{(d.control.low || d.control.high) && <span aria-hidden="true">{d.control.low && <>← {d.control.low}</>}{d.control.high && <> · {d.control.high} →</>}</span>}</p>
-            <div class="dial-row">
-              <input id={`r-${q.id}`} type="range" min="0" max={n - 1} step="1" value={d.start} aria-valuetext={name(s0)} style={`--p:${d.start / (n - 1)}`} />
-              <p class:list={['hint', { left: d.start / (n - 1) > 0.5 }]} aria-hidden="true">{hint}</p>
-            </div>
-            <ol class="ticks" aria-hidden="true">{d.steps.map((s, j) => <li class:list={{ on: j === d.start }} data-tick>{s.label}</li>)}</ol>
-          </div>
-        ) : (
-          <fieldset class="ctl choice" style={`--n:${n}`}>
-            <legend>{d.control.label} <span class="hint" aria-hidden="true">{hint}</span></legend>
-            <div class="opts">
-              {d.steps.map((s, j) => <label><input class="vh" type="radio" name={`c-${q.id}`} checked={j === d.start} /><span>{s.label}</span></label>)}
-            </div>
-          </fieldset>
-        )}
-        <ol class="steps" aria-live="polite">
-          {d.steps.map((s, j) => {
-            const v = verdict(s.verdict), c = check(s.checkVerdict)
-            return (
-              <li class:list={{ on: j === d.start }} data-step data-label={name(s)} data-css={css(s)} data-a={split(s)?.[0]} data-b={split(s)?.[1]} data-metric={s.metric} data-fail={modelLoud(s) ? '' : undefined}>
-                <p class="st-name">{name(s)}</p>
-                <dl class="ro">
-                  <div class="ro-a" data-tone={v?.[1]} data-loud={modelLoud(s) ? '' : undefined}><dt>{d.labels.answer}</dt><dd>{v && <b class="vd">{v[0]}</b>}<span class="ans" set:html={md(s.answer)} /></dd></div>
-                  <div class="ro-c" data-tone={c?.[1]} data-loud={checkLoud(s) ? '' : undefined}><dt>{d.labels.check}</dt><dd>{c && <b class="vd">{c[0]}</b>}<span class="chk" set:html={md(s.check)} /></dd></div>
-                  {s.metric && <div class="ro-m"><dt>{d.labels.metric}</dt><dd><mark>{s.metric}</mark></dd></div>}
-                </dl>
-              </li>
-            )
-          })}
-        </ol>
-        <p class="demo-cap">
-          <span class="ev-n" set:html={md(d.sample)} /> <span class="limit"><b>Limit:</b> <span set:html={md(d.limit)} /></span>
-          {link && <a href={`/work/${q.id}/`}>{q.data.title}: case study <span aria-hidden="true">→</span></a>}
-          {st.kind === 'image' && st.credit && <span class="credit" set:html={md(st.credit)} />}
-        </p>
       </section>
     )
   })}

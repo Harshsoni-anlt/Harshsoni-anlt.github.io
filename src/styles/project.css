@@ -1,0 +1,17 @@
+/* The project page (src/pages/work/[slug].astro). Tokens and shared classes come from site.css and the look;
+   this file adds only what that page alone needs. */
+.pj-head { align-items: center; }
+.pj-say { display: grid; gap: 16px; align-content: start; }
+.pj-fact { max-width: 44ch; text-wrap: balance; }
+.pj-lead { font-size: var(--step-2); line-height: 1.5; }
+.pj-shot { display: grid; gap: 10px; min-width: 0; }
+.pj-shot video { width: 100%; height: auto; }
+.pj-shot figcaption { font-size: var(--tiny); color: var(--muted); }
+.cs-sec > .pj-shot { max-width: 46rem; }
+.pj-win { width: 100%; border-collapse: collapse; font-size: 15px; }
+.pj-win th, .pj-win td { padding: 10px 16px 10px 0; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line-soft); font-weight: 400; }
+.pj-win thead th, .pj-win tbody th { font-size: var(--tiny); color: var(--muted); }
+.pj-win td:last-child { white-space: nowrap; font-variant-numeric: tabular-nums; }
+@media (min-width: 60rem) {
+  .pj-head:has(.card-wrap, .pj-shot) { grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); column-gap: clamp(40px, 6vw, 88px); }
+}

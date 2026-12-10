@@ -2,11 +2,11 @@
 import Base from '../layouts/Base.astro'
 import { profile } from '../data/profile'
 ---
-<Base title={`Not found · ${profile.name}`} description="This page doesn’t exist.">
+<Base title={`Not found, ${profile.name}`} description="This page doesn’t exist.">
   <main id="content" class="wrap plain-page">
     <p class="kicker">404</p>
     <h1>This page doesn’t exist.</h1>
-    <p class="nf">Try <a href="/">the home page</a>, <a href="/notes/">the notes</a>, <a href="/research/">the research question</a> or <a href="/about/">career and awards</a>, or email <a href={`mailto:${profile.email}`}>{profile.email}</a>.</p>
+    <p class="nf">Try <a href="/">the home page</a>, <a href="/notes/">the notes</a>, <a href="/research/">the research question</a> or <a href="/work/">the work</a>, or email <a href={`mailto:${profile.email}`}>{profile.email}</a>.</p>
   </main>
 </Base>
 

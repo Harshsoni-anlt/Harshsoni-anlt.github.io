@@ -3,7 +3,7 @@ import { getCollection, getEntry, render, type CollectionEntry } from 'astro:con
 import Base from '../../layouts/Base.astro'
 import { profile } from '../../data/profile'
 import { openQuestions } from '../../data/research'
-import { NOTE_TYPE, fmtDate, iso, plain, sortNotes } from '../../lib/site'
+import { NOTE_TYPE, fmtDate, iso, onHold, plain, sortNotes } from '../../lib/site'
 
 export async function getStaticPaths() {
   const notes = sortNotes(await getCollection('notes'))
@@ -14,14 +14,16 @@ const d = n.data
 const { Content } = await render(n)
 const sys = d.system ? await getEntry('quests', d.system) : undefined
 if (d.system && !sys) throw new Error(`Note ${n.id}: no system ${d.system}`)
-const q = d.question ? openQuestions.find(o => o.id === d.question) : undefined
-if (d.question && !q) throw new Error(`Note ${n.id}: no open question ${d.question}`)
+const found = d.question ? openQuestions.find(o => o.id === d.question) : undefined
+if (d.question && !found) throw new Error(`Note ${n.id}: no open question ${d.question}`)
+// A question that carries a figure on hold is not on /research/ for now, so there is nothing to link to.
+const q = found && !onHold(found.q, found.why, found.answer) ? found : undefined
 ---
-<Base title={`${d.title} · ${profile.name}`} description={plain(d.summary)}>
+<Base title={`${d.title}, by ${profile.name}`} description={plain(d.summary)}>
   <main id="content" class="wrap">
     <article class="note">
       <header class="cs-head">
-        <p class="kicker">Note</p>
+        <p class="kicker"><a href="/notes/">Notes</a></p>
         <h1>{d.title}</h1>
         <dl class="note-meta">
           <div><dt>Work</dt><dd><time datetime={iso(d.workDate)}>{fmtDate(d.workDate)}</time></dd></div>

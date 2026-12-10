@@ -15,8 +15,12 @@ number:
 limit: There is no OCR in this stack. Scanned PDFs don’t extract, and the app says so instead of reporting success.
 stack: [LangGraph, MCP, Groq or Ollama, ChromaDB, SQLite, FastAPI, React]
 repo: Harshsoni-anlt/warehouseops-ai
+home:
+  line: Upload your CSVs and ask about your warehouse.
+  fact: Stock figures come from your SQL rows.
+hold: true
 featured: true
-media: { w: 1280, h: 670, small: true, alt: "WarehouseOps AI: the assistant answering which items are below reorder point, from the inventory agent, with the source data one click away" }
+media: { w: 1280, h: 670, small: true, card: { src: "/demos/warehouseops-ai-answer.jpg", w: 552, h: 164, ground: "#FEFEFE" }, alt: "WarehouseOps AI: the assistant answering which items are below reorder point, from the inventory agent, with the source data one click away" }
 problem: Most AI demos die the moment they meet a customer’s data. A warehouse team needs inventory, equipment, safety and forecasting answers that come from its own records, not from what a model guesses.
 measured:
   - This was the first project, built before I started measuring first. The intent router matched keywords as substrings, so “Acme Steel Bolts” matched `bol` (bill of lading) and stock questions were answered by the document agent. I replaced it with whole-word weighted scoring, and 29 routing tests pin it, 4 of them the substring traps.

@@ -1,0 +1,43 @@
+{
+  "transcript": "Loading dock two, East side. The roller door is jammed halfway and will not close. High severity. The dock is open to the rain and the floor is getting wet. Reference number MD4731.",
+  "audio_seconds": 12.83,
+  "fields": [
+    {
+      "label": "Location",
+      "value": "Loading dock two, East side",
+      "start_s": 0.0,
+      "end_s": 5.0,
+      "heard": true
+    },
+    {
+      "label": "What is wrong",
+      "value": "The roller door is jammed halfway and will not close",
+      "start_s": 5.0,
+      "end_s": 5.5,
+      "heard": true
+    },
+    {
+      "label": "Severity",
+      "value": "high",
+      "start_s": 5.5,
+      "end_s": 6.5,
+      "heard": true
+    },
+    {
+      "label": "Reference",
+      "value": "MD4731",
+      "start_s": 10.0,
+      "end_s": 13.0,
+      "heard": true
+    },
+    {
+      "label": "Reported by",
+      "value": "",
+      "start_s": 0.0,
+      "end_s": 0.0,
+      "heard": false
+    }
+  ],
+  "rerun": "python scripts/sample_record.py",
+  "source_repo": "github.com/Harshsoni-anlt/fieldnote-voice"
+}

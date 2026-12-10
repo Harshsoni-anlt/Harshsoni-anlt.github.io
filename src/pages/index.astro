@@ -1,162 +1,77 @@
 ---
-// A front page fed by content (the art direction, direction C). Nothing below names a system: the bench
-// takes every featured system with a `demo` (where the model fails first, then where only the check refuses, then
-// the rest; newest first within each), the gallery the newest four shipped and featured systems, the findings the
-// newest four, and every count comes from the content folders.
+// The home page is generated from the `quests` folder. Nothing below names a system or types a count: the first
+// screen's card is data (src/data/hero-note.json), Work is one card per system (the newest shipped one with a
+// screenshot featured, the rest in their `order`), Research is the newest notes,
+// and Try it takes every featured system whose demo may be shown (where the model fails first, then newest).
 import { getCollection } from 'astro:content'
 import Base from '../layouts/Base.astro'
+import HeroCard from '../components/HeroCard.astro'
 import Bench from '../components/Bench.astro'
-import Finding from '../components/Finding.astro'
 import Tile from '../components/Tile.astro'
 import { profile } from '../data/profile'
-import { findings, openQuestions } from '../data/research'
-import { NAV, NOTE_TYPE, byDate, cap, failRank, fmtDate, iso, md, sortNotes, sortNow, sortQuests, tally, word } from '../lib/site'
+import { benchable, byDate, failRank, fmtDate, iso, onHold, sortNotes, sortQuests } from '../lib/site'
 
 const quests = sortQuests(await getCollection('quests'))
-const notes = sortNotes(await getCollection('notes'))
-const [now] = sortNow(await getCollection('now'))
-const { shipped, measuring } = tally(quests)
-const featured = quests.filter(q => q.data.featured)
-const bench = byDate(featured.filter(q => q.data.demo)).sort((a, b) => failRank(a.data.demo!.steps) - failRank(b.data.demo!.steps))
-const gallery = byDate(featured.filter(q => q.data.status === 'shipped')).slice(0, 4)
-// Findings carry no date of their own: each is as new as the work in its note.
-const workDate = Object.fromEntries(notes.map(n => [n.id, +n.data.workDate]))
-const latest = [...findings].sort((a, b) => (workDate[b.note] ?? 0) - (workDate[a.note] ?? 0)).slice(0, 4)
-const question = profile.question[0].toLowerCase() + profile.question.slice(1)
-const [nextLabel, ...nextRest] = profile.next.split(': ')
-
-// Six rules, each linked to where it was tested (the content inventory §2).
-const rules = [
-  { rule: 'Every answer cites its evidence.', proof: 'A video answer points at the frame it came from', href: '/work/video-incident-intel/' },
-  { rule: 'Refuse rather than invent.', proof: 'FieldNote checks the noise first and refuses what it scores unusable', href: '/notes/2026-08-09-noise-invents/' },
-  { rule: 'Measure the risk before writing product code.', proof: 'Since the third project: Listing Lens was tested on three photos first', href: '/notes/2026-08-11-blur-not-darkness/' },
-  { rule: 'The customer’s data, not the demo’s.', proof: 'WarehouseOps answers from your own CSVs', href: '/work/warehouseops-ai/' },
-  { rule: 'State the limit next to the number.', proof: 'The video saving, split into what follows from the frame rate and what depends on the footage', href: '/notes/2026-08-01-sampling-vs-filter/' },
-  { rule: 'Correct output that reads as failure is still a bug. Watch someone else use it.', proof: 'An empty frame answered “no”', href: '/notes/2026-08-01-absence-needs-an-answer/' },
-]
-// Hand-drawn marks: a rising stroke, an underline with a tick, a wave. Wave length scales with the word.
-const wave = 'M1 5' + Array.from({ length: 12 }, (_, i) => ` Q${(1 + i * 8.17 + 4.08).toFixed(2)} ${i % 2 ? 8.6 : 1.4} ${(1 + (i + 1) * 8.17).toFixed(2)} 5`).join('')
+// The headline, with its key phrase in the display face's italic.
+// Work: the newest shipped system with a screenshot is featured; the rest follow in their `order`.
+const featured = byDate(quests).find(q => q.data.status === 'shipped' && q.data.media)
+const work = featured ? [featured, ...quests.filter(q => q !== featured)] : quests
+// Research: the three newest notes whose title neither leads with a number nor quotes a figure on hold.
+const notes = sortNotes(await getCollection('notes')).filter(n => !onHold(n.data.title) && !/^\W*\d/.test(n.data.title)).slice(0, 3)
+const bench = byDate(quests.filter(q => q.data.featured && benchable(q))).sort((a, b) => failRank(a.data.demo!.steps) - failRank(b.data.demo!.steps))
+const award = profile.awards.find(a => 'image' in a)
+// The first screen's right half: one portrait of him, then Now (the newest system, the newest note).
+const building = byDate(quests)[0]
 ---
-<Base title={`${profile.name} — Forward Deployed Engineer (AI)`} description={profile.description} home>
-  <header class="wrap mast">
-    <p class="who"><span class="name">{profile.name}</span> <span class="role">{profile.role.replace(' at ', ' · ')}</span></p>
-    <div class="mast-links">
-      <nav aria-label="Sections">
-        <ul class="site-nav">{NAV.map(([label, href]) => <li><a href={href}>{label}</a></li>)}</ul>
-      </nav>
-      <nav aria-label="Profile links">
-        <ul class="links">
-          <li><a href={profile.resume}>Résumé</a></li>
-          <li><a href={`mailto:${profile.email}`}>Email</a></li>
-          <li><a href={profile.linkedin}>LinkedIn <span aria-hidden="true">↗</span></a></li>
-          <li><a href={profile.github}>GitHub <span aria-hidden="true">↗</span></a></li>
-        </ul>
-      </nav>
-    </div>
-  </header>
+<Base title={`${profile.name}, ${profile.role}`} description={profile.description}>
+  <main id="content" class="wrap">
+    <header class="hero">
+      <div>
+        <h1>{profile.name}</h1>
+        <p class="role">{profile.role}, {profile.location}</p>
+        <p class="lede" set:html={profile.statementLines.join(' ').replace(/\*(.+?)\*/g, '<span class="key">$1</span>')} />
+        <p class="links"><a href="/work/"><span class="link">See the work</span></a><a href={profile.github}>GitHub</a><a href={profile.linkedin}>LinkedIn</a><a href={`mailto:${profile.email}`}>Email</a></p>
+      </div>
+      <aside class="hero-aside" aria-labelledby="l-now">
+        <picture class="portrait"><source srcset="/images/portrait.webp" type="image/webp" /><img src="/images/portrait.jpg" width="1000" height="1250" alt="Harsh Soni, smiling, in a navy blazer and white shirt, outdoors" decoding="async" fetchpriority="high" /></picture>
+        <h2 class="label" id="l-now"><a href="/now/">Now</a></h2>
+        <dl class="aside-list">
+          {building && <div><dt>Building</dt><dd><a href={`/work/${building.id}/`}>{building.data.title}</a></dd></div>}
+          {notes[0] && <div><dt>Latest note</dt><dd><a href={`/notes/${notes[0].id}/`}>{notes[0].data.title}</a></dd></div>}
+        </dl>
+      </aside>
+    </header>
 
-  <main id="content">
-    <section class="wrap cover" aria-labelledby="statement">
-      <h1 id="statement">I make AI work inside real businesses, and <span class="mk" style="--i:0">build it<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M1.5 6.8C30 6 62 4.6 98.5 3" /></svg></span> to <span class="mk" style="--i:1">say<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d="M3 4.5C30 6.5 62 7 86 6.2L97 1.8" /></svg></span> when it <span class="mk" style="--i:2">doesn’t know<svg viewBox="0 0 100 10" preserveAspectRatio="none" aria-hidden="true"><path d={wave} /></svg></span>.</h1>
-      <Bench systems={bench} />
+    <section class="sec" id="work" aria-labelledby="l-work">
+      <h2 class="label" id="l-work">Work</h2>
+      <div class="work-lead"><HeroCard /></div>
+      <ol class="work">{work.map(q => <Tile q={q} featured={q === featured} />)}</ol>
     </section>
 
-    <section class="band b-accent q-band" aria-label="The question">
-      <div class="wrap">
-        <p class="q"><span class="q-label">The question under all of it:</span> <span class="q-text">{question}</span></p>
-        <p class="tests">{cap(word(shipped))} shipped systems and {word(measuring)} {measuring === 1 ? 'measurement' : 'measurements'} so far, each a small test of it.</p>
-      </div>
+    <section class="sec alt" id="research" aria-labelledby="l-res">
+      <h2 class="label" id="l-res">Research</h2>
+      <p class="question">{profile.questionShort}</p>
+      <ol class="notes">
+        {notes.map(n => <li><a href={`/notes/${n.id}/`}><time datetime={iso(n.data.workDate)}>{fmtDate(n.data.workDate)}</time><span>{n.data.title}</span></a></li>)}
+      </ol>
+      <p class="more"><a href="/notes/"><span class="link">All notes</span></a><a href="/research/"><span class="link">Research</span></a></p>
     </section>
 
-    <section class="band b-inv work-band" id="work" aria-labelledby="h-work">
-      <div class="wrap">
-        <h2 id="h-work" class="band-h">Work</h2>
-        <ol class="gallery">{gallery.map(q => <Tile q={q} />)}</ol>
-        <p class="more"><a href="/work/">All work ({quests.length}) <span aria-hidden="true">→</span></a></p>
-      </div>
-    </section>
+    {bench.length > 0 && (
+      <section class="sec" id="try" aria-labelledby="l-try">
+        <h2 class="vh" id="l-try">Try it</h2>
+        <Bench systems={bench} />
+      </section>
+    )}
 
-    <section class="band find-band" id="findings" aria-labelledby="h-findings">
-      <div class="wrap">
-        <h2 id="h-findings" class="band-h">What I’ve found so far</h2>
-        <div class="ledger">{latest.map(f => <Finding f={f} tile />)}</div>
-        <p class="more"><a href="/research/#measured">All findings ({findings.length}) <span aria-hidden="true">→</span></a></p>
-      </div>
-    </section>
-
-    <div class="band b-inv think-band">
-      <div class="wrap">
-        <section class="now" id="now" aria-labelledby="h-now">
-          <h2 id="h-now"><a href="/now/">Now</a> <span aria-hidden="true">·</span> <time datetime={iso(now.data.date)}>{fmtDate(now.data.date)}</time></h2>
-          <dl class="now-lines">
-            <div><dt>Measuring</dt><dd set:html={md(now.data.measuring)} /></div>
-          </dl>
-          <details class="now-more">
-            <summary>Next and reading</summary>
-            <dl class="now-lines">
-              <div><dt>Next</dt><dd set:html={md(now.data.next)} /></div>
-              <div><dt>Reading</dt><dd set:html={md(now.data.reading)} /></div>
-            </dl>
-          </details>
-        </section>
-        <div class="think">
-          <section id="open" aria-labelledby="h-open">
-            <h2 id="h-open">Open questions</h2>
-            <ol class="oqs">
-              {openQuestions.slice(0, 3).map((o, i) => (
-                <li>
-                  <p class="oq-meta"><span class="qn">Q{i + 1}</span><span class="st">{o.status}</span><time datetime={o.raised}>{fmtDate(new Date(o.raised))}</time></p>
-                  <h3><a href={`/research/#${o.id}`}>{o.q}</a></h3>
-                </li>
-              ))}
-            </ol>
-            <p class="more"><a href="/research/#open">All open questions ({openQuestions.length}) <span aria-hidden="true">→</span></a></p>
-          </section>
-          <section id="notes" aria-labelledby="h-notes">
-            <h2 id="h-notes">Latest notes</h2>
-            <ol class="dated note-list">
-              {notes.slice(0, 5).map(n => (
-                <li><a href={`/notes/${n.id}/`}>
-                  <time class="d" datetime={iso(n.data.workDate)}>{fmtDate(n.data.workDate)}</time>
-                  <span><span class="r-kind">{NOTE_TYPE[n.data.type]}</span> <span class="t">{n.data.title}</span></span>
-                </a></li>
-              ))}
-            </ol>
-            <p class="more"><a href="/notes/">All notes ({notes.length}) <span aria-hidden="true">→</span></a> <a href="/notes/rss.xml">RSS</a></p>
-          </section>
-        </div>
-      </div>
-    </div>
-
-    <section class="band method-band" id="method" aria-labelledby="h-method">
-      <div class="wrap">
-        <h2 id="h-method" class="band-h">How I work</h2>
-        <ol class="rules">
-          {rules.map((r, i) => (
-            <li><span class="n" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span><p class="rule">{r.rule}</p><a href={r.href}>{r.proof}</a></li>
-          ))}
-        </ol>
-        <p class="rules-foot">All of it runs on a laptop, on free tiers. That doesn’t mean offline: the systems that call Gemini need a free API key.</p>
-      </div>
-    </section>
+    {award && 'image' in award && (
+      <section class="sec" id="recognition" aria-labelledby="l-rec">
+        <h2 class="vh" id="l-rec">Recognition</h2>
+        <figure class="award">
+          <span class="frame sm"><span class="clip toned" style={`--o:${award.image.focus}`}><img src={award.image.src} width={award.image.w} height={award.image.h} alt={award.image.alt} loading="lazy" decoding="async" /></span></span>
+          <figcaption class="what">{award.caption}</figcaption>
+        </figure>
+      </section>
+    )}
   </main>
-
-  <footer class="band b-accent close" id="contact" aria-labelledby="h-contact">
-    <div class="wrap">
-      <h2 id="h-contact" class="label">Contact</h2>
-      <p class="say">If you’ve measured this on real data, I’d like to compare notes.</p>
-      <a class="mail" href={`mailto:${profile.email}`}>{profile.email}</a>
-      <p class="career-line">Kyndryl, Forward Deployed Engineer (2026–) · UPL, Data Scientist (2022–26) · TISS, Master of Analytics</p>
-      <p class="next">{nextLabel}: {nextRest.join(': ')}</p>
-      <nav aria-label="Career and elsewhere">
-        <ul class="links">
-          <li><a href="/about/">Career and awards</a></li>
-          <li><a href={profile.resume}>Résumé</a></li>
-          <li><a href={profile.linkedin}>LinkedIn <span aria-hidden="true">↗</span></a></li>
-          <li><a href={profile.github}>GitHub <span aria-hidden="true">↗</span></a></li>
-        </ul>
-      </nav>
-      <p class="foot-line">{profile.footer}</p>
-    </div>
-  </footer>
 </Base>

@@ -12,6 +12,11 @@ number:
   what: of messages answered locally at 0.8 confidence, 96.1% of them with both calls right (fraud flag and team). Combined 0.897, against 0.877 all-cloud.
   n: 300 Banking77 messages, one dataset.
 limit: "The 0.8 threshold was picked on the same 300 messages, and the 2-point gap is 6 messages: parity, with 68% of messages never sent to the cloud, not a win."
+home:
+  kind: "Measured, not built"
+  line: A small local model takes the routine bank support messages.
+  fact: The ones it is unsure of go to a cloud model.
+hold: true
 featured: true
 # Bench demo: the eight measured thresholds in src/components/fig/DecisionGate.astro (results/comparison_cloud_flashlite.json
 # → "gate", n = 300, cloud-only 0.877). Counts are the figure's own rounding: kept = round(share × 300), right = round(acc × kept).

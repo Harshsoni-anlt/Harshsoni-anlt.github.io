@@ -4,37 +4,44 @@ import Base from '../layouts/Base.astro'
 import Finding from '../components/Finding.astro'
 import { profile } from '../data/profile'
 import { research, KIND, KIND_NOTE, findings, openQuestions, wrongIf, reading, why } from '../data/research'
-import { fmtDate, md, sortNotes } from '../lib/site'
+import { fmtDate, md, onHold, sortNotes } from '../lib/site'
 
 const notes = sortNotes(await getCollection('notes'))
+// While a system is on hold its measured finding is left out, and so is any line that carries a held figure.
+const held = new Set((await getCollection('quests')).filter(q => q.data.hold).map(q => q.id))
+const shown = {
+  findings: findings.filter(f => !(f.kind === 'measured' && held.has(f.system)) && !onHold(f.num, f.what, f.claim, f.limit)),
+  why: why.filter(p => !onHold(p)),
+  open: openQuestions.filter(o => !onHold(o.q, o.why, o.answer)),
+  wrongIf: wrongIf.filter(w => !onHold(w)),
+  areas: research.map(a => ({ ...a, items: a.items.filter(it => !onHold(it.claim, it.num, it.how, it.limit)) })).filter(a => a.items.length),
+}
 const slug = (s: string) => s.replace(/\W+/g, '-').toLowerCase()
 ---
-<Base title={`Research: one question I keep testing · ${profile.name}`} description={`${profile.question} What I’ve measured against it, what’s open, what would show it wrong, and everything I’ve studied by area.`}>
+<Base title={`Research: one question I keep testing, by ${profile.name}`} description={`${profile.question} What I’ve measured against it, what’s open, what would show it wrong, and everything I’ve studied by area.`}>
   <main id="content">
-    <header class="band b-accent r-head">
-      <div class="wrap cs-head">
-        <p class="kicker">Research</p>
-        <h1 class="q-title">{profile.question}</h1>
-        <p class="s-ask">One question I keep testing. Each system stands alone; what they share is the question.</p>
-      </div>
-    </header>
     <div class="wrap">
+    <header class="cs-head">
+      <p class="kicker">Research</p>
+      <h1 class="q-title">{profile.question}</h1>
+      <p class="s-ask">One question I keep testing. Each system stands alone; what they share is the question.</p>
+    </header>
 
     <section class="cs-sec" id="why" aria-labelledby="h-why">
       <h2 id="h-why">Why this question</h2>
-      <div class="prose">{why.map(p => <p>{p}</p>)}</div>
+      <div class="prose">{shown.why.map(p => <p>{p}</p>)}</div>
     </section>
 
     <section class="cs-sec" id="measured" aria-labelledby="h-measured">
       <h2 id="h-measured">What has been measured</h2>
-      <div>{findings.map(f => <Finding f={f} />)}</div>
+      <div>{shown.findings.map(f => <Finding f={f} />)}</div>
     </section>
 
     <section class="cs-sec" id="open" aria-labelledby="h-open">
       <h2 id="h-open">What is open</h2>
       <ol class="dated">
-        {openQuestions.map(o => {
-          const touching = notes.filter(n => n.data.question === o.id)
+        {shown.open.map(o => {
+          const touching = notes.filter(n => n.data.question === o.id && !onHold(n.data.title))
           return (
             <li id={o.id}>
               <p class="d"><time datetime={o.raised}>{fmtDate(new Date(o.raised))}</time><span class="st">{o.status}</span></p>
@@ -42,7 +49,7 @@ const slug = (s: string) => s.replace(/\W+/g, '-').toLowerCase()
                 <h3>{o.q}</h3>
                 <p class="muted">{o.why}</p>
                 <p><b>What would answer it:</b> {o.answer}</p>
-                {touching.length > 0 && <p class="oq-notes">Notes: {touching.map((n, i) => <>{i > 0 && ' · '}<a href={`/notes/${n.id}/`}>{n.data.title}</a></>)}</p>}
+                {touching.length > 0 && <p class="oq-notes">Notes: {touching.map((n, i) => <>{i > 0 && ', '}<a href={`/notes/${n.id}/`}>{n.data.title}</a></>)}</p>}
               </div>
             </li>
           )
@@ -52,7 +59,7 @@ const slug = (s: string) => s.replace(/\W+/g, '-').toLowerCase()
 
     <section class="cs-sec" id="wrong" aria-labelledby="h-wrong">
       <h2 id="h-wrong">What would show it wrong</h2>
-      <div class="prose"><ul>{wrongIf.map(w => <li>{w}</li>)}</ul></div>
+      <div class="prose"><ul>{shown.wrongIf.map(w => <li>{w}</li>)}</ul></div>
     </section>
 
     <section class="cs-sec" id="reading" aria-labelledby="h-reading">
@@ -72,7 +79,7 @@ const slug = (s: string) => s.replace(/\W+/g, '-').toLowerCase()
         </dl>
       </div>
     </section>
-    {research.map(a => (
+    {shown.areas.map(a => (
       <section class="area" aria-labelledby={`a-${slug(a.area)}`}>
         <div>
           <h3 id={`a-${slug(a.area)}`}>{a.area}</h3>

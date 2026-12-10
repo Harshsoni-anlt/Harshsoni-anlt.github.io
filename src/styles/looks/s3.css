@@ -1,0 +1,80 @@
+/* Look s3: a record sheet read at a bench. Dark ink first, with a cool drafting-paper light theme; a journal serif
+   for headings (STIX Two Text) over Hanken Grotesk; one muted brass accent; a mauve, drawn as a hollow ring, kept
+   for a field that was not heard. Sheets have 3px corners, screenshots 8px, and nothing glows.
+   A look file holds tokens only: fonts, colours for both themes, radius, shadow, label style. Layout is in site.css.
+   scripts/contrast.mjs reads the two colour blocks below. */
+@import '@fontsource/stix-two-text/latin-400.css';
+@import '@fontsource/stix-two-text/latin-400-italic.css';
+@import '@fontsource/stix-two-text/latin-500.css';
+@import '@fontsource-variable/hanken-grotesk/wght.css';
+
+:root {
+  color-scheme: dark;
+  --bg: #121419;
+  --alt: #15181E;
+  --surface: #191C23;
+  --mat: #20242C;
+  --line: #302F2D;
+  --line-soft: #24252A;
+  --frame-line: #3D3C39;
+  --tick: #3A3C43;
+  --text: #EAE5DA;
+  --muted: #A39E93;
+  --accent: #C6AE82;
+  --status: #F28BC8;
+  --glow: transparent;
+  --shadow: 0 28px 56px -36px rgba(0, 0, 0, .75);
+  --dim: .9;
+}
+@media (prefers-color-scheme: light) {
+  :root {
+    color-scheme: light;
+    --bg: #EDEFF2;
+    --alt: #E6E9ED;
+    --surface: #F7F8FA;
+    --mat: #FAFBFC;
+    --line: #CDD2D9;
+    --line-soft: #DCE0E5;
+    --frame-line: #CDD2D9;
+    --tick: #C6CCD4;
+    --text: #14171D;
+    --muted: #596068;
+    --accent: #6B5220;
+    --status: #8C3567;
+    --glow: transparent;
+    --shadow: 0 10px 22px -16px rgba(20, 23, 29, .35);
+    --dim: 1;
+  }
+}
+
+:root {
+  --display: 'STIX Two Text', Georgia, serif;
+  --sans: 'Hanken Grotesk Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --w-display: 400;
+  --w-name: 400;
+  --ls-display: -.008em;
+  --ls-h1: -.012em;
+  --fs-body: 16px;
+  --fs-h1: clamp(36px, 4.4vw, 64px);
+  --h1-fit: 11.7cqi; /* longest headline line in this face, plus 2% */
+  --fs-name: 25px;
+  --fs-prompt: clamp(28px, 2.3vw, 33px);
+  --fs-quote: 18.5px;
+  --quote-style: italic;
+  --fs-mark: 20px;
+  --w-mark: 500;
+  --label-font: 500 15px/1.4 var(--sans);
+  --label-color: var(--text);
+  --headline-accent: normal;
+  --label-caps: normal;
+  --label-ls: 0;
+  --label-rule: 0px;
+  --label-gap: 0px;
+  --fs-note: 18.5px;
+  --status-fill: transparent;
+  --radius: 8px;
+  --radius-sheet: 3px;
+  --radius-in: 3px;
+  --frame-pad: 10px;
+  --frame-pad-sm: 6px;
+}

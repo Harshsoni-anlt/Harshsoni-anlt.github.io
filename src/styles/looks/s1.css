@@ -1,0 +1,78 @@
+/* Look s1: an inspection record. Cool grey-green paper, one engineering serif throughout (IBM Plex Serif), a
+   gauge-blue accent, and a violet kept for a field that was absent. Light is the default; dark follows the system
+   setting. Tokens only (see s3.css). The soft-line and tick colours were chosen here between ground and line. */
+@import '@fontsource/ibm-plex-serif/latin-300.css';
+@import '@fontsource/ibm-plex-serif/latin-400.css';
+@import '@fontsource/ibm-plex-serif/latin-500.css'; /* strong and b are 500 in site.css */
+@import '@fontsource/ibm-plex-serif/latin-300-italic.css';
+
+:root {
+  color-scheme: light;
+  --bg: #F2F4F1;
+  --alt: #ECEFEB;
+  --surface: #FBFCFA;
+  --mat: #E6EAE6;
+  --line: #D3D8D3;
+  --line-soft: #DEE2DE;
+  --frame-line: #C7CEC8;
+  --tick: #CFD5CF;
+  --text: #171B1D;
+  --muted: #566063;
+  --accent: #1F4C63;
+  --status: #5A3A96;
+  --glow: rgba(128, 150, 160, .26);
+  --shadow: 0 1px 2px rgba(20, 30, 35, .05), 0 18px 40px -24px rgba(20, 30, 35, .24);
+  --dim: 1;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #121517;
+    --alt: #161A1C;
+    --surface: #1A1E21;
+    --mat: #1A1E20;
+    --line: #2A3033;
+    --line-soft: #202528;
+    --frame-line: #3F474A;
+    --tick: #30373A;
+    --text: #E4E8E6;
+    --muted: #9AA3A4;
+    --accent: #9CC3D6;
+    --status: #BDA6F0;
+    --glow: rgba(110, 150, 170, .12);
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 18px 40px -24px rgba(0, 0, 0, .7);
+    --dim: .9;
+  }
+}
+
+:root {
+  --display: 'IBM Plex Serif', Georgia, serif;
+  --sans: 'IBM Plex Serif', Georgia, serif;
+  --w-display: 300;
+  --w-name: 400;
+  --ls-display: -.022em;
+  --ls-h1: -.028em;
+  --fs-body: 16px;
+  --fs-h1: clamp(38px, 4.6vw, 66px);
+  --h1-fit: 11.4cqi; /* longest headline line in this face, plus 2% */
+  --fs-name: 23px;
+  --fs-prompt: clamp(25px, 2vw, 29px);
+  --fs-quote: 18.5px;
+  --quote-style: italic;
+  --fs-mark: 19px;
+  --w-mark: 400;
+  --label-font: 400 15px/1.7 var(--sans);
+  --label-color: var(--muted);
+  --headline-accent: normal;
+  --label-caps: normal;
+  --label-ls: 0;
+  --label-rule: 0px;
+  --label-gap: 0px;
+  --fs-note: 18.5px;
+  --status-fill: var(--status);
+  --radius: 6px;
+  --radius-sheet: 8px;
+  --radius-in: 2px;
+  --frame-pad: 10px;
+  --frame-pad-sm: 5px;
+}

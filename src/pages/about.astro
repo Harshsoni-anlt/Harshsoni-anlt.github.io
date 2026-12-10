@@ -1,72 +1,27 @@
 ---
-import { getCollection } from 'astro:content'
 import Base from '../layouts/Base.astro'
 import { profile } from '../data/profile'
-import { sortWork } from '../lib/site'
 
-// Moved from the v6 home page with the same wording (the career evidence file).
-const work = sortWork(await getCollection('work'))
-const jobs = profile.experience.map(e => ({ ...e, items: work.filter(w => w.data.chapter === e.id) }))
+const [lead, ...rest] = profile.about
+const award = profile.awards.find(a => 'image' in a)
 ---
-<Base title={`Career, awards and education · ${profile.name}`} description="Kyndryl, Forward Deployed Engineer; UPL, Data Scientist; TISS, Master of Analytics. Career, awards, certifications and education.">
+<Base title={`About, by ${profile.name}`} description={lead}>
   <main id="content" class="wrap">
-    <div class="photos">
-      {profile.awards.map(a => 'image' in a && (
-        <figure style={`--r:${a.image.w / a.image.h}`}>
-          <a href={a.image.full}><img src={a.image.src} alt={a.image.alt} width={a.image.w} height={a.image.h} decoding="async" /></a>
-          <figcaption><span class="w">{a.when}</span> {a.title}</figcaption>
-        </figure>
-      ))}
-    </div>
     <header class="cs-head">
       <p class="kicker">About</p>
-      <h1>Career, awards and education</h1>
-      <p class="s-ask">Over five years in data and AI, counting internships from December 2020. No client names here, by design.</p>
+      <h1 class="q-title">{lead}</h1>
     </header>
-
-    <section class="sec about" id="career" aria-labelledby="h-career">
-      <div class="sec-head"><h2 id="h-career">Career</h2></div>
-      {jobs.map(j => (
-        <div class="job" id={j.id}>
-          <p class="year">{j.when}</p>
-          <div>
-            <h3>{j.org}</h3>
-            <p class="place">{j.title} · {j.place}</p>
-            <p class="line">{'short' in j ? j.short : j.line}</p>
-            {j.items.length > 0 && (
-              <ul class="work-items">
-                {j.items.map(w => (
-                  <li>
-                    <h4>{w.data.title}{w.data.status && <span class="st">{w.data.status}</span>}</h4>
-                    {w.data.metric && <p class="metric">{w.data.metric}</p>}
-                  </li>
-                ))}
-              </ul>
-            )}
-          </div>
-        </div>
-      ))}
+    <section class="sec about-grid">
+      <div class="prose">
+        {rest.map(p => <p>{p}</p>)}
+        <p><a href={profile.resume}><span class="link">Résumé</span></a></p>
+      </div>
+      {award && 'image' in award && (
+        <figure>
+          <span class="frame"><img src={award.image.src} width={award.image.w} height={award.image.h} alt={award.image.alt} decoding="async" /></span>
+          <figcaption>{award.caption}</figcaption>
+        </figure>
+      )}
     </section>
-
-    <section class="sec about" id="awards" aria-labelledby="h-awards">
-      <div class="sec-head"><h2 id="h-awards">Awards and events</h2></div>
-      <ul class="awards">
-        {profile.awards.map(a => <li><span class="w">{a.when}</span><b>{a.title}.</b> {a.line}</li>)}
-      </ul>
-    </section>
-
-    <section class="sec about" id="certifications" aria-labelledby="h-certs">
-      <div class="sec-head"><h2 id="h-certs">Certifications</h2></div>
-      <p class="cert-line">{profile.certifications.map((c, i) => <>{i > 0 && ' · '}<span>{c.title}{'org' in c && `, ${c.org}`}{'when' in c && ` (${c.when})`}</span></>)}</p>
-    </section>
-
-    <section class="sec about" id="education" aria-labelledby="h-edu">
-      <div class="sec-head"><h2 id="h-edu">Education</h2></div>
-      <ul class="certs">
-        {profile.education.map(e => <li><span class="w">{e.when}</span><b>{e.title}</b><span class="muted"> · {e.org}</span></li>)}
-      </ul>
-    </section>
-
-    <p class="earlier">Earlier work: data-science learning projects from 2021, on <a href={profile.github}>GitHub</a>. Every role and project in full is on the <a href={profile.resume}>résumé</a>.</p>
   </main>
 </Base>

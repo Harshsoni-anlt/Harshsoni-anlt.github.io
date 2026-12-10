@@ -8,11 +8,11 @@ const quests = sortQuests(await getCollection('quests'))
 const work = sortWork(await getCollection('work'))
 const jobs = profile.experience.map(e => ({ ...e, items: work.filter(w => w.data.chapter === e.id) }))
 ---
-<Base title={`${profile.name} · Résumé`} description={profile.description}>
+<Base title={`${profile.name}, résumé`} description={profile.description}>
   <main id="content" class="wrap plain-page cv">
     <header class="cv-head">
       <h1>{profile.name}</h1>
-      <p class="role">{profile.role} · {profile.location}</p>
+      <p class="role">{profile.role}, {profile.location}</p>
       <ul class="links" aria-label="Contact">
         <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
         <li><a href={profile.linkedin}>linkedin.com/in/harsh--soni</a></li>
@@ -21,15 +21,15 @@ const jobs = profile.experience.map(e => ({ ...e, items: work.filter(w => w.data
     </header>
 
     <section>
-      <h2>Summary</h2>
+      <h2 class="label">Summary</h2>
       {[...profile.about, tally(quests).line].map(p => <p>{p}</p>)}
     </section>
 
     <section>
-      <h2>Experience</h2>
+      <h2 class="label">Experience</h2>
       {jobs.map(j => (
         <div class="item" id={j.id}>
-          <h3>{j.title} · {j.org}</h3>
+          <h3>{j.title}, {j.org}</h3>
           <p class="when">{j.place}</p>
           <p>{j.line}</p>
           {j.items.length > 0 && (
@@ -44,29 +44,29 @@ const jobs = profile.experience.map(e => ({ ...e, items: work.filter(w => w.data
     </section>
 
     <section>
-      <h2>Open source</h2>
+      <h2 class="label">Open source</h2>
       <ul>
         {quests.map(q => (
-          <li><b>{q.data.title}</b> ({q.data.status === 'shipped' ? `shipped ${fmtDate(q.data.date)}` : 'in progress, measured, not built'}). {plain(q.data.resumeLine)} <a href={`/work/${q.id}/`}>Case study</a></li>
+          <li><b>{q.data.title}</b> ({q.data.status === 'shipped' ? `shipped ${fmtDate(q.data.date)}` : 'in progress, measured, not built'}). {plain(q.data.hold ? q.data.ask : q.data.resumeLine)} <a href={`/work/${q.id}/`}>Case study</a></li>
         ))}
       </ul>
     </section>
 
     <section>
-      <h2>Awards and events</h2>
+      <h2 class="label">Awards and events</h2>
       <ul>{profile.awards.map(a => <li><b>{a.title}</b> ({a.when}). {a.line}</li>)}</ul>
     </section>
 
     <section>
-      <h2>Certifications</h2>
+      <h2 class="label">Certifications</h2>
       <ul>{profile.certifications.map(c => <li>{c.title}{c.org && `, ${c.org}`}{c.when && ` (${c.when})`}</li>)}</ul>
     </section>
 
     <section>
-      <h2>Education</h2>
+      <h2 class="label">Education</h2>
       {profile.education.map(e => (
         <div class="item">
-          <h3>{e.title} · {e.org}</h3>
+          <h3>{e.title}, {e.org}</h3>
           <p class="when">{e.when}</p>
           {'line' in e && <p>{e.line}</p>}
         </div>
@@ -77,20 +77,13 @@ const jobs = profile.experience.map(e => ({ ...e, items: work.filter(w => w.data
 </Base>
 
 <style>
-  .cv-head { padding-bottom: 1.25rem; border-bottom: 2px solid var(--text); }
-  .role { margin-top: .5rem; color: var(--muted); }
-  .cv h2 { font: 500 .8125rem/1.4 var(--mono); letter-spacing: .06em; text-transform: uppercase; color: var(--muted); margin: 2.25rem 0 .75rem; }
-  .cv h3 { font: 600 1rem/1.4 var(--sans); }
-  .cv section p + p { margin-top: .6rem; }
-  .when { font: 400 .8125rem/1.5 var(--mono); color: var(--muted); margin-bottom: .35rem; }
-  .item + .item { margin-top: 1.5rem; }
+  .cv-head { padding-bottom: 1.5rem; border-bottom: 1px solid var(--line); }
+  .role { margin-top: .75rem; color: var(--muted); }
   .item { scroll-margin-top: 1rem; }
-  .cv ul:not(.links) { margin-top: .6rem; padding-left: 1.1rem; list-style: disc; }
-  .cv ul:not(.links) li { margin-bottom: .45rem; font-size: .9375rem; }
   .print-hint { margin-top: 2.5rem; font-size: .875rem; }
   @media print {
     .cv { max-width: none; padding: 0; }
-    .print-hint, .cv-head .links a[href^="http"]::after { display: none; }
+    .print-hint { display: none; }
     .cv h2, .when, .role { color: #333; }
     a { color: #000; text-decoration: none; }
   }
