@@ -1,14 +1,16 @@
 ---
-title: "Blur breaks a photo listing; darkness doesn’t"
+title: "Heavy blur breaks a photo listing; darkness doesn’t"
 workDate: 2026-08-11
 writtenDate: 2026-11-15
 type: measured
-n: "One photo for blur and darkness; three photos for the visible flag"
+n: "One photo, one call per condition, for blur and darkness (synthetic); three photos for the visible flag"
 status: open
 question: q-sharpness
 system: listing-lens
-summary: "Brand confidence fell from 0.99 to 0.10 on a blurred photo and held at 0.98 at 12% brightness. A per-field visible flag kept unseeable specs unconfirmed on 3 of 3 photos."
+summary: "Heavy blur took the brand from 0.95 to “Unknown” at 0.30; 12% brightness left it at 0.95. The local sharpness gate catches heavy blur, but also refuses the dark copy and light blur the model read."
 ---
+
+**Corrected 10 Dec 2026.** I re-ran the blur and darkness test on the bottle with a committed script on `gemini-3.5-flash-lite`, one call per condition. Brand confidence was 0.95 sharp, 0.30 heavily blurred (“Unknown”, marked not seen) and 0.95 at 12% brightness, and light blur still read the brand. The sharpness of the original and the heavy blur (3,864 and 1.6) reproduced. The dark copy now scores 57.0, below the lightest blur’s 92.0 (sigma 1), so the gate does not separate blur from darkness: it refuses both. The brand confidences and the dark copy’s sharpness below were not reproduced, and the backpack’s confidence comes from a run whose output wasn’t saved. The floor of 200 is a default; how it was chosen isn’t recorded. The text below is as written on 15 Nov.
 
 Blur broke extraction from a photo and darkness didn't: on one bottle photo, brand confidence fell from 0.99 to 0.10 when blurred and held at 0.98 at 12% brightness. A per-field `visible_in_photo` flag kept capacity and waterproofing unconfirmed on 3 of 3 photos. Both came from three Creative Commons product photos (a bottle, a backpack, a grinder) run through the live model before I wrote Listing Lens, asking it to fill a field list.
 
