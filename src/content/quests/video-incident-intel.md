@@ -39,15 +39,15 @@ measured:
 decisions:
   - A check is a plain-language question plus an answer shape, yes/no, a count, one of a list or free text. It is not a fixed safety detector.
   - “`n/a`” is its own answer, separate from “no”. Without it, every frame with nothing relevant in it files an incident.
-  - Frames go to the model twelve per request, so a video makes at most 34 vision requests, before retries.
-  - The dashboard shows the requests your runs made next to what sending every sampled frame would take, with no frame cap, so each user sees the saving on their own footage instead of trusting my table. When more than 400 frames survive the filter, part of that gap is the cap’s. A baseline mode re-runs a video without the motion filter, up to the same 400-frame cap.
+  - Frames go to the model twelve per request, so one analysis run makes at most 34 vision requests, before retries.
+  - The dashboard shows the requests your completed runs made next to what sending every sampled frame would take, with no frame cap, so each user sees the saving on their own footage instead of trusting my table. When more than 400 frames survive the filter, part of that gap is the cap’s. A baseline mode re-runs a video without the motion filter, up to the same 400-frame cap.
   - OpenCV brings its own decoders, so there is no ffmpeg to install.
 bug:
   title: The confident false alarm
   story: A hi-vis check filed a high-severity incident at 0.95 confidence on a clip with nobody in it. “No” meant nobody was there, which was true and read as a safety failure. Fixed with a distinct `n/a`. It was one of nine bugs on this project, and none was found by reading the code.
 limits:
   - It reads frames, not motion. At 1 fps an event shorter than about a second can fall between frames.
-  - One video sends at most 400 frames to the model, the 400 with the most motion, so a long quiet stretch can be left out.
+  - One analysis run sends at most 400 frames to the model, the 400 with the most motion, so a long quiet stretch can be left out.
   - A vision model is not a safety certification. It miscounts in clutter and is confident when wrong, so every answer sits next to its frame.
   - Confidence is reported by the model. It is a useful sort order, not a calibrated probability.
   - Findings are frame-level, with no bounding boxes. One camera, one user, and answering a question while an analysis runs is slow, because the analysis holds SQLite’s write lock.
