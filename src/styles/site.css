@@ -100,20 +100,15 @@ details > summary { min-height: 44px; padding-block: .6rem; font-size: var(--sma
 .nav .site-nav { flex-wrap: nowrap; }
 .nav .site-nav a[aria-current] { box-shadow: inset 0 -1px var(--accent); }
 
-/* ── First screen: headline and one link left, the record card right. ── */
-.hero { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; padding-block: 64px 88px; }
+/* ── First screen: who he is. The name, the role, one sentence, the links. The record card leads Work below. ── */
+.hero { padding-block: clamp(72px, 10vw, 152px) clamp(64px, 8vw, 120px); }
 .hero h1, .cs-head h1, .plain-page h1 { font: var(--w-display) var(--fs-h1)/1.06 var(--display); letter-spacing: var(--ls-h1); text-wrap: balance; }
-/* The headline is broken by hand into three lines on a wide screen and balanced below that. Whether its key
-   phrase is set apart is the look's own token. */
-.hero h1 .key { font-style: var(--headline-accent); }
-/* On a wide screen each hand-broken line stays whole: the headline is sized to its own column (--h1-fit, the
-   look's longest line measured against its face), never above the look's display size. */
-@media (min-width: 60rem) {
-  .hero > div:first-child { container-type: inline-size; }
-  .hero h1 { font-size: min(var(--fs-h1), var(--h1-fit, 11.2cqi)); }
-  .hero h1 .l { display: block; white-space: nowrap; }
-}
-.way-in { margin-top: 32px; }
+.hero .role { margin-top: 18px; font: var(--label-font); color: var(--muted); }
+.hero .lede { max-width: 30ch; margin-top: clamp(28px, 3vw, 40px); font: var(--w-display) var(--fs-prompt)/1.25 var(--display); letter-spacing: var(--ls-display); text-wrap: balance; }
+/* Whether the sentence's key phrase is set apart is the look's own token. */
+.hero .key { font-style: var(--headline-accent); }
+.hero .links { margin-top: clamp(24px, 3vw, 36px); }
+.work-lead { max-width: 46rem; margin-bottom: clamp(56px, 6vw, 88px); }
 /* The card: a sample note and the record made from it, built in the page's own type. A faint warm light sits behind it. */
 .card-wrap { position: relative; }
 .card-wrap::before { content: ''; position: absolute; inset: -56px -40px; background: radial-gradient(closest-side, var(--glow), transparent); pointer-events: none; }
@@ -266,10 +261,7 @@ html:not(.js) .tabs, html:not(.js) .bench .ctl { display: none; }
   .nav { display: block; min-height: 0; padding: 8px 0 0; }
   .nav .site-nav { column-gap: 0; justify-content: space-between; margin-inline: -6px; }
   .nav .site-nav a { padding-inline: 6px; min-width: 0; }
-  /* On a phone the card's last row, the field that was never said, has to be on the first screen. */
-  .hero { grid-template-columns: minmax(0, 1fr); gap: 14px; padding-block: 14px 56px; }
-  .hero h1 { font-size: min(var(--fs-h1), 31px); }
-  .way-in { margin-top: 8px; }
+  .hero { padding-block: 48px 56px; }
   .card-wrap::before { inset: -30px 0; }
   .card { padding: 16px 18px 14px; }
   .card blockquote { margin: 4px 0 10px; font-size: 15.5px; line-height: 1.38; }

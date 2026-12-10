@@ -24,15 +24,15 @@ const award = profile.awards.find(a => 'image' in a)
 <Base title={`${profile.name}, ${profile.role}`} description={profile.description}>
   <main id="content" class="wrap">
     <header class="hero">
-      <div>
-        <h1>{profile.statementLines.map((l, i) => <>{i > 0 && ' '}<span class="l" set:html={l.replace(/\*(.+?)\*/g, '<span class="key">$1</span>')} /></>)}</h1>
-        <a class="way-in" href="/work/"><span class="link">See the work</span></a>
-      </div>
-      <HeroCard />
+      <h1>{profile.name}</h1>
+      <p class="role">{profile.role}, {profile.location}</p>
+      <p class="lede" set:html={profile.statementLines.join(' ').replace(/\*(.+?)\*/g, '<span class="key">$1</span>')} />
+      <p class="links"><a href="/work/"><span class="link">See the work</span></a><a href={profile.github}>GitHub</a><a href={profile.linkedin}>LinkedIn</a><a href={`mailto:${profile.email}`}>Email</a></p>
     </header>
 
     <section class="sec" id="work" aria-labelledby="l-work">
       <h2 class="label" id="l-work">Work</h2>
+      <div class="work-lead"><HeroCard /></div>
       <ol class="work">{work.map(q => <Tile q={q} featured={q === featured} />)}</ol>
     </section>
 
