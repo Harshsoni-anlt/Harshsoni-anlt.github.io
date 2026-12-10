@@ -76,7 +76,7 @@ export const openQuestions = [
     id: 'q-cctv', raised: '2026-08-01', status: 'Open',
     q: 'Is real overnight CCTV closer to the 88% clip or the 10% clip?',
     why: 'I’ve said it looks more like the first; I haven’t measured it. The four clips are synthetic.',
-    answer: 'The motion filter run over real overnight footage; the app already reports each user’s own saving.',
+    answer: 'The motion filter run over real overnight footage; the app already reports each user’s own saving, though when more than 400 frames survive the filter, part of it is the frame cap’s.',
   },
   {
     id: 'q-blank-doc', raised: '2026-07-26', status: 'Open',
@@ -159,7 +159,7 @@ export const research: { area: string; note?: string; items: Item[] }[] = [
     items: [
       { kind: 'measured', claim: 'Heavy blur, not darkness, breaks extraction. Brand confidence 0.95 on a sharp photo, 0.30 heavily blurred, 0.95 at 12% brightness.', num: '0.95 → 0.30', how: 'Script: `scripts/measure_blur_darkness.py` (six API calls, one per condition; `--local` re-checks the gate with no key).', limit: 'One photo, synthetic blur, one call per condition.', href: '/notes/2026-08-11-blur-not-darkness/', link: 'The note' },
       { kind: 'measured', claim: 'With a visible-in-photo flag per field, capacity and waterproofing came back unconfirmed instead of invented.', num: '3 of 3 photos', how: 'Script: `scripts/measure_extraction_risk.py`.', limit: 'Three photos.', href: '/work/listing-lens/', link: 'Listing Lens' },
-      { kind: 'measured', claim: 'Sampling plus a local motion filter: the filter’s share of the remaining frames ranged from 10% to 88% by clip.', num: '17 of 1,446 frames sent', how: 'Script: `scripts/measure_filter.py` prints the table, in the repo, at the default motion threshold.', limit: 'Four synthetic 30 fps clips, as fetched on 1 Aug 2026.', href: '/notes/2026-08-01-sampling-vs-filter/', link: 'The note' },
+      { kind: 'measured', claim: 'Sampling plus a local motion filter: the filter’s share of the remaining frames ranged from 10% to 88% by clip.', num: '17 of 1,446 frames sent', how: 'Scripts: `scripts/fetch_sample.py --all` downloads the clips, then `scripts/measure_filter.py` prints the table offline, at the default motion threshold. A later download can return different clips.', limit: 'Four synthetic 30 fps clips, as fetched on 1 Aug 2026.', href: '/notes/2026-08-01-sampling-vs-filter/', link: 'The note' },
     ],
   },
   {
