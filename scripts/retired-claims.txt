@@ -15,12 +15,14 @@ audio stays on your machine
 fully offline
 
 # A noise level stated as a threshold. "It has no dB threshold" and "at −5 dB" are fine.
-re: \b(reliabl\w*|works?|worked|holds?|held|accurate|usable|robust)\s+(down\s+)?to\s+[−–-]?\s?\d+(\.\d+)?\s?dB => Reliable to −5 dB SNR.
+re: \b(reliabl\w*|works?|worked|holds?|held|accurate|usable|robust)\s+((down|up)\s+)?to\s+[−–-]?\s?\d+(\.\d+)?\s?dB => Reliable to −5 dB SNR.
 re: \bdown to\s+[−–-]?\s?\d+(\.\d+)?\s?dB => Every field held down to −5 dB.
 re: \b(below|under|above|beyond|past)\s+[−–-]?\s?\d+(\.\d+)?\s?dB => The gate refuses below −10 dB.
 re: [−–-]?\d+(\.\d+)?\s?dB(\s+SNR)?\s+(threshold|cut-?off|floor|limit)\b => A −10 dB threshold refuses the rest.
 re: \b(threshold|cut-?off|floor|limit)\s+(of|at|is)\s+[−–-]?\s?\d+(\.\d+)?\s?dB => The cut-off is −10 dB SNR.
+re: [−–-]?\d+(\.\d+)?\s?dB(\s+SNR)?\s+(and|or)\s+(above|below|higher|lower|better|worse|louder|quieter)\b => It works at −5 dB and above.
 
 # Any MAPE figure. Naming MAPE without a number is fine.
-re: \bMAPE\b[^.;!?]{0,40}?\d => The forecast has a MAPE of 12.5%.
-re: \d+(\.\d+)?\s?%?\s?\(?MAPE\b => It scores 12.5% MAPE.
+re: \b[ws]?MAPE\b[^.;!?]{0,40}?\d => The forecast has a MAPE of 12.5%.
+re: \d+(\.\d+)?\s?%?\s?\(?[ws]?MAPE\b => It scores 12.5% wMAPE.
+re: \bmean absolute percentage error\b[^.;!?]{0,40}?\d => Its mean absolute percentage error is 12%.
