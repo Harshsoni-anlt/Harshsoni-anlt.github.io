@@ -1,10 +1,11 @@
 ---
-// 10_repos/listing-lens/docs/BRIEF.md "The real risk is blur" and backend/quality.py: one photo (bottle.jpg),
-// brand-field confidence and Laplacian-variance sharpness per condition; gate floor BLUR_MIN_SHARPNESS = 200.
+// Harshsoni-anlt/listing-lens README "Blur and darkness, measured on one photo", docs/blur-darkness-results.txt and
+// backend/quality.py: one photo (bottle.jpg), one call per condition, brand-field confidence and Laplacian-variance
+// sharpness per condition; gate floor BLUR_MIN_SHARPNESS = 200.
 const rows = [
-  { name: 'Original', tab: 'Original', brand: 'Niksun', conf: 0.99, sharp: '3,864', gate: 'lets it through', ok: true },
-  { name: 'Heavily blurred', tab: 'Blurred', brand: 'Unknown', conf: 0.1, sharp: '1.6', gate: 'refuses it', ok: false },
-  { name: '12% brightness', tab: 'Dark (12%)', brand: 'Niksun', conf: 0.98, sharp: '56.7', gate: 'refuses it too, though it read fine', ok: false },
+  { name: 'Original', tab: 'Original', brand: 'Niksun', conf: 0.95, sharp: '3,864', gate: 'lets it through', ok: true },
+  { name: 'Heavily blurred', tab: 'Blurred', brand: 'Unknown', conf: 0.3, sharp: '1.6', gate: 'refuses it', ok: false },
+  { name: '12% brightness', tab: 'Dark (12%)', brand: 'Niksun', conf: 0.95, sharp: '57.0', gate: 'refuses it too, though it read fine', ok: false },
 ]
 const say = (r: (typeof rows)[number]) =>
   `${r.name}: brand read as “${r.brand}” at ${r.conf.toFixed(2)} confidence. Sharpness ${r.sharp}; at its floor of 200 the local gate ${r.gate}.`
