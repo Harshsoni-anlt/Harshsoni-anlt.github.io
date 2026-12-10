@@ -9,7 +9,7 @@ ask: Ask about stock, equipment, safety or demand in plain language, or upload y
 found: "Stock answers come from your SQL rows; a scanned PDF it can’t read is flagged, not reported as a success."
 number:
   value: "29"
-  what: routing tests, 4 of them the substring traps a keyword router fell into.
+  what: routing tests, 4 of them the traps the old substring router fell into.
   n: A count, not a measurement; 48 tests in all (`pytest --collect-only -q`).
   measured: false
 limit: There is no OCR in this stack. Scanned PDFs don’t extract, and the app says so instead of reporting success.
@@ -23,8 +23,8 @@ measured:
 decisions:
   - It is built on an Apache-2.0 reference architecture, credited in the repo. That assumed a GPU cluster and paid services, so I removed the parts that needed them and replaced the infrastructure layer. It now runs on Groq’s free tier, or offline with Ollama.
   - A LangGraph planner routes each question to one of six agents (inventory, equipment, operations, safety, forecasting, documents). The matched terms show in the UI, so you can see why a question went where it did.
-  - Upload a CSV of inventory, stock movements or equipment. Your rows join the sample data, or replace it if you switch that on, and every page and the assistant answer from them.
-  - 19 agent actions are exposed as MCP tools, and a test counts them. Before a fix, the 18 tools registered then had grown to 90 duplicate entries, because the registry keyed tools on a fresh ID on every discovery pass.
+  - Upload a CSV of inventory, stock movements or equipment. Your rows join the sample data, or replace that dataset’s sample rows if you switch that on, and the assistant answers from them.
+  - 19 agent actions are exposed as MCP tools, and a test counts them. Before the fix, the 18 tools registered then had grown to 90 duplicate entries, because the registry keyed tools on a fresh ID on every discovery pass.
 bug:
   title: The read that wrote
   story: “Show me recent safety incidents” matched the word “incident”, fell into the reporting branch, and filed a new incident describing the question. Recording the demo caught it; no test did. Fixed with a read intent and a read-only incident tool.

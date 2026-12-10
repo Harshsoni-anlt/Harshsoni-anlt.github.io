@@ -49,7 +49,7 @@ bug:
   story: Saved listings read “Niksun Black Water Bottle0”. A React condition rendered SQLite’s 0 as text. A screenshot caught it; the test suite didn’t.
 limits:
   - Blur and darkness were each tested on one photo, with synthetic blur, not real camera shake.
-  - The sharpness floor of 200 is a default placeholder; the repo does not record how it was chosen. It refuses a real, usable sample photo (the grinder, 149.5), and on the bottle it also refuses the 12% copy (57.0) and light blur, both of which the model read correctly.
+  - The sharpness floor of 200 is a default placeholder; the repo does not record how it was chosen. It refuses a real, usable sample photo (the grinder, 149.5), and on the bottle it also refuses the copy at 12% brightness (57.0) and light blur, both of which the model read correctly.
   - A “confirmed” flag is the model’s own report, not ground truth.
   - One photo per listing, Hindi as the only second language, and a generic export rather than a marketplace format.
 open:

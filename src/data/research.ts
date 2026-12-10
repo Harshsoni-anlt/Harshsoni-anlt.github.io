@@ -27,7 +27,7 @@ export const findings: Finding[] = [
   },
   {
     id: 'f-blur', topic: 'Blurred photos', kind: 'measured', fig: true,
-    claim: 'Heavy blur breaks extraction from a photo; darkness doesn’t. A free local sharpness check catches heavy blur before the call, but it also refused the 12% dark copy, which the model read.',
+    claim: 'Heavy blur breaks extraction from a photo; darkness doesn’t. A free local sharpness check catches heavy blur before the call, but it also refuses the 12% dark copy and light blur, which the model read.',
     num: '0.95 → 0.30', what: 'brand confidence, sharp vs heavily blurred (“Unknown”, marked not seen); 0.95 at 12% brightness. Asked per field “is this visible?”, capacity and waterproofing stayed unconfirmed on 3 of 3 photos.',
     n: 'One photo, one call per condition, for blur and darkness (synthetic); three photos for the visible flag.',
     limit: 'One photo, synthetic blur, one call per condition, and an earlier, unsaved run disagreed on the blurred confidence. Only the brand was scored, and there the model did lower its confidence (0.95 → 0.30); whether it does on other fields wasn’t measured. The sharpness floor (200) is a default placeholder; the repo does not record how it was chosen.',
@@ -135,7 +135,7 @@ export const research: { area: string; note?: string; items: Item[] }[] = [
     area: 'Agentic AI',
     items: [
       { kind: 'work', claim: 'Contributing to Kyndryl’s internal multi-agent platform: orchestration, task planning, pluggable tools.' },
-      { kind: 'built', claim: 'A planner over six agents and 19 MCP tools. The router matched keywords as substrings and sent stock questions to the document agent; whole-word scoring fixed it.', num: '29 regression tests', limit: 'Guardrails are configured but lightly tested. No agent benchmark yet.', href: '/work/warehouseops-ai/', link: 'WarehouseOps AI' },
+      { kind: 'built', claim: 'A planner over six agents and 19 MCP tools. The router matched keywords as substrings and sent stock questions to the document agent; whole-word scoring fixed it.', num: '29 routing tests', limit: 'Guardrails are configured but lightly tested. No agent benchmark yet.', href: '/work/warehouseops-ai/', link: 'WarehouseOps AI' },
       { kind: 'reading', claim: '“The harness is the product, not the model”: skills, agent memory, cost control and guardrails on tool calls, from the October 2026 releases and repos.', limit: 'Vendor and community reports.' },
     ],
   },
