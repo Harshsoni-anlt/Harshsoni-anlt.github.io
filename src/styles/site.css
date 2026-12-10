@@ -85,8 +85,8 @@ details > summary { min-height: 44px; padding-block: .6rem; font-size: var(--sma
 .clip { display: block; overflow: hidden; aspect-ratio: 16 / 10; border-radius: var(--radius-in); outline: 1px solid rgba(128, 124, 116, .28); outline-offset: -1px; }
 .clip img { width: 100%; height: 100%; object-fit: cover; object-position: top left; transform: scale(var(--z, 1)); transform-origin: var(--f, 50% 0); filter: brightness(var(--dim)); }
 /* A part cut out of a screenshot beforehand: shown whole on the screenshot's own ground (--g). */
-.clip.fit { background: var(--g); }
-.clip.fit img { object-fit: contain; object-position: center; transform: none; }
+.clip.fit { background: var(--g); filter: brightness(var(--dim)); }
+.clip.fit img { object-fit: contain; object-position: center; transform: none; filter: none; } /* dimmed with its ground, as one piece */
 /* A photograph, toned to sit in the palette. --o is the part to keep. */
 .clip.toned { aspect-ratio: 4 / 3; }
 .clip.toned img { object-position: var(--o, center); filter: saturate(.72) sepia(.14) brightness(var(--dim)); }
