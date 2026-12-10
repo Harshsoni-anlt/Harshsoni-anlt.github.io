@@ -37,8 +37,9 @@ const htmlText = (h, note = false) => {
   const attrs = [...h.matchAll(/\s[\w:.-]+="([^"]*)"/g)].map(m => m[1])
   return decode([h.replace(INLINE, '').replace(/<[^>]*>/g, ' '), ...attrs].join(' \n '))
 }
-// JSON: each field as "key: value", fields kept apart, so a key or a neighbour never completes a claim. Array indices are dropped.
-const strings = v => (typeof v === 'string' || typeof v === 'number' ? [String(v)] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => (x && typeof x === 'object' ? [k, ...strings(x)] : [`${k}: ${x}`])) : [])
+// JSON: each field as "key: value" (nested keys carried down: "a: b: value"), fields kept apart, so a neighbour never
+// completes a claim. Array indices are dropped.
+const strings = v => (typeof v === 'string' || typeof v === 'number' ? [String(v)] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => (x && typeof x === 'object' ? strings(x).map(c => `${k}: ${c}`) : [`${k}: ${x}`])) : [])
 const textOf = (rel, raw) => norm(rel.endsWith('.json') ? strings(JSON.parse(raw)).join(' .\n ') : rel.endsWith('.txt') ? raw : htmlText(rel.endsWith('.xml') ? decode(raw) : raw, isNote(rel)))
 
 const walk = d => readdirSync(d).flatMap(f => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]))
@@ -102,7 +103,7 @@ if (process.argv.includes('--selftest')) {
   ]
   put('ok/index.html', `<main><p>${fine.join(' ')}</p></main><script>let r = n&&i; const s = 'guaranteed'</script><style>a::after { content: 'fully offline' }</style>`), pass.push('ok/index.html')
   put('ok/profile.json', JSON.stringify({ notes: [{ title: 'Why this site shows no MAPE' }, { title: 'Two' }], limit: 'At −10 dB it invented.', runs: [3, 12] })), pass.push('ok/profile.json')
-  put('m/profile.json', JSON.stringify({ forecast: { mape: '12.5%' } })), must.push(['m/profile.json', rs.find(r => /MAPE/.test(r.name)).name])
+  for (const [i, j] of [{ forecast: { mape: '12.5%' } }, { mape: { value: 12.5 } }, { mape: [12.5] }].entries()) put(`m${i}/profile.json`, JSON.stringify(j)), must.push([`m${i}/profile.json`, rs.find(r => /MAPE/.test(r.name)).name])
   const { hits } = check(d, list), errs = []
   for (const [file, name] of must) if (!hits.some(h => h.file === file && h.rule === name)) errs.push(`missed "${name}" in ${file}`)
   for (const h of hits) if (pass.includes(h.file)) errs.push(`false hit: "${h.rule}" in ${h.file}: …${h.at}…`)
