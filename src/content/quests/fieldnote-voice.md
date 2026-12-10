@@ -5,7 +5,7 @@ status: shipped
 date: 2026-08-09
 kicker: Speech
 tagline: speech to a structured record
-ask: Speak a field note in Hindi, English or both, and get a structured record. You define the fields, and every value links to the stretch of audio it was heard in.
+ask: Speak a field note in Hindi, English or both, and get a structured record. You define the fields, and every value links to the stretch of audio the model says it came from.
 found: "On a clip with heavy noise the model returned a fluent, wrong record instead of an error. A local noise check runs first; whether it refuses a recording at a given noise level depends on the noise."
 number:
   value: "6/6 → 1/6"
@@ -15,7 +15,7 @@ limit: Every test used a synthetic voice (macOS `say`); it hasn’t been tested 
 stack: [Gemini Flash-Lite, numpy, SQLite, FastAPI, React, Vite]
 repo: Harshsoni-anlt/fieldnote-voice
 featured: true
-media: { w: 1280, h: 800, small: true, alt: "FieldNote: the waveform of a spoken Hinglish note with each field marked where it was heard, the transcript, and the structured record below it" }
+media: { w: 1280, h: 800, small: true, alt: "FieldNote: the waveform of a spoken Hinglish note with each field marked where the model placed it, the transcript, and the structured record below it" }
 # Bench demo: the noise steps of the repo's sweep (scripts/robustness.py, pull request 5 on the repo). Scores are the
 # lenient ones, from one draw of the noise; 20 dB got no answer in that run. The check line is the spread over 20
 # other draws, so no step asserts one verdict for a level. `level` only orders how much noise is drawn behind the quote.
