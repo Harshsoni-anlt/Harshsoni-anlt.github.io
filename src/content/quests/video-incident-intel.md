@@ -6,10 +6,10 @@ date: 2026-08-01
 kicker: Video
 tagline: questions over camera footage
 ask: Ask camera footage a plain-English question. You write the checks, a question plus the shape of answer you expect, and every answer cites the frame it came from.
-found: "On four synthetic 30 fps clips, sampling one frame a second removed 96.5% of frames; the motion filter’s share depends on the footage, 10–88% by clip."
+found: "On four synthetic 30 fps clips, sampling one frame a second removed 96.5% of frames; the motion filter’s share depends on the footage, 10–⁠88% by clip."
 number:
   value: "17 of 1,446"
-  what: frames reached the model. Sampling 30 fps clips at 1 fps removed 96.5%, a share that follows from the frame rate; a local motion filter then removed 66% of the rest, 10–88% by clip, at its default threshold.
+  what: frames reached the model. Sampling 30 fps clips at 1 fps removed 96.5%, a share that follows from the frame rate; a local motion filter then removed 66% of the rest, 10–⁠88% by clip, at its default threshold.
   n: Four synthetic warehouse clips, 1080p at 30 fps, as fetched on 1 Aug 2026; the counts are a table in the README.
 limit: "The filter’s saving depends on the footage: 10% on continuous action, 88% on a mostly still aisle. Four synthetic clips can’t predict yours."
 stack: [Gemini Flash-Lite, OpenCV, numpy, SQLite, FastAPI, React, TypeScript]
@@ -52,5 +52,5 @@ limits:
   - Findings are frame-level, with no bounding boxes. One camera, one user, and asking a question blocks for about two minutes while an analysis runs.
 open:
   - Fix the two-minute block (SQLite writes during an analysis) before it ever serves two people.
-resumeLine: "Video Q&A pipeline where users write their own checks and every answer cites its frame. On 4 synthetic 30 fps clips, 1,446 decoded frames became 17 sent to the model: sampling at 1 fps removed 96.5%, a local motion filter 66% of the rest (10–88% by clip)."
+resumeLine: "Video Q&A pipeline where users write their own checks and every answer cites its frame. On 4 synthetic 30 fps clips, 1,446 decoded frames became 17 sent to the model: sampling at 1 fps removed 96.5%, a local motion filter 66% of the rest (10–⁠88% by clip)."
 ---

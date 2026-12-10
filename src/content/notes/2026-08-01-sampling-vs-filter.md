@@ -1,5 +1,5 @@
 ---
-title: "Sampling removed 96.5% of frames on 30 fps clips; the filter’s share depends on the footage"
+title: "Sampling removed 96.5% of frames on 30 fps clips; the filter’s share depends on the footage"
 workDate: 2026-08-01
 writtenDate: 2026-11-15
 type: revision
