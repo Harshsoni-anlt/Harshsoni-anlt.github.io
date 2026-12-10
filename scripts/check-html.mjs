@@ -235,10 +235,10 @@ for (const f of dailyPages) {
   for (const href of links) if (!/^https?:\/\//.test(href)) fail(`${name}: item link is not http(s): ${href}`)
 }
 
-// 5. /about/ is the short version: 4+ years, the award photo, no call to contact; the career detail is on the
+// 5. /about/ is the short version: 5+ years (his call, 10 Dec 2026), the award photo, no call to contact; the career detail is on the
 //    résumé. /now/ is dated. /research/ keeps its sections.
 const about = text(page('about'))
-if (!about.includes('4+ years')) fail('/about/: "4+ years" missing')
+if (!about.includes('5+ years')) fail('/about/: "5+ years" missing')
 if (!/<img[^>]*src="\/images\/upl-openag-award/.test(page('about'))) fail('/about/: award photo missing')
 for (const org of ['UPL', 'HPCL', 'HCL Foundation', 'TISS']) if (!text(page('resume')).includes(org)) fail(`/resume/: ${org} missing`)
 if (!/<time datetime="\d{4}-\d\d-\d\d"/.test(page('now'))) fail('/now/: no dated entry')
@@ -273,7 +273,7 @@ const FORBIDDEN = [
   [/freelanc|upwork|mercor|cal\.com/i, 'freelancing'],
   [/\b(five|5) (shipped|systems shipped)|shipped five/i, 'Decision Gate counted as shipped'],
   [/harshsoni\.skha/i, 'the old email'],
-  [/(over|more than) (five|5) years|\b5\+ years/i, 'years of experience other than "4+ years"'],
+  [/(over|more than) (four|4|six|6) years|\b[46]\+ years/i, 'years of experience other than "5+ years"'],
   [/\d\d_(website|research|plan|ops|repos|linkedin)\b|\bmemory\//, 'a workspace folder name'],
   [/open to (work|roles|opportunit)|looking for (a |my )?(new |next )?(role|job|position)|available for hire|hire me/i, 'a line that reads as job hunting'],
   [/tested on real data/i, 'the old field-log promise'],

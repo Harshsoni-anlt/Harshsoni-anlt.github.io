@@ -17,7 +17,7 @@ export const profile = {
 
   // The About page, and the summary on the résumé, profile.json and llms.txt.
   about: [
-    'I’m a forward deployed engineer with 4+ years in data science and enterprise AI.',
+    'I’m a forward deployed engineer with 5+ years in data science and enterprise AI.',
     'I work with clients to turn business problems into AI solution architectures, and I take proofs of concept to production. I build AI agents, document processing, RAG and semantic search, and demand forecasting, on-prem and in the cloud.',
     'The work spans banking and financial services, manufacturing, automotive, supply chain, crop protection and government.',
     'At UPL I was a data scientist and technical lead on demand forecasting: 23,000 to 24,000 SKUs across 9 regions, with forecast accuracy up 30 to 35%. That project made me a winner at the UPL OpenAg Awards.',

@@ -108,19 +108,17 @@ details > summary { min-height: 44px; padding-block: .6rem; font-size: var(--sma
 /* Whether the sentence's key phrase is set apart is the look's own token. */
 .hero .key { font-style: var(--headline-accent); }
 .hero .links { margin-top: clamp(24px, 3vw, 36px); }
-/* The right half: a short list (now, or what shipped) behind a hairline, or the portrait's place. */
+/* The right half: two photos of him, then Now as a short list. */
 @media (min-width: 60rem) { .hero { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 64px; align-items: center; } }
-.hero-aside { padding-left: clamp(24px, 3vw, 40px); border-left: 1px solid var(--line-soft); }
+.hero-aside .photos { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 32px; }
+.hero-aside .photos span { display: grid; place-items: center; aspect-ratio: 4 / 5; background: var(--mat); border: 1px solid var(--frame-line); border-radius: var(--radius); font-size: var(--tiny); color: var(--muted); }
 .hero-aside .label { margin-bottom: 14px; }
 .hero-aside .label a { color: inherit; text-decoration: none; }
 .aside-list > * { padding-block: 11px; border-top: 1px solid var(--line-soft); }
 .aside-list dt { font-size: var(--tiny); color: var(--muted); }
 .aside-list a { color: var(--text); text-decoration: none; }
 .aside-list a:hover { color: var(--accent); }
-.aside-list .n { display: block; }
-.aside-list .n, .aside-list dd { font: var(--w-display) 18px/1.35 var(--display); }
-.aside-list .o { display: block; font-size: var(--tiny); color: var(--muted); }
-.hero-aside.portrait { display: grid; place-items: center; justify-self: end; width: 100%; max-width: 300px; aspect-ratio: 4 / 5; padding: 0; background: var(--mat); border: 1px solid var(--frame-line); border-radius: var(--radius); font-size: var(--tiny); color: var(--muted); }
+.aside-list dd { font: var(--w-display) 18px/1.35 var(--display); }
 .work-lead { max-width: 46rem; margin-bottom: clamp(56px, 6vw, 88px); }
 /* The card: a sample note and the record made from it, built in the page's own type. A faint warm light sits behind it. */
 .card-wrap { position: relative; }
@@ -275,8 +273,7 @@ html:not(.js) .tabs, html:not(.js) .bench .ctl { display: none; }
   .nav .site-nav { column-gap: 0; justify-content: space-between; margin-inline: -6px; }
   .nav .site-nav a { padding-inline: 6px; min-width: 0; }
   .hero { padding-block: 48px 56px; }
-  .hero-aside { margin-top: 40px; padding-left: 0; border-left: 0; }
-  .hero-aside.portrait { justify-self: start; max-width: 160px; }
+  .hero-aside { margin-top: 44px; }
   .card-wrap::before { inset: -30px 0; }
   .card { padding: 16px 18px 14px; }
   .card blockquote { margin: 4px 0 10px; font-size: 15.5px; line-height: 1.38; }
