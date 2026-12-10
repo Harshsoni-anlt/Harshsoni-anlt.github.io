@@ -1,6 +1,6 @@
 ---
 // The repo's README, "Measured on four sample clips": exact frame counts per clip, all synthetic,
-// at the default motion threshold (scripts/measure_filter.py in the repo prints the table). One dot per frame, 100 to a row. Filter share = 1 − sent/sampled.
+// at the default motion threshold (after scripts/fetch_sample.py --all, scripts/measure_filter.py in the repo prints the table). One dot per frame, 100 to a row. Filter share = 1 − sent/sampled.
 interface Props { table?: boolean }
 const { table = false } = Astro.props
 const clips = [
@@ -61,5 +61,5 @@ const id = table ? 'vc' : 'vh' // unique ids whether the figure is on the home p
       </tbody>
     </table>
   )}
-  <figcaption>One dot per frame. Four synthetic 30 fps clips as fetched on 1 Aug 2026, at the default motion threshold; <code>scripts/measure_filter.py</code> prints the table, in the repo.</figcaption>
+  <figcaption>One dot per frame. Four synthetic 30 fps clips as fetched on 1 Aug 2026, at the default motion threshold; after the clips are downloaded, <code>scripts/measure_filter.py</code> prints the table, in the repo.</figcaption>
 </figure>
