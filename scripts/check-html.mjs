@@ -182,7 +182,7 @@ for (const q of quests) {
 const llms = read(join(DIST, 'llms.txt')), profileJson = read(join(DIST, 'profile.json'))
 for (const [where, t] of [['profile.json', profileJson], ['llms.txt', llms], ['/resume/', text(page('resume'))]]) {
   for (const [, n] of t.matchAll(/shipped (\w+) AI systems/g)) if (n !== word(shipped)) fail(`${where}: "shipped ${n} AI systems", content has ${shipped}`)
-  for (const [, n] of t.matchAll(/with (\w+) more being measured/g)) if (n !== word(measuring)) fail(`${where}: "${n} more being measured", content has ${measuring}`)
+  for (const [, n] of t.matchAll(/and measured (\w+) more/g)) if (n !== word(measuring)) fail(`${where}: "measured ${n} more", content has ${measuring}`)
   for (const [, a, b] of t.matchAll(/\((\w+) shipped, (\w+) measured but not built\)/g)) if (a !== word(shipped) || b !== word(measuring)) fail(`${where}: "(${a} shipped, ${b} measured…)" doesn't match the content`)
 }
 // No copy types a count of systems on the home page.

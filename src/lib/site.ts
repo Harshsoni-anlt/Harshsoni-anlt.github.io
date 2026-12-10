@@ -37,7 +37,7 @@ export const tally = (q: Quest[]) => {
   const measuring = q.length - shipped
   return {
     shipped, measuring,
-    line: `In 2026 I shipped ${word(shipped)} AI systems in the open${measuring ? `, with ${word(measuring)} more being measured` : ''}.`,
+    line: `In 2026 I shipped ${word(shipped)} AI systems in the open${measuring ? `, and measured ${word(measuring)} more` : ''}.`,
   }
 }
 // Newest first.
