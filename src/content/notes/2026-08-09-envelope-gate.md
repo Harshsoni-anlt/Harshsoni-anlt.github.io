@@ -10,7 +10,7 @@ system: fieldnote-voice
 summary: "Both levels read near zero on a percentile SNR estimate. The share of loudness-envelope energy at 2–16 Hz separated them on one draw of the noise, and not reliably over 20."
 ---
 
-**Corrected 10 Dec 2026.** The separation described below held for the one draw of the noise I had measured. Over 20 draws the check refused 12 at −5 dB and 14 at −10 dB, and the modulation index ran from 0.348 to 0.496 at −5 dB and from 0.261 to 0.576 at −10 dB, so the two levels overlap. The check works as a coarse filter, not as a boundary between those levels. `scripts/robustness.py --gate-spread`, in an open pull request on the repo, now re-derives the spread; the 0.470 and 0.452 below come from the August run and are not re-derived. The text below is as written on 15 Nov.
+**Corrected 10 Dec 2026.** The separation described below held for the one draw of the noise I had measured. Over 20 draws the check refused 12 at −5 dB and 14 at −10 dB, and the modulation index ran from 0.348 to 0.496 at −5 dB and from 0.261 to 0.576 at −10 dB, so the two levels overlap. The check works as a coarse filter, not as a boundary between those levels. `scripts/robustness.py --gate-spread`, in the repo, now re-derives the spread; the 0.470 and 0.452 below come from the August run and are not re-derived. The text below is as written on 15 Nov.
 
 The boundary FieldNote's gate has to find sits between −5 dB, where all six fields come back right, and −10 dB, where one does. My first gate used a percentile SNR estimate: the quietest fifth of the clip as the noise floor, the loudest fifth as speech. It could not tell those two levels apart. Both landed near zero on its scale.
 

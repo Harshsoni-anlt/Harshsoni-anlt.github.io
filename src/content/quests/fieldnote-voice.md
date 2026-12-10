@@ -16,7 +16,7 @@ stack: [Gemini Flash-Lite, numpy, SQLite, FastAPI, React, Vite]
 repo: Harshsoni-anlt/fieldnote-voice
 featured: true
 media: { w: 1280, h: 800, small: true, alt: "FieldNote: the waveform of a spoken Hinglish note with each field marked where the model placed it, the transcript, and the structured record below it" }
-# Bench demo: the noise steps of the repo's sweep (scripts/robustness.py, pull request 5 on the repo). Scores are the
+# Bench demo: the noise steps of the repo's sweep (scripts/robustness.py in the repo). Scores are the
 # lenient ones, from one draw of the noise; 20 dB got no answer in that run. The check line is the spread over 20
 # other draws, so no step asserts one verdict for a level. `level` only orders how much noise is drawn behind the quote.
 demo:
@@ -40,7 +40,7 @@ demo:
 problem: The person who knows what happened is standing in front of it with gloves on, halfway up a ladder. The system that needs the information wants a typed form. So it gets typed later from memory, badly, or it stays a voice note in a group chat nobody can search.
 measured:
   - Before writing product code I checked the risky assumptions against the live API. One call can transcribe a note and fill a schema (a 19.3-second note took 1,106 tokens, prompt and output included, and 7.1 seconds). A field the note never mentions comes back empty, not invented. And the per-field timestamps match speech windows measured from the audio itself, not just plausible-looking ones.
-  - "Then I degraded one known clip the ways a site does, in a re-run on 10 Dec 2026 (pink noise, a reverberant room, a phone band, clipping, and combinations) and re-read it: 13 conditions, of which 11 answered and two failed with a server error. Each is scored two ways. On the one draw of the noise the model saw, all six fields held with the noise louder than the speech (−5 dB SNR), by both scores. The lenient score accepts “isle” for “aisle”; the strict one doesn’t, and gives 5 of 6 on the clean clip. The sweep and its saved outputs are in a pull request on the repo (`scripts/robustness.py`)."
+  - "Then I degraded one known clip the ways a site does, in a re-run on 10 Dec 2026 (pink noise, a reverberant room, a phone band, clipping, and combinations) and re-read it: 13 conditions, of which 11 answered and two failed with a server error. Each is scored two ways. On the one draw of the noise the model saw, all six fields held with the noise louder than the speech (−5 dB SNR), by both scores. The lenient score accepts “isle” for “aisle”; the strict one doesn’t, and gives 5 of 6 on the clean clip. The sweep and its saved outputs are in the repo (`scripts/robustness.py`)."
   - "At −10 dB it didn’t fail. It invented: a fluent transcript about a damaged tile, with “aisle four, bay seven” as “the hall” and the reference as a different number, returned like any other answer. One field of six was right by the lenient score, none by the strict one. At −15 dB it returned an empty transcript."
 decisions:
   - A local noise check runs on every recording before any API call and refuses the ones it scores as unusable. It is meant to lean toward letting audio through, because refusing good audio makes the app useless, while a noisy note that passes comes with a warning and every value can be played back. It does not do that reliably. At −5 dB, where the model’s one run was right, it refused 12 of 20 noise draws.
