@@ -16,7 +16,7 @@ stack: [Gemini Flash-Lite, numpy, SQLite, FastAPI, React, Vite]
 repo: Harshsoni-anlt/fieldnote-voice
 home:
   line: A spoken field note becomes a structured record.
-  fact: Every value links to the audio it was heard in.
+  fact: Every value links to the audio the model says it came from.
 hold: true
 featured: true
 media: { w: 1280, h: 800, small: true, card: { src: "/demos/fieldnote-voice-wave.jpg", w: 690, h: 124, ground: "#09120F" }, alt: "FieldNote: the waveform of a spoken Hinglish note with each field marked where it was heard, the transcript, and the structured record below it" }
