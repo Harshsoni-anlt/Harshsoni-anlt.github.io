@@ -10,7 +10,7 @@ found: "Stock answers come from your SQL rows; a scanned PDF it can’t read is 
 number:
   value: "29"
   what: routing tests, 4 of them the traps the old substring router fell into.
-  n: A count, not a measurement; 48 tests in all (`pytest --collect-only -q`).
+  n: A count, not a measurement; 51 tests in all (`pytest --collect-only -q`).
   measured: false
 limit: There is no OCR in this stack. Scanned PDFs don’t extract, and the app says so instead of reporting success.
 stack: [LangGraph, MCP, Groq or Ollama, ChromaDB, SQLite, FastAPI, React]
@@ -31,9 +31,9 @@ bug:
 limits:
   - No OCR. Scanned or image-only PDFs don’t extract; the app detects it and says so.
   - SQLite is single-writer, fine on a laptop and wrong for concurrent production load.
-  - The forecast is a trend-and-seasonality baseline, and it isn’t scored against a naive baseline yet.
+  - "The forecast is a heuristic: the average of the last 30 days with outbound demand, times 1.2 if the latest day is in June to August or 0.8 if it is a weekend, flat across the horizon. The MAPE the app shows is for the four scikit-learn models the Train button fits, not for that forecast."
   - Guardrails are configured but lightly tested. The first chat after startup is slow while the embedding model loads.
 open:
-  - A Tesseract fallback for scanned PDFs, and a naive baseline that every forecast has to beat.
-resumeLine: Multi-agent warehouse assistant (LangGraph, 6 agents, 19 MCP tools) answering from SQL, with bring-your-own-CSV import. Rebuilt an Apache-2.0 reference architecture to run on free tiers or offline, with 48 tests.
+  - A Tesseract fallback for scanned PDFs, and a naive baseline that every model has to beat.
+resumeLine: Multi-agent warehouse assistant (LangGraph, 6 agents, 19 MCP tools) answering from SQL, with bring-your-own-CSV import. Rebuilt an Apache-2.0 reference architecture to run on free tiers or offline, with 51 tests.
 ---
