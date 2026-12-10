@@ -34,7 +34,7 @@ const building = byDate(quests)[0]
         <p class="links"><a href="/work/"><span class="link">See the work</span></a><a href={profile.github}>GitHub</a><a href={profile.linkedin}>LinkedIn</a><a href={`mailto:${profile.email}`}>Email</a></p>
       </div>
       <aside class="hero-aside" aria-labelledby="l-now">
-        <span class="portrait" aria-hidden="true">photo</span>
+        <picture class="portrait"><source srcset="/images/portrait.webp" type="image/webp" /><img src="/images/portrait.jpg" width="1000" height="1250" alt="Harsh Soni, smiling, in a navy blazer and white shirt, outdoors" decoding="async" fetchpriority="high" /></picture>
         <h2 class="label" id="l-now"><a href="/now/">Now</a></h2>
         <dl class="aside-list">
           {building && <div><dt>Building</dt><dd><a href={`/work/${building.id}/`}>{building.data.title}</a></dd></div>}

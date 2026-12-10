@@ -111,9 +111,8 @@ details > summary { min-height: 44px; padding-block: .6rem; font-size: var(--sma
 .hero .links { margin-top: clamp(24px, 3vw, 36px); }
 /* The right half: one portrait of him, then Now as a short list. */
 @media (min-width: 60rem) { .hero { display: grid; grid-template-columns: minmax(0, 7fr) minmax(0, 4fr); gap: 64px; align-items: center; } }
-.hero-aside .portrait { display: grid; place-items: center; width: min(100%, 300px); aspect-ratio: 4 / 5; margin-bottom: 32px; overflow: hidden; background: var(--mat); border-radius: var(--radius); font-size: var(--tiny); color: var(--muted); }
-.hero-aside .portrait img { width: 100%; height: 100%; object-fit: cover; }
-.hero-aside span.portrait { border: 1px solid var(--frame-line); } /* the placeholder only: the photo itself has no frame */
+.hero-aside .portrait { display: block; width: min(100%, 300px); aspect-ratio: 4 / 5; margin-bottom: 32px; overflow: hidden; background: var(--mat); border-radius: var(--radius); }
+.hero-aside .portrait img { display: block; width: 100%; height: 100%; object-fit: cover; }
 .hero-aside .label { margin-bottom: 14px; }
 .hero-aside .label a { color: inherit; text-decoration: none; }
 .hero-aside .label a:hover { text-decoration: underline 1px var(--accent); text-underline-offset: .28em; }
