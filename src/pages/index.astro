@@ -11,7 +11,7 @@ import record from '../data/hero-note.json'
 import { building } from '../data/building'
 import { homeDemos } from '../data/home-demos'
 import { profile } from '../data/profile'
-import { STATUS_MEASURING, byDate, fmtMonth, iso, md, onHold, sortNotes } from '../lib/site'
+import { STATUS_MEASURING, byDate, fmtMonth, iso, md, onHold, sortNotes, sortNow } from '../lib/site'
 
 // The trail holds the newest six systems; every one is on /work/.
 const TRAIL = 6
@@ -26,9 +26,11 @@ const marks = [
   ...systems.map(q => ({ date: q.data.date, q, notes: notes.filter(n => n.data.system === q.id).slice(0, 1) })),
   ...notes.filter(n => !n.data.system && n.data.workDate >= oldest).slice(0, 3).map(n => ({ date: n.data.workDate, n })),
 ].sort((a, b) => +a.date - +b.date)
-// The first screen's two short lines: what is being built (the newest system), the newest note.
+// The first screen's two short lines: the Now brief (else the newest system), the newest note.
 const latest = notes.find(n => !n.data.system || ids.has(n.data.system)) ?? notes[0]
 const award = profile.awards.find(a => 'image' in a)
+// The newest Now entry; its brief, when it has one, takes the first line.
+const [now] = sortNow(await getCollection('now'))
 ---
 <Base title={`${profile.name}, ${profile.role}`} description={profile.description}>
   <main id="content">
@@ -39,7 +41,8 @@ const award = profile.awards.find(a => 'image' in a)
         <p class="lede">{profile.statement}</p>
         <p class="links"><a href="/work/"><span class="link">See the work</span></a><a href={profile.github}>GitHub</a><a href={profile.linkedin}>LinkedIn</a><a href={`mailto:${profile.email}`}>Email</a></p>
         <dl class="slots" aria-label="Now">
-          {systems[0] && <div><dt>Latest work</dt><dd><a href={`/work/${systems[0].id}/`}>{systems[0].data.title}</a></dd></div>}
+          {now?.data.brief ? <div><dt>Measuring</dt><dd><a href="/now/">{now.data.brief}</a></dd></div>
+            : systems[0] && <div><dt>Latest work</dt><dd><a href={`/work/${systems[0].id}/`}>{systems[0].data.title}</a></dd></div>}
           {latest && <div><dt>Latest note</dt><dd><a href={`/notes/${latest.id}/`}>{latest.data.title}</a></dd></div>}
         </dl>
       </div>
