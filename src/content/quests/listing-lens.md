@@ -20,7 +20,7 @@ home:
 hold: true
 featured: true
 media: { w: 1280, h: 800, small: true, card: { src: "/demos/listing-lens-photo.jpg", w: 756, h: 320, ground: "#F7F2EC" }, alt: "Listing Lens: a photo of a water bottle, an English and Hindi description, and listing fields each marked confirmed or not confirmed" }
-# Bench demo: src/components/fig/ListingLens.astro (docs/BRIEF.md "The real risk is blur", backend/quality.py floor 200).
+# Bench demo: src/components/fig/ListingLens.astro (Harshsoni-anlt/listing-lens README "Blur and darkness, measured on one photo", docs/blur-darkness-results.txt, backend/quality.py floor 200).
 demo:
   tab: Blurry photo
   prompt: Spoil the photo.
