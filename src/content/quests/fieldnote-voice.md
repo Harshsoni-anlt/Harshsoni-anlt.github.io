@@ -6,7 +6,7 @@ date: 2026-08-09
 kicker: Speech
 tagline: speech to a structured record
 ask: Speak a field note in Hindi, English or both, and get a structured record. You define the fields, and every value links to the stretch of audio the model says it came from.
-found: "Below −10 dB SNR it invents rather than errors, so a local noise gate refuses those recordings."
+found: "On a clip with heavy noise the model returned a fluent, wrong record instead of an error. A local noise check runs first; whether it refuses a recording at a given noise level depends on the noise."
 number:
   value: "6/6 → 1/6"
   what: "fields right at −5 dB SNR, then at −10 dB, by a lenient score on one draw of the noise (strict score: 6/6, then 0/6). Over 20 draws the local check refused 12 at −5 dB and let 6 through at −10 dB, so it has no dB threshold."
@@ -20,9 +20,9 @@ home:
 hold: true
 featured: true
 media: { w: 1280, h: 800, small: true, card: { src: "/demos/fieldnote-voice-wave.jpg", w: 690, h: 124, ground: "#09120F" }, alt: "FieldNote: the waveform of a spoken Hinglish note with each field marked where the model placed it, the transcript, and the structured record below it" }
-# Bench demo: the noise steps of the README's results table, as in src/components/fig/FieldNote.astro. The README
-# records answer text only at −10 dB; every other step shows its score. Gate: refuses 1/6 and worse, passes every 6/6.
-# `level` only orders how much noise is drawn behind the quote (an illustration of the step order, not a measurement).
+# Bench demo: the noise steps of the repo's sweep (scripts/robustness.py in the repo). Scores are the
+# lenient ones, from one draw of the noise; 20 dB got no answer in that run. The check line is the spread over 20
+# other draws, so no step asserts one verdict for a level. `level` only orders how much noise is drawn behind the quote.
 demo:
   tab: Noisy voice
   prompt: Turn up the noise.
