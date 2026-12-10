@@ -32,7 +32,7 @@ demo:
   sample: 4 synthetic warehouse clips, 1080p at 30 fps, as fetched on 1 Aug 2026; the counts are a table in the README.
   limit: "The filter’s saving depends on the footage: 10% on continuous action, 88% on a mostly still aisle. Four synthetic clips can’t predict yours."
 demoCredit: The footage in the demo is from a public synthetic warehouse dataset, credited in the repo’s README.
-problem: Cameras record everything and answer nothing. Footage gets watched once, after something has already gone wrong. Ten hours at 30 fps is about 1.1 million frames; sent 12 to a request, that is 90,000 requests.
+problem: Cameras record everything and answer nothing. Footage gets watched once, after something has already gone wrong. Ten hours at 30 fps is 1,080,000 frames; sent 12 to a request, that is 90,000 requests.
 measured:
   - I built this one first and measured it afterwards, and my first number was wrong. I said the filter saved almost nothing, because the only clip I had measured was the worst one.
   - Measuring all four needed no API calls, since the filter runs locally, and it split the claim in two. Sampling 30 fps down to 1 fps removed 96.5% of the frames on these clips; that share follows from the frame rate, not from what the camera sees. The motion filter depends on the footage. Across these four clips, at its default threshold, it removed 66% of what was left, from 10% on the near-miss clip to 88% on the collision clip.
@@ -40,7 +40,7 @@ decisions:
   - A check is a plain-language question plus an answer shape, yes/no, a count, one of a list or free text. It is not a fixed safety detector.
   - “`n/a`” is its own answer, separate from “no”. Without it, every frame with nothing relevant in it files an incident.
   - Frames go to the model twelve per request, so a video makes at most 34 vision requests, before retries.
-  - The dashboard shows the requests each run made next to what sending every sampled frame would take, with no frame cap, so each user sees the saving on their own footage instead of trusting my table. When more than 400 frames survive the filter, part of that gap is the cap’s. A baseline mode re-runs a video without the motion filter, up to the same 400-frame cap.
+  - The dashboard shows the requests your runs made next to what sending every sampled frame would take, with no frame cap, so each user sees the saving on their own footage instead of trusting my table. When more than 400 frames survive the filter, part of that gap is the cap’s. A baseline mode re-runs a video without the motion filter, up to the same 400-frame cap.
   - OpenCV brings its own decoders, so there is no ffmpeg to install.
 bug:
   title: The confident false alarm
