@@ -32,7 +32,8 @@ const HISTORY = /(<div class="prose note-body">\s*<p><strong>Corrected (?:[1-9]|
 const isNote = rel => /^notes\/[^/]+\/index\.html$/.test(rel)
 const htmlText = (h, note = false) => {
   if (note) h = h.replace(HISTORY, '$1$2')
-  h = h.replace(/<!--[\s\S]*?-->/g, '').replace(/<script(?![^>]*application\/ld\+json)[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ')
+  // One pass, so a "<!--" inside a script cannot swallow the page after it. A comment vanishes; a script or style is a space.
+  h = h.replace(/<!--[\s\S]*?-->|<script(?![^>]*application\/ld\+json)[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, m => (m[1] === '!' ? '' : ' '))
   const attrs = [...h.matchAll(/\s[\w:.-]+="([^"]*)"/g)].map(m => m[1])
   return decode([h.replace(INLINE, '').replace(/<[^>]*>/g, ' '), ...attrs].join(' \n '))
 }
@@ -72,6 +73,7 @@ if (process.argv.includes('--selftest')) {
     const history = note('', '10 Dec 2026', 'Corrected text.', `History: ${ex}`)
     const cases = {
       [`r${k}/index.html`]: `<main><p>Before. ${tagged}</p></main>`,
+      [`q${k}/index.html`]: `<main><script>const c = '<!--'</script><p>${xml(ex)}</p><!-- x --></main>`,
       [`e${k}/index.html`]: `<main><p>${entities}</p></main>`,
       [`a${k}/index.html`]: `<main><img src="x.jpg" alt="${xml(joined)}"></main>`,
       [`notes/n${k}/index.html`]: note(`<p>Above the marker: ${ex}</p>`, '10 Dec 2026', 'Corrected text.', 'History is fine.'),
@@ -106,7 +108,7 @@ if (process.argv.includes('--selftest')) {
   for (const h of hits) if (pass.includes(h.file)) errs.push(`false hit: "${h.rule}" in ${h.file}: …${h.at}…`)
   rmSync(d, { recursive: true, force: true })
   if (errs.length) { console.error(`claims self-test failed:\n  ${errs.join('\n  ')}`); process.exit(1) }
-  console.log(`claims self-test: ${rs.length} retired claims, each caught in 11 places (a tag inside a word, a no-break space, named entities, an attribute with a joiner, above a note's correction, inside it, a meta description, history under an undated marker, history on a page that is not a note, llms.txt, profile.json, RSS); an unknown entity is reported; note history and ${fine.length} corrected sentences pass`)
+  console.log(`claims self-test: ${rs.length} retired claims, each caught in 12 places (a tag inside a word, a no-break space, after a script holding "<!--", named entities, an attribute with a joiner, above a note's correction, inside it, a meta description, history under an undated marker, history on a page that is not a note, llms.txt, profile.json, RSS); an unknown entity is reported; note history and ${fine.length} corrected sentences pass`)
   process.exit(0)
 }
 
