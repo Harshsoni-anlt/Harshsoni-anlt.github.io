@@ -9,7 +9,7 @@ import HeroCard from '../components/HeroCard.astro'
 import Bench from '../components/Bench.astro'
 import Tile from '../components/Tile.astro'
 import { profile } from '../data/profile'
-import { benchable, byDate, failRank, fmtDate, iso, onHold, sortNotes, sortQuests } from '../lib/site'
+import { benchable, byDate, failRank, fmtDate, iso, onHold, sortDaily, sortNotes, sortQuests } from '../lib/site'
 
 const quests = sortQuests(await getCollection('quests'))
 // The headline, with its key phrase in the display face's italic.
@@ -20,14 +20,39 @@ const work = featured ? [featured, ...quests.filter(q => q !== featured)] : ques
 const notes = sortNotes(await getCollection('notes')).filter(n => !onHold(n.data.title) && !/^\W*\d/.test(n.data.title)).slice(0, 3)
 const bench = byDate(quests.filter(q => q.data.featured && benchable(q))).sort((a, b) => failRank(a.data.demo!.steps) - failRank(b.data.demo!.steps))
 const award = profile.awards.find(a => 'image' in a)
+// The first screen's right half, one of three while he chooses (ASIDE when building): now (the default), portrait
+// or shipped. Each is data: the newest system, the newest note and the newest daily page; or every shipped system.
+const ASIDE = process.env.ASIDE ?? 'now'
+const [day] = sortDaily(await getCollection('daily'))
+const building = byDate(quests)[0]
+const shipped = quests.filter(q => q.data.status === 'shipped')
 ---
 <Base title={`${profile.name}, ${profile.role}`} description={profile.description}>
   <main id="content" class="wrap">
     <header class="hero">
+      <div>
       <h1>{profile.name}</h1>
       <p class="role">{profile.role}, {profile.location}</p>
       <p class="lede" set:html={profile.statementLines.join(' ').replace(/\*(.+?)\*/g, '<span class="key">$1</span>')} />
       <p class="links"><a href="/work/"><span class="link">See the work</span></a><a href={profile.github}>GitHub</a><a href={profile.linkedin}>LinkedIn</a><a href={`mailto:${profile.email}`}>Email</a></p>
+      </div>
+      {ASIDE === 'now' && building && (
+        <aside class="hero-aside" aria-labelledby="l-now">
+          <h2 class="label" id="l-now"><a href="/now/">Now</a></h2>
+          <dl class="aside-list">
+            <div><dt>Building</dt><dd><a href={`/work/${building.id}/`}>{building.data.title}</a></dd></div>
+            {notes[0] && <div><dt>Latest note</dt><dd><a href={`/notes/${notes[0].id}/`}>{notes[0].data.title}</a></dd></div>}
+            {day && <div><dt>Daily</dt><dd><a href="/daily/">{fmtDate(new Date(day.id))}</a></dd></div>}
+          </dl>
+        </aside>
+      )}
+      {ASIDE === 'portrait' && <aside class="hero-aside portrait" aria-hidden="true"><span>photo</span></aside>}
+      {ASIDE === 'shipped' && shipped.length > 0 && (
+        <aside class="hero-aside" aria-labelledby="l-shipped">
+          <h2 class="label" id="l-shipped">Shipped</h2>
+          <ol class="aside-list">{shipped.map(q => <li><a href={`/work/${q.id}/`}><span class="n">{q.data.title}</span><span class="o">{q.data.home.line}</span></a></li>)}</ol>
+        </aside>
+      )}
     </header>
 
     <section class="sec" id="work" aria-labelledby="l-work">

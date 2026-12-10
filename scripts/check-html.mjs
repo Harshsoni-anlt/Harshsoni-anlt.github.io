@@ -86,7 +86,9 @@ for (const pnl of panels.slice(1)) shownHome = shownHome.replace(pnl, ' ')
 const count = h => text(h).split(' ').filter(w => /[\p{L}\p{N}]/u.test(w)).length
 const card = shownHome.match(/<figure class="card"[\s\S]*?<\/figure>/)?.[0] ?? ''
 const noteList = shownHome.match(/<ol class="notes"[\s\S]*?<\/ol>/)?.[0] ?? ''
-const homeWords = count(shownHome.replace(card, ' ').replace(noteList, ' ')), cardWords = count(card), listWords = count(noteList)
+// The first screen's right half, when it is a list (systems, the newest note and day), is a listing too.
+const aside = shownHome.match(/<aside class="hero-aside"[\s\S]*?<\/aside>/)?.[0] ?? ''
+const homeWords = count(shownHome.replace(card, ' ').replace(noteList, ' ').replace(aside, ' ')), cardWords = count(card), listWords = count(noteList) + count(aside)
 // The same count with the header and footer every page shares, printed beside it so the ceiling's scope is plain.
 const chrome = count((home.match(/<header[\s\S]*?<\/header>/)?.[0] ?? '') + ' ' + (home.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? ''))
 if (homeWords > 180) fail(`home: ${homeWords} words of copy (ceiling 180)`)
@@ -318,7 +320,7 @@ const js = [...home.matchAll(/<script(?![^>]*speculationrules)[^>]*>([\s\S]*?)<\
 if (js > 3072) fail(`home: ${js} bytes of JS (budget 3 KB)`)
 
 if (handedOn.length) console.log(`figures on hold still shown on pages built from other files (${handedOn.length}):\n  ` + handedOn.join('\n  '))
-console.log(`home: ${homeWords} words of copy in <main> (ceiling 180; ${homeWords + chrome} with the shared header and footer), not counting ${cardWords} in the first-screen record and ${listWords} in the dated note titles`)
+console.log(`home: ${homeWords} words of copy in <main> (ceiling 180; ${homeWords + chrome} with the shared header and footer), not counting ${cardWords} in the first-screen record and ${listWords} in the dated note titles and the first screen's list`)
 fails.forEach(m => console.log('FAIL', m))
 console.log(fails.length
   ? `html check failed (${fails.length})`
