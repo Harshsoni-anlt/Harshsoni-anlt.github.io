@@ -43,6 +43,7 @@ img, video, svg { display: block; max-width: 100%; height: auto; }
 a { color: inherit; text-decoration: underline; text-decoration-color: color-mix(in srgb, var(--accent) 55%, transparent); text-decoration-thickness: 1px; text-underline-offset: .28em; }
 a:hover { text-decoration-color: var(--accent); }
 :focus-visible { outline: 1px solid var(--accent); outline-offset: 4px; border-radius: 2px; }
+:is(p, dd):not(.links, .daily, .role, .aside-list dd) > a:not([class], :has(> .link)):focus-visible { outline-offset: 1px; } /* a link in running text: close enough not to cross the next word; boxed links keep 4px */
 ::selection { background: var(--text); color: var(--bg); }
 code { font: inherit; }
 b, strong { font-weight: 500; }
@@ -114,6 +115,7 @@ details > summary { min-height: 44px; padding-block: .6rem; font-size: var(--sma
 .hero-aside .photos span { display: grid; place-items: center; aspect-ratio: 4 / 5; background: var(--mat); border: 1px solid var(--frame-line); border-radius: var(--radius); font-size: var(--tiny); color: var(--muted); }
 .hero-aside .label { margin-bottom: 14px; }
 .hero-aside .label a { color: inherit; text-decoration: none; }
+.hero-aside .label a:hover { text-decoration: underline 1px var(--accent); text-underline-offset: .28em; }
 .aside-list > * { padding-block: 11px; border-top: 1px solid var(--line-soft); }
 .aside-list dt { font-size: var(--tiny); color: var(--muted); }
 .aside-list a { color: var(--text); text-decoration: none; }
@@ -167,7 +169,7 @@ details > summary { min-height: 44px; padding-block: .6rem; font-size: var(--sma
 /* The card takes its natural height, content from the top; its fact is in the display face. */
 .proj:not(:has(.frame)) .fact { margin-top: 22px; padding-top: 18px; font: var(--w-display) calc(var(--fs-name) * .8)/1.3 var(--display); letter-spacing: var(--ls-display); }
 .proj:not(:has(.frame)) .one { font-size: 17px; }
-.work > li:has(.proj:not(:has(.frame))) { align-self: start; }
+.work > li:not(:has(.frame)) { align-self: start; } /* one :has only: a :has inside a :has is invalid and drops the rule */
 .proj:not(:has(.frame)) .one { margin-top: 12px; max-width: 26em; }
 .proj:has(.frame) .kind { margin-bottom: 4px; }
 
@@ -369,6 +371,7 @@ html:not(.js) .tabs, html:not(.js) .bench .ctl { display: none; }
 .finding:first-of-type { border-top: 0; padding-top: 0; }
 .f-text { display: grid; gap: .8125rem; align-content: start; min-width: 0; }
 .finding h3 { font: 400 var(--step-3)/1.2 var(--serif); letter-spacing: -.005em; max-width: 30ch; text-wrap: balance; }
+.kicker > .f-kind { margin-left: .75em; } /* the kicker is a flex row, which drops the space before the kind */
 .f-kind.measured { color: var(--text); }
 .f-links { column-gap: 1.25rem; }
 .f-fig { min-width: 0; }
@@ -535,7 +538,7 @@ html:not(.js) .tabs, html:not(.js) .bench .ctl { display: none; }
 .dy-items > li { display: grid; grid-template-columns: minmax(0, 1fr); gap: .15rem; padding-block: calc(var(--gap) * .4); border-top: 1px solid var(--line-soft); overflow-wrap: anywhere; }
 .dy-items > li:first-child { padding-top: 0; border-top: 0; }
 .dy-items > li:last-child { padding-bottom: 0; }
-.dy-t { font: 400 var(--step-2)/1.3 var(--serif); max-width: 60ch; text-wrap: pretty; }
+.dy-t { font: 400 var(--step-2)/1.3 var(--serif); max-width: 60ch; text-wrap: pretty; word-break: keep-all; } /* keep-all: WebKit's pretty wrap otherwise breaks after a hyphen inside a word ("sub- / agents"); a word too long for the line still wraps (overflow-wrap on body) */
 .dy .stack time { white-space: nowrap; }
 .dy-a { text-decoration: none; }
 .dy-a:hover, .dy-a:focus-visible { text-decoration: underline; text-decoration-color: var(--accent); }
