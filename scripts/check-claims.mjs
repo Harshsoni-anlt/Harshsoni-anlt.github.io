@@ -31,12 +31,14 @@ const INLINE = /<\/?(a|abbr|b|bdi|bdo|cite|code|data|del|dfn|em|i|ins|kbd|mark|q
 const HISTORY = /(<div class="prose note-body">\s*<p><strong>Corrected (?:[1-9]|[12]\d|3[01]) (?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec) 20\d\d\.<\/strong>[\s\S]*?<\/p>)[\s\S]*?(<\/div><\/article>)/
 const isNote = rel => /^notes\/[^/]+\/index\.html$/.test(rel)
 const htmlText = (h, note = false) => {
-  if (note) h = h.replace(HISTORY, '$1$2').replace(/<script(?![^>]*application\/ld\+json)[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<!--[\s\S]*?-->/g, ' ')
+  if (note) h = h.replace(HISTORY, '$1$2')
+  h = h.replace(/<!--[\s\S]*?-->/g, '').replace(/<script(?![^>]*application\/ld\+json)[\s\S]*?<\/script>|<style[\s\S]*?<\/style>/g, ' ')
   const attrs = [...h.matchAll(/\s[\w:.-]+="([^"]*)"/g)].map(m => m[1])
   return decode([h.replace(INLINE, '').replace(/<[^>]*>/g, ' '), ...attrs].join(' \n '))
 }
-const strings = v => (typeof v === 'string' || typeof v === 'number' ? [String(v)] : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => [k, ...strings(x)]) : [])
-const textOf = (rel, raw) => norm(rel.endsWith('.json') ? strings(JSON.parse(raw)).join(' \n ') : rel.endsWith('.txt') ? raw : htmlText(rel.endsWith('.xml') ? decode(raw) : raw, isNote(rel)))
+// JSON: each field as "key: value", fields kept apart, so a key or a neighbour never completes a claim. Array indices are dropped.
+const strings = v => (typeof v === 'string' || typeof v === 'number' ? [String(v)] : Array.isArray(v) ? v.flatMap(strings) : v && typeof v === 'object' ? Object.entries(v).flatMap(([k, x]) => (x && typeof x === 'object' ? [k, ...strings(x)] : [`${k}: ${x}`])) : [])
+const textOf = (rel, raw) => norm(rel.endsWith('.json') ? strings(JSON.parse(raw)).join(' .\n ') : rel.endsWith('.txt') ? raw : htmlText(rel.endsWith('.xml') ? decode(raw) : raw, isNote(rel)))
 
 const walk = d => readdirSync(d).flatMap(f => (statSync(join(d, f)).isDirectory() ? walk(join(d, f)) : [join(d, f)]))
 const check = (dist, list) => {
@@ -64,7 +66,7 @@ if (process.argv.includes('--selftest')) {
   const must = [], pass = []
   rs.forEach((r, k) => {
     const ex = r.example
-    const tagged = ex.replace(/(\w{3})(\w+)/, '$1<em>$2</em>').replace(/ /, '\u00A0')
+    const tagged = ex.replace(/(\w{3})(\w)(\w*)/, '$1<!-- -->$2<em>$3</em>').replace(/ /, '\u00A0')
     const joined = ex.replace(/(\w)(\w)/, '$1\u2060$2')
     const entities = ex.replace(/−/g, '&minus;').replace(/ /, '&thinsp;').replace(/(\w{3})(\w)/, '$1&shy;$2')
     const history = note('', '10 Dec 2026', 'Corrected text.', `History: ${ex}`)
@@ -96,7 +98,9 @@ if (process.argv.includes('--selftest')) {
     'That doesn’t mean offline: the systems that call Gemini need a free API key.',
     'Put no MAPE figure on the site until a committed script prints it.',
   ]
-  put('ok/index.html', `<main><p>${fine.join(' ')}</p></main>`), pass.push('ok/index.html')
+  put('ok/index.html', `<main><p>${fine.join(' ')}</p></main><script>let r = n&&i; const s = 'guaranteed'</script><style>a::after { content: 'fully offline' }</style>`), pass.push('ok/index.html')
+  put('ok/profile.json', JSON.stringify({ notes: [{ title: 'Why this site shows no MAPE' }, { title: 'Two' }], limit: 'At −10 dB it invented.', runs: [3, 12] })), pass.push('ok/profile.json')
+  put('m/profile.json', JSON.stringify({ forecast: { mape: '12.5%' } })), must.push(['m/profile.json', rs.find(r => /MAPE/.test(r.name)).name])
   const { hits } = check(d, list), errs = []
   for (const [file, name] of must) if (!hits.some(h => h.file === file && h.rule === name)) errs.push(`missed "${name}" in ${file}`)
   for (const h of hits) if (pass.includes(h.file)) errs.push(`false hit: "${h.rule}" in ${h.file}: …${h.at}…`)
