@@ -11,7 +11,9 @@
     "@fontsource-variable/hanken-grotesk": "^5.3.1",
     "@fontsource-variable/ysabeau-office": "^5.3.1",
     "@fontsource/cormorant-garamond": "^5.3.1",
+    "@fontsource/ibm-plex-serif": "^5.3.1",
     "@fontsource/spectral": "^5.3.1",
+    "@fontsource/stix-two-text": "^5.3.1",
     "astro": "^7.4.4"
   }
 }

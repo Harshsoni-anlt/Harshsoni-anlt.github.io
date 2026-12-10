@@ -19,7 +19,7 @@ if (d.question && !found) throw new Error(`Note ${n.id}: no open question ${d.qu
 // A question that carries a figure on hold is not on /research/ for now, so there is nothing to link to.
 const q = found && !onHold(found.q, found.why, found.answer) ? found : undefined
 ---
-<Base title={`${d.title} · ${profile.name}`} description={plain(d.summary)}>
+<Base title={`${d.title}, by ${profile.name}`} description={plain(d.summary)}>
   <main id="content" class="wrap">
     <article class="note">
       <header class="cs-head">

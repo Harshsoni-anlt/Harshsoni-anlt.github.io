@@ -16,7 +16,7 @@ const showFig = fig && f.fig
 ---
 {tile ? (
   <article class="finding tile" id={f.id} aria-labelledby={`h-${f.id}`}>
-    <p class="kicker">{f.topic} · <span class:list={['f-kind', f.kind]}>{KIND[f.kind]}</span></p>
+    <p class="kicker">{f.topic} <span class:list={['f-kind', f.kind]}>{KIND[f.kind]}</span></p>
     <div class="evidence">
       <p class:list={['num', { plain: !measured }]}>{measured ? <mark>{f.num}</mark> : f.num}</p>
       <h3 id={`h-${f.id}`}>{f.claim}</h3>
@@ -30,7 +30,7 @@ const showFig = fig && f.fig
 ) : (
   <article class:list={['finding', { 'has-fig': showFig }]} id={f.id} aria-labelledby={`h-${f.id}`}>
     <div class="f-text">
-      <p class="kicker">{f.topic} · <span class:list={['f-kind', f.kind]}>{KIND[f.kind]}</span></p>
+      <p class="kicker">{f.topic} <span class:list={['f-kind', f.kind]}>{KIND[f.kind]}</span></p>
       <h3 id={`h-${f.id}`}>{f.claim}</h3>
       <div class="evidence">
         <p class:list={['num', { plain: !measured }]}>{measured ? <mark>{f.num}</mark> : f.num}</p>

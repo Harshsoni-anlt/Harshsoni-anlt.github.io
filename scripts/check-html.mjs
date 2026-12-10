@@ -59,7 +59,7 @@ for (const f of pages) {
   const links = [...nav.matchAll(/<li><a href="([^"]+)"[^>]*>([^<]+)<\/a><\/li>/g)].map(m => `${m[2]} ${m[1]}`)
   if (links.join() !== NAV.map(n => n.join(' ')).join()) fail(`${name}: nav is not the six sections in order`)
   if (!/<a class="mark" href="\/">Harsh Soni<\/a>/.test(nav)) fail(`${name}: the name does not link home`)
-  if (!/<html[^>]*data-look="s[123]"/.test(h)) fail(`${name}: no data-look on <html>`)
+  if (!/<html[^>]*data-look="s[123](-r3)?"/.test(h)) fail(`${name}: no data-look on <html>`)
   if (/fonts\.(googleapis|gstatic)\.com/.test(h)) fail(`${name}: loads fonts from outside the site`)
 }
 
@@ -87,6 +87,8 @@ const count = h => text(h).split(' ').filter(w => /[\p{L}\p{N}]/u.test(w)).lengt
 const card = shownHome.match(/<figure class="card"[\s\S]*?<\/figure>/)?.[0] ?? ''
 const noteList = shownHome.match(/<ol class="notes"[\s\S]*?<\/ol>/)?.[0] ?? ''
 const homeWords = count(shownHome.replace(card, ' ').replace(noteList, ' ')), cardWords = count(card), listWords = count(noteList)
+// The same count with the header and footer every page shares, printed beside it so the ceiling's scope is plain.
+const chrome = count((home.match(/<header[\s\S]*?<\/header>/)?.[0] ?? '') + ' ' + (home.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? ''))
 if (homeWords > 180) fail(`home: ${homeWords} words of copy (ceiling 180)`)
 
 // 2. /research/ findings: each has a number or the "Built in the open" label, its sample and its limit in the same
@@ -153,7 +155,9 @@ const panelIds = [...home.matchAll(/<section[^>]*id="(demo-[^"]+)"[^>]*data-pane
 if ([...panelIds].sort().join() !== [...benchQuests].sort().join()) fail(`home: demo panels (${panelIds.join()}) don't match the systems whose demo may be shown (${benchQuests.join()})`)
 const tabs = [...home.matchAll(/<input[^>]*value="(demo-[^"]+)"[^>]*data-tab/g)].map(x => x[1])
 if (tabs.join() !== (benchQuests.length > 1 ? panelIds.join() : '')) fail(`home: demo tabs (${tabs.join() || 'none'}) don't match the panels`)
-if (benchQuests.length && !/<h2[^>]*class="label"[^>]*>Try it<\/h2>/.test(home)) fail('home: no "Try it" section')
+if (benchQuests.length && !/<h2[^>]*>Try it<\/h2>/.test(home)) fail('home: no "Try it" heading')
+if (/<h1[^>]*>[\s\S]*?<(em|i)\b/.test(home.match(/<h1[\s\S]*?<\/h1>/)?.[0] ?? '')) fail('home: the headline carries an italic phrase')
+for (const [, t] of resStrip.matchAll(/<\/time><span>([^<]+)<\/span>/g)) if (/^\W*\d/.test(t)) fail(`home: a Research strip title leads with a number (${t})`)
 for (const id of panelIds) {
   const slug = id.slice(5)
   const panel = home.match(new RegExp(`<section[^>]*id="${id}"[\\s\\S]*?</section>`))?.[0] ?? ''
@@ -314,7 +318,7 @@ const js = [...home.matchAll(/<script(?![^>]*speculationrules)[^>]*>([\s\S]*?)<\
 if (js > 3072) fail(`home: ${js} bytes of JS (budget 3 KB)`)
 
 if (handedOn.length) console.log(`figures on hold still shown on pages built from other files (${handedOn.length}):\n  ` + handedOn.join('\n  '))
-console.log(`home: ${homeWords} words of copy (ceiling 180), not counting ${cardWords} in the first-screen record and ${listWords} in the dated note titles`)
+console.log(`home: ${homeWords} words of copy in <main> (ceiling 180; ${homeWords + chrome} with the shared header and footer), not counting ${cardWords} in the first-screen record and ${listWords} in the dated note titles`)
 fails.forEach(m => console.log('FAIL', m))
 console.log(fails.length
   ? `html check failed (${fails.length})`

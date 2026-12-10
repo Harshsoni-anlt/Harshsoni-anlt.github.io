@@ -1,0 +1,81 @@
+/* Round-three version of look s1, kept for comparison (LOOK=s1-r3). Look s1: warm paper, one serif throughout (Spectral), one ink-blue accent. Light is the default; dark follows
+   the system setting. Tokens only (see s3.css). The soft-line and tick colours are not in the s1 palette table;
+   they were chosen here between its ground and its line. scripts/contrast.mjs checks the rest. */
+@import '@fontsource/spectral/latin-300.css';
+@import '@fontsource/spectral/latin-400.css';
+@import '@fontsource/spectral/latin-500.css';
+@import '@fontsource/spectral/latin-300-italic.css';
+@import '@fontsource/spectral/latin-400-italic.css';
+
+:root {
+  color-scheme: light;
+  --bg: #F6F4EF;
+  --alt: #F1EEE7;
+  --surface: #FCFBF8;
+  --mat: #ECE8DF;
+  --line: #DAD5CA;
+  --line-soft: #E6E2D9;
+  --frame-line: #D3CDC0;
+  --tick: #DDD8CD;
+  --text: #1E1B17;
+  --muted: #665F55;
+  --accent: #2F4A66;
+  --status: #964A33;
+  --shadow: 0 1px 2px rgba(40, 32, 20, .04), 0 18px 40px -24px rgba(40, 32, 20, .22);
+  --dim: 1;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #161412;
+    --alt: #1A1816;
+    --surface: #1E1B18;
+    --mat: #1F1C19;
+    --line: #332F2A;
+    --line-soft: #262320;
+    --frame-line: #4C463F;
+    --tick: #3A3631;
+    --text: #EAE5DB;
+    --muted: #A69E91;
+    --accent: #A7BBD0;
+    --status: #D6A08B;
+    --shadow: 0 1px 2px rgba(0, 0, 0, .3), 0 18px 40px -24px rgba(0, 0, 0, .7);
+    --dim: .9;
+  }
+}
+
+:root {
+  --display: 'Spectral', Georgia, serif;
+  --sans: 'Spectral', Georgia, serif;
+  --w-display: 300;
+  --w-name: 400;
+  --ls-display: -.015em;
+  --fs-body: 16px;
+  --fs-h1: clamp(36px, 4.3vw, 62px);
+  --fs-name: 26px;
+  --fs-prompt: clamp(27px, 2.2vw, 32px);
+  --fs-quote: 20px;
+  --quote-style: italic;
+  --fs-mark: 21px;
+  --w-mark: 400;
+  --label-font: italic 400 16px/1.6 var(--sans);
+  --label-caps: normal;
+  --label-ls: 0;
+  --label-rule: 28px;
+  --radius: 6px;
+  --radius-in: 2px;
+  --frame-pad: 10px;
+  --frame-pad-sm: 5px;
+}
+
+/* What this look does its own way: an italic phrase in the headline, a ruled label, a glow behind the card. */
+:root {
+  --glow: color-mix(in srgb, var(--accent) 10%, transparent);
+  --ls-h1: var(--ls-display);
+  --fs-note: 20px;
+  --headline-accent: italic;
+  --label-color: var(--muted);
+  --label-gap: 14px;
+  --status-fill: var(--status);
+  --radius-sheet: var(--radius);
+}

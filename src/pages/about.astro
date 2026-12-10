@@ -5,7 +5,7 @@ import { profile } from '../data/profile'
 const [lead, ...rest] = profile.about
 const award = profile.awards.find(a => 'image' in a)
 ---
-<Base title={`About · ${profile.name}`} description={lead}>
+<Base title={`About, by ${profile.name}`} description={lead}>
   <main id="content" class="wrap">
     <header class="cs-head">
       <p class="kicker">About</p>

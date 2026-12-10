@@ -1,6 +1,6 @@
 ---
 // One system as a card (home and /work/): one legible crop of its screenshot in the frame (the crop is `focus` and
-// `zoom` in its file), its name, one line and one plain fact, or a figure with its qualifier once one is set and
+// `zoom` in its file, or a part cut out beforehand as `media.card`), its name, one line and one plain fact, or a figure with its qualifier once one is set and
 // the system is not on hold. With no screenshot the card is typographic, the same size. `featured` lays the card
 // large across both columns. The whole card is one link.
 import type { CollectionEntry } from 'astro:content'
@@ -12,7 +12,7 @@ const figure = !d.hold && h.figure
 ---
 <li id={q.id} class:list={{ feat: featured }}>
   <a class="proj" href={`/work/${q.id}/`}>
-    {m && <span class="frame"><span class="clip" style={`--f:${m.focus};--z:${m.zoom}`}><img src={`/demos/${q.id}.jpg`} width={m.w} height={m.h} loading={featured ? 'eager' : 'lazy'} decoding="async" alt="" style={`view-transition-name: s-${q.id}`} /></span></span>}
+    {m && <span class="frame"><span class:list={['clip', { fit: m.card }]} style={m.card ? `--g:${m.card.ground}` : `--f:${m.focus};--z:${m.zoom}`}><img src={m.card?.src ?? `/demos/${q.id}.jpg`} width={m.card?.w ?? m.w} height={m.card?.h ?? m.h} loading={featured ? 'eager' : 'lazy'} decoding="async" alt="" style={`view-transition-name: s-${q.id}`} /></span></span>}
     <div class="body">
       {h.kind && <p class="kind">{h.kind}</p>}
       <h3 class="name"><span style={`view-transition-name: t-${q.id}`}>{d.title}</span></h3>

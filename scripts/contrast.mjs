@@ -25,7 +25,8 @@ const PAIRS = [
 
 let failed = 0, themes = 0
 const looks = readdirSync(DIR).filter(f => f.endsWith('.css')).sort()
-if (looks.join() !== 's1.css,s2.css,s3.css') { console.log(`FAIL: expected s1, s2 and s3 in src/styles/looks/, found ${looks.join(', ')}`); process.exit(1) }
+const WANT = ['s1', 's1-r3', 's2', 's2-r3', 's3', 's3-r3'].map(l => l + '.css').sort()
+if (looks.join() !== WANT.join()) { console.log(`FAIL: expected ${WANT.join(', ')} in src/styles/looks/, found ${looks.join(', ')}`); process.exit(1) }
 for (const file of looks) {
   const css = readFileSync(new URL(file, DIR), 'utf8')
   const first = css.match(/^:root \{([\s\S]*?)\n\}/m)?.[1]
@@ -46,5 +47,5 @@ for (const file of looks) {
     console.log(`${file.replace('.css', '')} ${name}${name === firstName ? ' (default)' : ''}: lowest text pair ${low.toFixed(2)}:1`)
   }
 }
-console.log(failed ? `${failed} contrast failure(s)` : `contrast: ${PAIRS.length} pairs pass in ${themes} themes (s1, s2, s3 × light, dark; text ≥ 4.5:1, large text and marks ≥ 3:1)`)
+console.log(failed ? `${failed} contrast failure(s)` : `contrast: ${PAIRS.length} pairs pass in ${themes} themes (s1, s2, s3 and their -r3 versions × light, dark; text ≥ 4.5:1, large text and marks ≥ 3:1)`)
 process.exit(failed ? 1 : 0)

@@ -10,7 +10,7 @@ const all = byDate(await getCollection('quests'))
 const quests = [...all.filter(q => q.data.status === 'shipped'), ...all.filter(q => q.data.status !== 'shipped')]
 const featured = quests.find(q => q.data.media)
 ---
-<Base title={`Work · ${profile.name}`} description="Every open-source system I have built, each with its own page: what it does, what was checked, and its limits.">
+<Base title={`Work, by ${profile.name}`} description="Every open-source system I have built, each with its own page: what it does, what was checked, and its limits.">
   <main id="content" class="wrap">
     <header class="cs-head">
       <p class="kicker">Work</p>

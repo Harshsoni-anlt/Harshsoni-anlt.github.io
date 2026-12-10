@@ -13,21 +13,19 @@ import { benchable, byDate, failRank, fmtDate, iso, onHold, sortNotes, sortQuest
 
 const quests = sortQuests(await getCollection('quests'))
 // The headline, with its key phrase in the display face's italic.
-const key = profile.statementKey
-const [before, after] = profile.statement.split(key)
 // Work: the newest shipped system with a screenshot is featured; the rest follow in their `order`.
 const featured = byDate(quests).find(q => q.data.status === 'shipped' && q.data.media)
 const work = featured ? [featured, ...quests.filter(q => q !== featured)] : quests
-// Research: the three newest notes whose title quotes no figure on hold.
-const notes = sortNotes(await getCollection('notes')).filter(n => !onHold(n.data.title)).slice(0, 3)
+// Research: the three newest notes whose title neither leads with a number nor quotes a figure on hold.
+const notes = sortNotes(await getCollection('notes')).filter(n => !onHold(n.data.title) && !/^\W*\d/.test(n.data.title)).slice(0, 3)
 const bench = byDate(quests.filter(q => q.data.featured && benchable(q))).sort((a, b) => failRank(a.data.demo!.steps) - failRank(b.data.demo!.steps))
 const award = profile.awards.find(a => 'image' in a)
 ---
-<Base title={`${profile.name} · ${profile.role}`} description={profile.description}>
+<Base title={`${profile.name}, ${profile.role}`} description={profile.description}>
   <main id="content" class="wrap">
     <header class="hero">
       <div>
-        <h1>{before}<em>{key}</em>{after}</h1>
+        <h1>{profile.statementLines.map((l, i) => <>{i > 0 && ' '}<span class="l" set:html={l.replace(/\*(.+?)\*/g, '<span class="key">$1</span>')} /></>)}</h1>
         <a class="way-in" href="/work/"><span class="link">See the work</span></a>
       </div>
       <HeroCard />
@@ -49,14 +47,14 @@ const award = profile.awards.find(a => 'image' in a)
 
     {bench.length > 0 && (
       <section class="sec" id="try" aria-labelledby="l-try">
-        <h2 class="label" id="l-try">Try it</h2>
+        <h2 class="vh" id="l-try">Try it</h2>
         <Bench systems={bench} />
       </section>
     )}
 
     {award && 'image' in award && (
       <section class="sec" id="recognition" aria-labelledby="l-rec">
-        <h2 class="label" id="l-rec">Recognition</h2>
+        <h2 class="vh" id="l-rec">Recognition</h2>
         <figure class="award">
           <span class="frame sm"><span class="clip toned" style={`--o:${award.image.focus}`}><img src={award.image.src} width={award.image.w} height={award.image.h} alt={award.image.alt} loading="lazy" decoding="async" /></span></span>
           <figcaption class="what">{award.caption}</figcaption>

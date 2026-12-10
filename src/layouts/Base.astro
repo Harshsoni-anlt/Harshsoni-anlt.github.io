@@ -33,7 +33,7 @@ const [today] = sortDaily(await getCollection('daily'))
   <meta property="og:site_name" content={profile.name} />
   <meta property="og:image" content={new URL('/og.jpg', Astro.site)} />
   <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="627" />
+  <meta property="og:image:height" content="630" />
   <meta property="og:image:alt" content={`${profile.name}: ${profile.statement}`} />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={title} />
@@ -57,8 +57,8 @@ const [today] = sortDaily(await getCollection('daily'))
   <slot />
   <footer class="wrap close" id="contact">
     <div>
-      {today && <a href="/daily/"><span class="link">Daily · <time datetime={today.id}>{fmtDate(new Date(today.id))}</time></span></a>}
-      <p class="role">{profile.role} · {profile.location} · <a href="/now/"><span class="link">Now</span></a></p>
+      {today && <p class="daily"><a href="/daily/"><span class="link">Daily</span></a><time datetime={today.id}>{fmtDate(new Date(today.id))}</time></p>}
+      <p class="role"><span>{profile.role}</span><span>{profile.location}</span><a href="/now/"><span class="link">Now</span></a></p>
     </div>
     <nav aria-label="Contact">
       <ul>

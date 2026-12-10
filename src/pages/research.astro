@@ -18,7 +18,7 @@ const shown = {
 }
 const slug = (s: string) => s.replace(/\W+/g, '-').toLowerCase()
 ---
-<Base title={`Research: one question I keep testing · ${profile.name}`} description={`${profile.question} What I’ve measured against it, what’s open, what would show it wrong, and everything I’ve studied by area.`}>
+<Base title={`Research: one question I keep testing, by ${profile.name}`} description={`${profile.question} What I’ve measured against it, what’s open, what would show it wrong, and everything I’ve studied by area.`}>
   <main id="content">
     <div class="wrap">
     <header class="cs-head">
@@ -49,7 +49,7 @@ const slug = (s: string) => s.replace(/\W+/g, '-').toLowerCase()
                 <h3>{o.q}</h3>
                 <p class="muted">{o.why}</p>
                 <p><b>What would answer it:</b> {o.answer}</p>
-                {touching.length > 0 && <p class="oq-notes">Notes: {touching.map((n, i) => <>{i > 0 && ' · '}<a href={`/notes/${n.id}/`}>{n.data.title}</a></>)}</p>}
+                {touching.length > 0 && <p class="oq-notes">Notes: {touching.map((n, i) => <>{i > 0 && ', '}<a href={`/notes/${n.id}/`}>{n.data.title}</a></>)}</p>}
               </div>
             </li>
           )

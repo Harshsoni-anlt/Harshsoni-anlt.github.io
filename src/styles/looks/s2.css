@@ -1,5 +1,5 @@
-/* Look s2: grey stone, one humanist sans throughout (Ysabeau Office), a slate-blue accent. Light is the default;
-   dark follows the system setting. Tokens only (see s3.css). */
+/* Look s2: a record sheet on grey stone. One humanist sans throughout (Ysabeau Office), a slate accent, and a deep ochre
+   kept for the one thing not said. Light is the default; dark follows the system setting. Tokens only (see s3.css). */
 @import '@fontsource-variable/ysabeau-office/wght.css';
 @import '@fontsource-variable/ysabeau-office/wght-italic.css';
 
@@ -12,11 +12,12 @@
   --line: #D2CFC8;
   --line-soft: #D9D6D0;
   --frame-line: #ABA79E;
-  --tick: #C9C6BF;
+  --tick: #C2BFB7;
   --text: #1E1E1C;
   --muted: #53514B;
   --accent: #2F5266;
-  --status: #843E29;
+  --status: #694D0C;
+  --glow: rgba(205, 192, 165, .5);
   --shadow: 0 1px 1px rgba(40, 34, 22, .05), 0 6px 14px -6px rgba(40, 34, 22, .10), 0 28px 56px -24px rgba(40, 34, 22, .22);
   --dim: 1;
 }
@@ -34,7 +35,8 @@
     --text: #E9E7E1;
     --muted: #A5A29A;
     --accent: #A8C1D1;
-    --status: #D9A08A;
+    --status: #DDB659;
+    --glow: rgba(150, 120, 80, .16);
     --shadow: 0 1px 1px rgba(0, 0, 0, .3), 0 6px 14px -6px rgba(0, 0, 0, .4), 0 28px 56px -24px rgba(0, 0, 0, .7);
     --dim: .9;
   }
@@ -46,8 +48,9 @@
   --w-display: 400;
   --w-name: 500;
   --ls-display: -.012em;
+  --ls-h1: -.016em;
   --fs-body: 18px;
-  --fs-h1: clamp(36px, 4vw, 58px);
+  --fs-h1: clamp(37px, 4.6vw, 66px);
   --fs-name: 24px;
   --fs-prompt: clamp(27px, 2.1vw, 30px);
   --fs-quote: 20px;
@@ -55,10 +58,16 @@
   --fs-mark: 19px;
   --w-mark: 600;
   --label-font: 500 16.5px/1.6 var(--sans);
+  --label-color: var(--muted);
+  --headline-accent: normal;
   --label-caps: normal;
   --label-ls: 0;
-  --label-rule: 28px;
+  --label-rule: 0px;
+  --label-gap: 0px;
+  --fs-note: 20px;
+  --status-fill: var(--status);
   --radius: 5px;
+  --radius-sheet: 5px;
   --radius-in: 2px;
   --frame-pad: 5px;
   --frame-pad-sm: 4px;

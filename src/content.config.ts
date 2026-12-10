@@ -75,7 +75,9 @@ const quests = defineCollection({
     featured: z.boolean().default(false), // eligible for the home gallery (newest four) and, with a demo, the bench
     // public/demos/<id>{.jpg,.mp4}: screenshot + video; small: true when <id>-640.jpg exists for the gallery's srcset
     // focus + zoom: the one legible part of the screenshot a card shows (a point as "x% y%" and a scale).
-    media: z.object({ alt: z.string(), w: z.number(), h: z.number(), small: z.boolean().default(false), focus: z.string().default('50% 0%'), zoom: z.number().min(1).max(1.8).default(1) }).optional(),
+    media: z.object({ alt: z.string(), w: z.number(), h: z.number(), small: z.boolean().default(false), focus: z.string().default('50% 0%'), zoom: z.number().min(1).max(1.8).default(1),
+      // card: a part of the screenshot cut out beforehand for the card, with the screenshot's ground colour.
+      card: z.object({ src: z.string(), w: z.number(), h: z.number(), ground: z.string() }).strict().optional() }).optional(),
     demoCredit: z.string().optional(), // credit for the footage in the video
     demo: demo.optional(),
     problem: z.string(),

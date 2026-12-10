@@ -5,7 +5,9 @@ export const profile = {
   role: 'Forward Deployed Engineer',
   location: 'Bengaluru',
   statement: 'I build enterprise AI that says when it doesn’t know.',
-  statementKey: 'says when it doesn’t know', // set in the display face's italic on the home page
+  // The same sentence as the home page sets it on a wide screen: three lines, broken by hand. *…* marks the key
+  // phrase, which a look may set apart (most do not).
+  statementLines: ['I build enterprise AI', 'that *says when*', '*it doesn’t know.*'], // set in the display face's italic on the home page
   question: 'When does a model invent instead of saying it can’t tell, and can a cheap check outside the model catch it first?',
   description: 'Forward Deployed Engineer, Bengaluru. I build enterprise AI that says when it doesn’t know.',
   email: 'harshsoni.hsw@gmail.com',
@@ -38,7 +40,7 @@ export const profile = {
       when: '2026 — now',
       org: 'Kyndryl',
       title: 'Lead II, Forward Deployed Engineer',
-      place: 'Bengaluru (hybrid) · Jan 2026 – present',
+      place: 'Bengaluru (hybrid), Jan 2026 – present',
       line: 'I partner with clients to turn business problems into AI solution architectures, take on RFQs, proposals and consulting, and take proofs of concept to production across LLMs, agentic AI, RAG, document intelligence and MLOps.',
       short: 'Client problems into AI solution architectures; RFQs, proposals and consulting; proofs of concept to production.',
     },
@@ -47,7 +49,7 @@ export const profile = {
       when: '2022 — 2026',
       org: 'UPL',
       title: 'Data Scientist, Digital & Analytics CoE',
-      place: 'Bengaluru and Mumbai · Jan 2022 – Jan 2026',
+      place: 'Bengaluru and Mumbai, Jan 2022 – Jan 2026',
       line: 'Technical lead; I mentored a team of three data scientists and interns.',
     },
     {
@@ -55,7 +57,7 @@ export const profile = {
       when: '2021',
       org: 'Hindustan Petroleum Corporation Limited (HPCL)',
       title: 'Data Science Intern',
-      place: 'Mumbai · Jun – Aug 2021',
+      place: 'Mumbai, Jun – Aug 2021',
       line: 'A vector-space NLP model with semantic search in R, 88% accuracy, and a Shiny dashboard HR managers used to explore survey themes and form teams. I later extended it into my TISS dissertation.',
       short: 'NLP with semantic search in R (88% accuracy) and a Shiny dashboard for HR survey themes; extended into my TISS dissertation.',
     },
@@ -73,7 +75,7 @@ export const profile = {
   awards: [
     {
       when: '2024 — 25',
-      title: 'UPL OpenAg Awards · Winner',
+      title: 'UPL OpenAg Awards, Winner',
       caption: 'UPL OpenAg Award 2024-2025. Winner.', // beside the photo
       line: 'The “Win win win” award in the Living the Values Awards, with a Certificate of Excellence signed by UPL’s Chairman & Group CEO, for my AI demand-forecasting project.',
       image: { src: '/images/upl-openag-award-2025.jpg', w: 899, h: 1200, focus: '50% 67%', alt: 'UPL OpenAg Awards 2024–2025 trophy reading “Harsh Soni, Winner” beside a UPL Certificate of Excellence' },

@@ -8,11 +8,11 @@ const quests = sortQuests(await getCollection('quests'))
 const work = sortWork(await getCollection('work'))
 const jobs = profile.experience.map(e => ({ ...e, items: work.filter(w => w.data.chapter === e.id) }))
 ---
-<Base title={`${profile.name} · Résumé`} description={profile.description}>
+<Base title={`${profile.name}, résumé`} description={profile.description}>
   <main id="content" class="wrap plain-page cv">
     <header class="cv-head">
       <h1>{profile.name}</h1>
-      <p class="role">{profile.role} · {profile.location}</p>
+      <p class="role">{profile.role}, {profile.location}</p>
       <ul class="links" aria-label="Contact">
         <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
         <li><a href={profile.linkedin}>linkedin.com/in/harsh--soni</a></li>
@@ -29,7 +29,7 @@ const jobs = profile.experience.map(e => ({ ...e, items: work.filter(w => w.data
       <h2 class="label">Experience</h2>
       {jobs.map(j => (
         <div class="item" id={j.id}>
-          <h3>{j.title} · {j.org}</h3>
+          <h3>{j.title}, {j.org}</h3>
           <p class="when">{j.place}</p>
           <p>{j.line}</p>
           {j.items.length > 0 && (
@@ -66,7 +66,7 @@ const jobs = profile.experience.map(e => ({ ...e, items: work.filter(w => w.data
       <h2 class="label">Education</h2>
       {profile.education.map(e => (
         <div class="item">
-          <h3>{e.title} · {e.org}</h3>
+          <h3>{e.title}, {e.org}</h3>
           <p class="when">{e.when}</p>
           {'line' in e && <p>{e.line}</p>}
         </div>

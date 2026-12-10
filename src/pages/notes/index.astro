@@ -6,7 +6,7 @@ import { NOTE_TYPE, fmtDate, iso, sortNotes } from '../../lib/site'
 
 const notes = sortNotes(await getCollection('notes'))
 ---
-<Base title={`Notes · ${profile.name}`} description="Dated notes on when a model invents instead of saying it can’t tell: measurements, revisions, reading and things found while building.">
+<Base title={`Notes, by ${profile.name}`} description="Dated notes on when a model invents instead of saying it can’t tell: measurements, revisions, reading and things found while building.">
   <main id="content" class="wrap">
     <header class="cs-head">
       <p class="kicker">Notes</p>

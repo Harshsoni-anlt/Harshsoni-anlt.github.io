@@ -19,7 +19,7 @@ home:
   fact: Every value links to the audio it was heard in.
 hold: true
 featured: true
-media: { w: 1280, h: 800, small: true, focus: "50% 2%", zoom: 1.8, alt: "FieldNote: the waveform of a spoken Hinglish note with each field marked where it was heard, the transcript, and the structured record below it" }
+media: { w: 1280, h: 800, small: true, card: { src: "/demos/fieldnote-voice-wave.jpg", w: 690, h: 124, ground: "#09120F" }, alt: "FieldNote: the waveform of a spoken Hinglish note with each field marked where it was heard, the transcript, and the structured record below it" }
 # Bench demo: the noise steps of the README's results table, as in src/components/fig/FieldNote.astro. The README
 # records answer text only at −10 dB; every other step shows its score. Gate: refuses 1/6 and worse, passes every 6/6.
 # `level` only orders how much noise is drawn behind the quote (an illustration of the step order, not a measurement).
