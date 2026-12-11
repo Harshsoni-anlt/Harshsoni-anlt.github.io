@@ -8,6 +8,8 @@ system: video-incident-intel
 summary: "A yes/no check over a frame with nothing relevant in it needs a third answer, so `n/a` became one."
 ---
 
+**Corrected 11 Dec 2026.** In FieldNote, the prompt asks for an empty field rather than a guess, and the app stores any value the model scores at or below a confidence floor as empty. How often a field the note never mentioned still comes back filled hasn’t been counted. In Listing Lens, each field’s flag says whether the model saw it in the photo; it is the model’s own report. The text below is as written on 15 Nov.
+
 A check that answers yes or no needs a third answer for frames it doesn't apply to. In Video Incident Intelligence that answer is `n/a`, and it is kept apart from "no".
 
 The case that forced it was a hi-vis check on a clip with nobody in it. The model answered "no" at 0.95 confidence, which was true. The incident rule read that "no" as "somebody here isn't wearing hi-vis" and filed a high-severity incident about a clip with no people. Every frame with nothing relevant in it would have done the same.
