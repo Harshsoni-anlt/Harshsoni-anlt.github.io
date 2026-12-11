@@ -41,11 +41,11 @@ demo:
   limit: Blur and darkness tested on one photo, one call per condition. The sharpness floor (200) is a default, and it also refuses the dark copy and light blur that the model read.
 problem: A small seller has a product and a phone. What they don’t have is twenty minutes per item to write a title, a category and a description, and then a Hindi version for the customers who’ll read it in Hindi.
 measured:
-  - Before any product code, three Creative Commons photos (a bottle, a backpack, a grinder) went through the live API, one call each, with a `visible_in_photo` flag asked for on every field. Capacity and waterproofing came back unconfirmed on all three, and the backpack’s brand came back “Unknown” instead of a guessed name. No run without the flag was made, so what the flag changes is not measured.
+  - Before any product code, three Creative Commons photos (a bottle, a backpack, a grinder) went through the live API, one call each, with a `visible_in_photo` flag asked for on every field. Capacity and waterproofing were marked not seen on all three, and the backpack’s brand came back “Unknown” instead of a guessed name. No run without the flag is recorded, so what the flag changes is not measured.
   - "Re-measured 10 Dec 2026 with a committed script, on the bottle: heavy blur (sigma 6) dropped the brand to “Unknown” at 0.30, marked not seen; light blur and 12% brightness still read “Niksun” at 0.90 to 0.95. Sharpness was 3,864 on the original and 1.6 heavily blurred; the 12% copy scored 57.0, so the local gate refuses it too."
 decisions:
   - A local gate checks sharpness before a photo is sent; darkening lowers the score too.
-  - One call fills every field and writes both descriptions, about 1,700 tokens per photo.
+  - One call fills every field and writes both descriptions, about 1,700 to 1,750 tokens on the bottle photo with its field set.
   - The field list travels with each request, so editing a preset never breaks a listing already made from it.
   - Listings export as CSV, JSON or a webhook.
 bug:

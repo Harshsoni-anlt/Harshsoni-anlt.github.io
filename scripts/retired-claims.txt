@@ -14,11 +14,14 @@ hours of footage
 audio stays on your machine
 fully offline
 stopped it inventing
-empty rather than invented
+instead of invented
 plays back the stretch of audio it came from
 
 # Listing Lens's per-field flag is the model's own report of what it saw.
-re: \bthe photo\s+(actually\s+)?(confirms|can.?t confirm|doesn.?t confirm)\b => Each field says whether the photo actually confirms it.
+re: \bthe photo\s+(actually\s+)?(confirms|can.?t confirm|cannot confirm|doesn.?t confirm|does not confirm)\b => Each field says whether the photo actually confirms it.
+
+# An unmentioned field stated as coming back empty in general; it is the prompt's rule and a confidence floor.
+re: \bempty,?\s+(not|rather than)\s+invented\b => A field the note never mentions comes back empty, not invented.
 
 # A noise level stated as a threshold. "It has no dB threshold" and "at −5 dB" are fine.
 re: \b(reliabl\w*|works?|worked|holds?|held|accurate|usable|robust)\s+((down|up)\s+)?to\s+[−–-]?\s?\d+(\.\d+)?\s?dB => Reliable to −5 dB SNR.
