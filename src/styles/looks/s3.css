@@ -1,6 +1,6 @@
 /* Look s3: a record sheet read at a bench. Dark ink first, with a cool drafting-paper light theme; a journal serif
    for headings (STIX Two Text) over Hanken Grotesk; one muted brass accent; a mauve, drawn as a hollow ring, kept
-   for a field that was not heard. Sheets have 3px corners, screenshots 8px, and nothing glows.
+   for a field that was not heard. Plates have concentric corners (6px inside, 12px outside), depth is layered shadow, and nothing glows.
    A look file holds tokens only: fonts, colours for both themes, radius, shadow, label style. Layout is in site.css.
    scripts/contrast.mjs reads the two colour blocks below. */
 @import '@fontsource/stix-two-text/latin-400.css';
@@ -24,6 +24,8 @@
   --status: #F28BC8;
   --glow: transparent;
   --shadow: 0 28px 56px -36px rgba(0, 0, 0, .75);
+  --lift: 0 1px 1px rgb(0 0 0 / .2), 0 10px 24px -10px rgb(0 0 0 / .45), 0 44px 80px -44px rgb(0 0 0 / .7);
+  --ol: rgb(255 255 255 / .1);
   --dim: .9;
 }
 @media (prefers-color-scheme: light) {
@@ -43,6 +45,8 @@
     --status: #8C3567;
     --glow: transparent;
     --shadow: 0 10px 22px -16px rgba(20, 23, 29, .35);
+    --lift: 0 1px 1px rgb(20 23 29 / .06), 0 10px 24px -12px rgb(20 23 29 / .18), 0 40px 70px -46px rgb(20 23 29 / .3);
+    --ol: rgb(0 0 0 / .1);
     --dim: 1;
   }
 }
@@ -74,7 +78,7 @@
   --status-fill: transparent;
   --radius: 8px;
   --radius-sheet: 3px;
-  --radius-in: 3px;
-  --frame-pad: 10px;
-  --frame-pad-sm: 6px;
+  --radius-in: 6px;
+  --frame-pad: 6px;
+  --frame-pad-sm: 5px;
 }

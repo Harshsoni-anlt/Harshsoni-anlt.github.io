@@ -1,77 +1,128 @@
 ---
-// The home page is generated from the `quests` folder. Nothing below names a system or types a count: the first
-// screen's card is data (src/data/hero-note.json), Work is one card per system (the newest shipped one with a
-// screenshot featured, the rest in their `order`), Research is the newest notes,
-// and Try it takes every featured system whose demo may be shown (where the model fails first, then newest).
+// The home page is generated from the content folders. Nothing below names a system or types a count.
+// First screen: who he is. Then the trail: one dated line through the newest systems (oldest of them first) and the
+// notes written about them, arriving at the question and the projects being built now. A system shows the record
+// card if the card is its own output, else its demo (playing only while on screen, from 1 s in, past any opening
+// fade), else its words on a plate.
 import { getCollection } from 'astro:content'
 import Base from '../layouts/Base.astro'
 import HeroCard from '../components/HeroCard.astro'
-import Bench from '../components/Bench.astro'
-import Tile from '../components/Tile.astro'
+import record from '../data/hero-note.json'
+import { building } from '../data/building'
 import { profile } from '../data/profile'
-import { benchable, byDate, failRank, fmtDate, iso, onHold, sortNotes, sortQuests } from '../lib/site'
+import { STATUS_MEASURING, byDate, fmtMonth, iso, onHold, sortNotes } from '../lib/site'
 
-const quests = sortQuests(await getCollection('quests'))
-// The headline, with its key phrase in the display face's italic.
-// Work: the newest shipped system with a screenshot is featured; the rest follow in their `order`.
-const featured = byDate(quests).find(q => q.data.status === 'shipped' && q.data.media)
-const work = featured ? [featured, ...quests.filter(q => q !== featured)] : quests
-// Research: the three newest notes whose title neither leads with a number nor quotes a figure on hold.
-const notes = sortNotes(await getCollection('notes')).filter(n => !onHold(n.data.title) && !/^\W*\d/.test(n.data.title)).slice(0, 3)
-const bench = byDate(quests.filter(q => q.data.featured && benchable(q))).sort((a, b) => failRank(a.data.demo!.steps) - failRank(b.data.demo!.steps))
+// The trail holds the newest six systems; every one is on /work/.
+const TRAIL = 6
+const systems = byDate(await getCollection('quests')).slice(0, TRAIL)
+const ids = new Set(systems.map(q => q.id))
+// The live rule for notes on home: none whose title quotes a figure on hold or leads with a number.
+const notes = sortNotes(await getCollection('notes')).filter(n => !onHold(n.data.title) && !/^\W*\d/.test(n.data.title))
+const oldest = systems.at(-1)?.data.date ?? new Date(0)
+// One stop per system with the notes written about it; a note about no one system is a stop of its own.
+const marks = [
+  ...systems.map(q => ({ date: q.data.date, q, notes: notes.filter(n => n.data.system === q.id) })),
+  ...notes.filter(n => !n.data.system && n.data.workDate >= oldest).map(n => ({ date: n.data.workDate, n })),
+].sort((a, b) => +a.date - +b.date)
+// The first screen's two short lines: what is being built (the newest system), the newest note.
+const latest = notes.find(n => !n.data.system || ids.has(n.data.system)) ?? notes[0]
 const award = profile.awards.find(a => 'image' in a)
-// The first screen's right half: one portrait of him, then Now (the newest system, the newest note).
-const building = byDate(quests)[0]
 ---
 <Base title={`${profile.name}, ${profile.role}`} description={profile.description}>
-  <main id="content" class="wrap">
-    <header class="hero">
-      <div>
+  <main id="content">
+    <header class="wrap intro">
+      <div class="who">
         <h1>{profile.name}</h1>
         <p class="role">{profile.role}, {profile.location}</p>
-        <p class="lede" set:html={profile.statementLines.join(' ').replace(/\*(.+?)\*/g, '<span class="key">$1</span>')} />
+        <p class="lede">{profile.statement}</p>
         <p class="links"><a href="/work/"><span class="link">See the work</span></a><a href={profile.github}>GitHub</a><a href={profile.linkedin}>LinkedIn</a><a href={`mailto:${profile.email}`}>Email</a></p>
-      </div>
-      <aside class="hero-aside" aria-labelledby="l-now">
-        <picture class="portrait"><source srcset="/images/portrait.webp" type="image/webp" /><img src="/images/portrait.jpg" width="1000" height="1250" alt="Harsh Soni, smiling, in a navy blazer and white shirt, outdoors" decoding="async" fetchpriority="high" /></picture>
-        <h2 class="label" id="l-now"><a href="/now/">Now</a></h2>
-        <dl class="aside-list">
-          {building && <div><dt>Building</dt><dd><a href={`/work/${building.id}/`}>{building.data.title}</a></dd></div>}
-          {notes[0] && <div><dt>Latest note</dt><dd><a href={`/notes/${notes[0].id}/`}>{notes[0].data.title}</a></dd></div>}
+        <dl class="slots" aria-label="Now">
+          {systems[0] && <div><dt>Latest work</dt><dd><a href={`/work/${systems[0].id}/`}>{systems[0].data.title}</a></dd></div>}
+          {latest && <div><dt>Latest note</dt><dd><a href={`/notes/${latest.id}/`}>{latest.data.title}</a></dd></div>}
         </dl>
-      </aside>
+      </div>
+      <picture class="portrait"><source srcset="/images/portrait.webp" type="image/webp" /><img src="/images/portrait.jpg" width="1000" height="1250" alt="Harsh Soni, smiling, in a navy blazer and white shirt, outdoors" decoding="async" fetchpriority="high" /></picture>
     </header>
 
-    <section class="sec" id="work" aria-labelledby="l-work">
-      <h2 class="label" id="l-work">Work</h2>
-      <div class="work-lead"><HeroCard /></div>
-      <ol class="work">{work.map(q => <Tile q={q} featured={q === featured} />)}</ol>
-    </section>
-
-    <section class="sec alt" id="research" aria-labelledby="l-res">
-      <h2 class="label" id="l-res">Research</h2>
-      <p class="question">{profile.questionShort}</p>
-      <ol class="notes">
-        {notes.map(n => <li><a href={`/notes/${n.id}/`}><time datetime={iso(n.data.workDate)}>{fmtDate(n.data.workDate)}</time><span>{n.data.title}</span></a></li>)}
+    <section class="wrap" id="work" aria-labelledby="l-work">
+      <h2 class="vh" id="l-work">Work and notes, in the order they happened</h2>
+      <ol class="trail">
+        {marks.map((m, i) => {
+          const side = i % 2 ? 'r' : 'l'
+          if (!('q' in m)) return (
+            <li class:list={['stop', 'solo', side]}>
+              <time class="when" datetime={iso(m.date)}>{fmtMonth(m.date)}</time>
+              <span class="dot note" aria-hidden="true"></span>
+              <p class="note"><span class="k">Note</span> <a href={`/notes/${m.n.id}/`}>{m.n.data.title}</a></p>
+            </li>
+          )
+          const q = m.q, d = q.data, own = record.system === q.id
+          const figure = !d.hold && d.home.figure
+          return (
+            <li id={q.id} class:list={['stop', side, { words: !own && !d.media }]}>
+              <time class="when" datetime={iso(m.date)}>{fmtMonth(m.date)}</time>
+              <span class:list={['dot', { open: d.status !== 'shipped' }]} aria-hidden="true"></span>
+              {own ? <div class="pic"><HeroCard /></div> : d.media && (
+                <figure class="pic">
+                  <span class="plate" style={`view-transition-name: s-${q.id}`}><video src={`/demos/${q.id}.mp4#t=1`} poster={`/demos/${q.id}.jpg`} width={d.media.w} height={d.media.h} muted loop playsinline preload="none" controls data-play aria-label={d.media.alt}></video><button class="hold" type="button" hidden>Pause</button></span>
+                  <figcaption>The app’s own screen, on sample data.</figcaption>
+                </figure>
+              )}
+              <div class="txt">
+                {d.status !== 'shipped' && <p class="kind">{STATUS_MEASURING}</p>}
+                <h3 class="name"><a href={`/work/${q.id}/`}><span style={`view-transition-name: t-${q.id}`}>{d.title}</span></a></h3>
+                <p class="one">{d.home.line}</p>
+                <p class="fact">{figure ? <><b>{figure}</b>{d.home.qualifier && <small> {d.home.qualifier}</small>}</> : d.home.fact}</p>
+                {m.notes.map(n => <p class="note"><span class="k">Note</span> <a href={`/notes/${n.id}/`}>{n.data.title}</a></p>)}
+              </div>
+            </li>
+          )
+        })}
+        <li class="stop tip" id="research">
+          <span class="when">Now</span>
+          <span class="dot open" aria-hidden="true"></span>
+          <div class="txt">
+            <h2 class="question"><a href="/research/">{profile.questionShort}</a></h2>
+            {building.length > 0 && (
+              <ul class="building" aria-label="Being built now">
+                {building.map(b => (
+                  <li>
+                    <h3>{b.name}</h3>
+                    <p class="one">{b.line}{b.placeholder && <mark class="ph">placeholder</mark>}</p>
+                    <p class="kind">In progress</p>
+                  </li>
+                ))}
+              </ul>
+            )}
+            <p class="more"><a href="/work/"><span class="link">All work</span></a><a href="/notes/"><span class="link">All notes</span></a></p>
+          </div>
+        </li>
       </ol>
-      <p class="more"><a href="/notes/"><span class="link">All notes</span></a><a href="/research/"><span class="link">Research</span></a></p>
     </section>
-
-    {bench.length > 0 && (
-      <section class="sec" id="try" aria-labelledby="l-try">
-        <h2 class="vh" id="l-try">Try it</h2>
-        <Bench systems={bench} />
-      </section>
-    )}
 
     {award && 'image' in award && (
-      <section class="sec" id="recognition" aria-labelledby="l-rec">
+      <section class="wrap" id="recognition" aria-labelledby="l-rec">
         <h2 class="vh" id="l-rec">Recognition</h2>
-        <figure class="award">
-          <span class="frame sm"><span class="clip toned" style={`--o:${award.image.focus}`}><img src={award.image.src} width={award.image.w} height={award.image.h} alt={award.image.alt} loading="lazy" decoding="async" /></span></span>
-          <figcaption class="what">{award.caption}</figcaption>
+        <figure class="prize">
+          <span class="plate"><img src={award.image.src} width={award.image.w} height={award.image.h} alt={award.image.alt} loading="lazy" decoding="async" style={`object-position:${award.image.focus}`} /></span>
+          <figcaption>{award.caption}</figcaption>
         </figure>
       </section>
     )}
   </main>
+  <script is:inline>
+    // A demo plays while half of it is on screen and stops when it leaves; its button pauses it until pressed again.
+    // Each loop restarts 1 s in, past the recording's opening frames. With reduced motion, or without this script,
+    // each keeps its own controls and waits for a press.
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
+      const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && !e.target.held ? e.target.play().catch(() => {}) : e.target.pause()), { threshold: .5 })
+      for (const v of document.querySelectorAll('video[data-play]')) {
+        const b = v.nextElementSibling
+        v.controls = v.loop = false; b.hidden = false
+        v.onended = () => { v.currentTime = 1; v.play().catch(() => {}) }
+        b.onclick = () => { v.held = !v.held; b.textContent = v.held ? 'Play' : 'Pause'; v.held ? v.pause() : v.play().catch(() => {}) }
+        io.observe(v)
+      }
+    }
+  </script>
 </Base>
