@@ -19,7 +19,8 @@ home:
   fact: Each field says whether the model saw it in the photo.
 hold: true
 featured: true
-media: { w: 1280, h: 800, small: true, card: { src: "/demos/listing-lens-photo.jpg", w: 756, h: 320, ground: "#F7F2EC" }, alt: "Listing Lens: a photo of a water bottle, an English and Hindi description, and listing fields each marked confirmed or not confirmed" }
+media: { w: 1280, h: 800, small: true, card: { src: "/demos/listing-lens-photo.jpg", w: 756, h: 320, ground: "#F7F2EC" }, alt: "Listing Lens on its sample data: the upload screen, the app reading a photo, then three saved listings, with the values the photos didn’t show marked not confirmed" }
+demoCredit: "August 2026 footage, cut in December 2026 to the upload, the app reading the photo and the saved listings. It leaves out the screen between them, where you check and correct each field before saving; that screen also shows the model’s confidence in each field. Photos, cropped to thumbnails: “Niksun stainless steel water bottle”, Jonathan Schilling, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Niksun_stainless_steel_water_bottle.jpg); “Backpack small”, Виктор Пинчук, [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:Backpack_small.jpg); both [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/)."
 # Bench demo: src/components/fig/ListingLens.astro (Harshsoni-anlt/listing-lens README "Blur and darkness, measured on one photo", docs/blur-darkness-results.txt, backend/quality.py floor 200).
 demo:
   tab: Blurry photo
