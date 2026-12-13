@@ -8,11 +8,12 @@ type Read = { read: string; sha256: { mp4: string; jpg: string }; cut?: string; 
 export const homeDemos: Record<string, Read> = {
   'warehouseops-ai': { read: '2026-12-13', sha256: { mp4: 'a3e5c22b90a0b2f29524304b46d04cc5b34ce6efb37a1f414d199081da78acdd', jpg: '80a832751d02b1f5d46aa0972f0da08d16c72a2b91da4c946d12109bfdef4f7a' } },
   'video-incident-intel': { read: '2026-12-13', sha256: { mp4: '4d0f2c98aad72f0c262ba9b474794119f2f8fc3c4a561beeea608b04ed992201', jpg: '85bc75a0ec72245b8c795c8c0cf586e89687a352558a91bde23772b0484fd40b' } },
-  // The full recording shows the model's confidence in the bottle's brand (6.6 s to 12 s), a figure on hold. The cut
-  // keeps 1 s to 6.56 s and 12.04 s to the end.
+  // The full recording shows the model's confidence in each field (6.6 s to 12 s), a figure on hold; a dashboard of
+  // numbers from model runs; and two lines the product has since withdrawn (on darkness). The cut keeps the upload and
+  // the reading (2.40 s to 6.56 s) and the saved listings (12.04 s to 15.04 s): no digit on any frame.
   'listing-lens': {
     read: '2026-12-13', cut: 'listing-lens-home',
-    sha256: { mp4: '091f2abd6eb47b4474dbb703dbf8cfbaf4d337db2c6c6fe874b34b8651e0b633', jpg: 'f8770bff9faa272f06f58b5b2206228b222b818f2ccc71c9a88a555814c428b1' },
-    alt: 'Listing Lens: the start page, a photo being read, the saved listings and their dashboard, and a soft photo refused by the sharpness check before any call to the model',
+    sha256: { mp4: '65525732f149b8103e0b1644d9861266f9dd7c86b1d6146a90c3338872011711', jpg: '34f80e05b0f58cf96524f52b70a19ac61148aa7298dd7dd8d50026cab22262e2' },
+    alt: 'Listing Lens: a photo of a water bottle being read, then the saved listings, each field marked confirmed or not confirmed',
   },
 }
