@@ -6,7 +6,7 @@ date: 2026-08-22
 kicker: Image
 tagline: photo to marketplace listing
 ask: Photograph a product and get a marketplace listing in English and Hindi. You define the fields, and each one says whether the model saw it in the photo.
-found: "On one photo, heavy blur lost the brand and 12% brightness didn’t; asked per field, the model flags what it didn’t see in the photo."
+found: "On one photo, heavy blur lost the brand and 12% brightness didn’t; asked per field, the model flags what it couldn’t see in the photo."
 number:
   value: "0.95 → 0.30"
   what: brand confidence, sharp photo vs heavy blur (brand “Unknown”, marked not seen). At 12% brightness it read 0.95, unchanged.
@@ -59,5 +59,5 @@ limits:
   - One photo per listing, Hindi as the only second language, and a generic export rather than a marketplace format.
 open:
   - Calibrate the sharpness floor on real phone photos, both sharp and shaken.
-resumeLine: Photo-to-listing tool (English and Hindi) with a per-field visible-in-photo flag. Measured that on one photo heavy blur lost the brand and 12% brightness didn’t (brand confidence 0.95 sharp, 0.30 heavily blurred, 0.95 at 12% brightness), and added a local sharpness gate whose floor is a default placeholder and which also refuses the 12% dark copy.
+resumeLine: Photo-to-listing tool (English and Hindi) with a per-field visible-in-photo flag. Measured on one photo that heavy blur lost the brand and 12% brightness didn’t (brand confidence 0.95 sharp, 0.30 heavily blurred, 0.95 at 12% brightness). Added a local sharpness gate that catches heavy blur but also refuses the 12% copy the model read; its floor is a default placeholder.
 ---

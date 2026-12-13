@@ -5,7 +5,7 @@
 export const why = [
   'Most AI demos die the moment they meet a customer’s data. I’m a forward deployed engineer, and the job is making AI work inside someone’s actual operation, with their actual constraints.',
   'I measured what happens to a spoken note as the noise rises. On one clip in a synthetic voice, with the noise well above the speech, it did not error. At one level it invented: “aisle four, bay seven” came back as “the hall”, returned like any other answer. So a local check looks at the noise first and refuses what it scores as unusable. That check has no dB threshold: under heavy noise its verdict changed from one draw of the same noise to the next.',
-  'With photos, I measured instead of assuming. On one photo, heavy blur lost the brand; 12% brightness didn’t. So a local sharpness check runs before the photo is ever sent, for free; it also refuses the 12% dark copy, which the model read.',
+  'With photos, I measured instead of assuming. On one photo, heavy blur lost the brand; 12% brightness didn’t. So a local sharpness check runs before the photo is ever sent, for free; it catches heavy blur, but also refuses the 12% dark copy and light blur, which the model read.',
   'A system that states what it can’t see is more useful than one that guesses convincingly.',
 ]
 

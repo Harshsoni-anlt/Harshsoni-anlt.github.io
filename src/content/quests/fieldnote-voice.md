@@ -20,7 +20,7 @@ home:
 hold: true
 featured: true
 media: { w: 1280, h: 800, small: true, card: { src: "/demos/fieldnote-voice-wave.jpg", w: 690, h: 124, ground: "#09120F" }, alt: "FieldNote: the waveform of a spoken Hinglish note with each field marked where the model placed it, the transcript, and the structured record below it" }
-demoCredit: "The times, percentages and token count beside the note come from one run of the model on the sample, on 9 Aug 2026; a fresh clone runs it again and gets its own."
+demoCredit: "The transcript, the values, where in the audio the model placed each field, its confidence in each and the token count all come from one run, on 9 Aug 2026; a new run on the same sample gives its own."
 # Bench demo: the noise steps of the repo's sweep (scripts/robustness.py in the repo). Scores are the
 # lenient ones, from one draw of the noise; 20 dB got no answer in that run. The check line is the spread over 20
 # other draws, so no step asserts one verdict for a level. `level` only orders how much noise is drawn behind the quote.
