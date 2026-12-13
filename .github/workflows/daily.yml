@@ -10,8 +10,8 @@ name: Daily list
 # Manual only for now. A run from the Actions tab is a dry run unless "publish" is ticked: it collects, runs every
 # check and builds the site, then keeps the day file and the built pages as an artifact to look at. The artifact
 # and this log are public, like the repository.
-# To switch the schedule on, uncomment the morning cron line. Cron is in UTC and GitHub often starts scheduled
-# runs late, so nothing here depends on the hour.
+# To switch the schedule on, uncomment the "schedule:" line and the morning cron line under it. Cron is in UTC and
+# GitHub often starts scheduled runs late, so nothing here depends on the hour.
 on:
   # schedule:
   #   - cron: '30 1 * * *'  # 07:00 IST
@@ -76,7 +76,7 @@ jobs:
         run: |
           if [ -n "$(git status --porcelain -- src/content/daily)" ]; then echo "changed=true" >> "$GITHUB_OUTPUT"; else echo "Nothing new today; no commit."; fi
 
-      # The same three gates the deploy runs, before anything is committed.
+      # The same gates the deploy runs, before anything is committed.
       - name: Build and check the site
         if: steps.diff.outputs.changed == 'true'
         run: |
@@ -84,6 +84,8 @@ jobs:
           npm run build
           node scripts/contrast.mjs
           node scripts/check-html.mjs
+          node scripts/check-claims.mjs --selftest
+          node scripts/check-claims.mjs
 
       - name: Keep the result
         if: steps.diff.outputs.changed == 'true'
@@ -126,6 +128,7 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git add -- "src/content/daily/$DATE.json"
           git commit -m "Daily: $DATE, $COUNT items"
-          git pull --rebase origin main
+          # No pull: this commit sits on the exact tree the job above checked. If main has moved since, the push is
+          # refused and nothing is committed; the next run starts from the new main.
           git push origin HEAD:main
           gh workflow run deploy.yml --ref main

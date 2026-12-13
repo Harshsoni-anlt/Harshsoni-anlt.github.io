@@ -7,8 +7,9 @@
 What gets in: a candidate comes from one of the public feeds below; its own page is fetched in this run (no page,
 no item); a model sorts it into a section and may refuse it. The model writes nothing that is published: title,
 link, source and date always come from the feed. An item is dropped if the model is unsure, if the story centres on
-a private individual, if the text trips the site's forbidden-words gate (read from scripts/check-html.mjs), or if
-its link was already published on an earlier day. Survivors go through merge_check.py before the file is written.
+a private individual, if the text would trip one of the site's checks as far as this filter can tell (check-html's
+forbidden words and dB figures, check-claims' retired claims; the job then runs those checks themselves), or if its
+link was already published on an earlier day. Survivors go through merge_check.py before the file is written.
 
 Exit codes: 0 = wrote the file, or nothing new (file untouched). 1 = failed; nothing written, yesterday stays up.
 Standard library only.
@@ -140,7 +141,8 @@ def page_text(page, readme=False):
 
 
 def banned_patterns():
-    """The site gate's forbidden patterns, read from the gate so the two cannot drift."""
+    """The patterns of the site's checks this filter knows: check-html's forbidden lists, read from the gate so the two
+    cannot drift, then the retired claims and the dB figures on hold."""
     src = open(os.path.join(ROOT, "scripts", "check-html.mjs"), encoding="utf-8").read()
     block = src.split("const FORBIDDEN = [", 1)[-1].split("\n]", 1)[0]
     found = re.findall(r"\[/(.+?)/(i?), '", block)
@@ -149,7 +151,61 @@ def banned_patterns():
         found += re.findall(r"/((?:\\.|[^/\\])+)/(i?)", extra.group(1))
     if not found:
         raise RuntimeError("could not read the forbidden list from scripts/check-html.mjs")
-    return [re.compile(pat, re.I if flag else 0) for pat, flag in found]
+    # re.A: JavaScript's word boundaries, word characters and digits are ASCII-only (no u flag), and so are these.
+    return [re.compile(pat, (re.I if flag else 0) | re.A) for pat, flag in found] + retired_patterns() + [held_db()]
+
+
+# JavaScript's whitespace (its \s), which check-claims and check-html collapse to one space.
+JS_SPACE = r"[\t\n\v\f\r \u00a0\u1680\u2000-\u200a\u2028\u2029\u202f\u205f\u3000\ufeff]+"
+
+
+def claims_norm(s):
+    """check-claims.mjs's norm(): invisible characters out, curly quotes straight, spaces collapsed, lower case."""
+    s = re.sub(r"[\u00ad\u200b-\u200d\u2060\ufeff]", "", s)
+    s = re.sub(r"[\u2018\u2019\u02bc]", "'", re.sub(r"[\u201c\u201d]", '"', s))
+    return re.sub(JS_SPACE, " ", s).lower()
+
+
+class Retired:
+    """One line of scripts/retired-claims.txt, matched the way check-claims matches it, on the normalised text: a
+    phrase as a plain substring, a re: line as its regex ignoring case, with JavaScript's ASCII-only word boundaries,
+    word characters and digits (re.A)."""
+    def __init__(self, line):
+        if line.startswith("re:"):
+            self.rx = re.compile(line[3:].split(" => ", 1)[0].strip(), re.I | re.A)
+        else:
+            self.rx = re.compile(re.escape(claims_norm(line)))
+
+    def search(self, text):
+        return self.rx.search(claims_norm(text))
+
+
+def retired_patterns():
+    """The site's retired claims, which check-claims fails the deploy on. A headline holding one is dropped here. This
+    is a filter, not the guarantee: the job runs check-claims itself before anything is kept, and a headline this
+    misses fails that run."""
+    lines = [l.strip() for l in open(os.path.join(ROOT, "scripts", "retired-claims.txt"), encoding="utf-8")]
+    out = [Retired(l) for l in lines if l and not l.startswith("#")]
+    if not out:
+        raise RuntimeError("could not read scripts/retired-claims.txt")
+    return out + [Retired("[unknown entity")]   # check-claims also fails a page holding its own marker for an unread entity
+
+
+class HeldDb:
+    """src/lib/site.ts's HELD figures, matched as check-html matches them. On a daily page check-html fails only a
+    hit that holds "dB"; it lists the other figures on hold without failing, so they are not dropped here."""
+    def __init__(self, src):
+        self.rx = re.compile(src, re.A)
+
+    def search(self, text):
+        return next((m for m in self.rx.finditer(re.sub(JS_SPACE, " ", text)) if "dB" in m.group(0)), None)
+
+
+def held_db():
+    m = re.search(r"^export const HELD = /(.+)/[a-z]*$", open(os.path.join(ROOT, "src", "lib", "site.ts"), encoding="utf-8").read(), re.M)
+    if not m:
+        raise RuntimeError("could not read HELD from src/lib/site.ts")
+    return HeldDb(m.group(1))
 
 
 def published():
@@ -288,7 +344,11 @@ def accept(cand, ans, banned):
     row = {"section": section, "title": title, "url": cand["url"], "source": cand["source"]}
     if not github:                      # a repository's place on the trending page is not a dated event
         row["event_date"] = cand["event_date"]
-    if any(rx.search(" ".join(row.values())) for rx in banned):
+    # The site's checks read the built page, where a headline runs on into its source and sits between dates; the
+    # padded strings stand in for that ("0" for a date). A filter for the cases tested, not a copy of those checks:
+    # the job runs the checks themselves before anything is kept, and a headline this misses fails that run.
+    shown = (" ".join(row.values()), f"0 {title} {row['source']} 0", f"0 {row['url']} 0")
+    if any(rx.search(t) for rx in banned for t in shown):
         return None, "held by the site's forbidden-words gate"
     return row, ""
 
@@ -378,6 +438,17 @@ def selftest():
         assert accept(cand, {**good, **bad}, banned) == (None, reason), (bad, accept(cand, {**good, **bad}, banned))
     assert accept({**cand, "title": "Lab ships a model today"}, good, banned) == (None, "the title is empty or dated by a relative word")
     assert accept({**cand, "title": "The Confidential memo behind a launch"}, good, banned) == (None, "held by the site's forbidden-words gate")
+    for retired in ("Vendor says its assistant is Guaranteed to cut costs", "Startup adds 40 MCP\u00a0tools to its platform",
+                    "Unguaranteed returns from a new fund", "A guaran\u00adteed fix for a slow model", "An app that costs\u200b nothing to run"):
+        assert accept({**cand, "title": retired}, good, banned) == (None, "held by the site's forbidden-words gate"), retired
+    held = (None, "held by the site's forbidden-words gate")
+    for retired in ("\u65b0\u3057\u3044MCP tools\u3092\u516c\u958b", "Caf\u00e9MCP tools for agents", "Forecasting teams rethink MAPE",
+                    "New earbuds cut noise by 40 dB", "Caf\u00e9weekly roundup for builders", "Build \u00e912_abc released",
+                    "Parser shows [Unknown entity] errors"):   # ASCII word edges as in JavaScript; the source and date after it
+        assert accept({**cand, "title": retired}, good, banned) == held, retired
+    assert accept({**cand, "hint": "github", "title": "acme/mape", "url": "https://github.com/acme/mape"}, {**good, "section": "tech"}, banned) == held
+    for fine in ("Startup ships MCP-style tools for agents", "Chip stocks rise 10% on data centre demand"):   # check-html only lists the 10%
+        assert accept({**cand, "title": fine}, good, banned)[0], fine
     assert accept(cand, None, banned)[0] is None
 
     repo = accept({**cand, "hint": "github"}, {**good, "section": "tech"}, banned)[0]
