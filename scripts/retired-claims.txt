@@ -23,6 +23,9 @@ re: \bthe photo\s+(actually\s+)?(confirms|can.?t confirm|cannot confirm|doesn.?t
 # An unmentioned field stated as coming back empty in general; it is the prompt's rule and a confidence floor.
 re: \bempty,?\s+(not|rather than)\s+invented\b => A field the note never mentions comes back empty, not invented.
 
+# WarehouseOps's tools are MCP-style and run in-process; nothing speaks the MCP wire protocol.
+re: \bMCP\s+tools?\b => 19 agent actions are exposed as MCP tools.
+
 # A noise level stated as a threshold. "It has no dB threshold" and "at −5 dB" are fine.
 re: \b(reliabl\w*|works?|worked|holds?|held|accurate|usable|robust)\s+((down|up)\s+)?to\s+[−–-]?\s?\d+(\.\d+)?\s?dB => Reliable to −5 dB SNR.
 re: \bdown to\s+[−–-]?\s?\d+(\.\d+)?\s?dB => Every field held down to −5 dB.
