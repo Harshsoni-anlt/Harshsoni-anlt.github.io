@@ -1,6 +1,7 @@
 // JS-off check on the built site (dist/). A visitor with scripts blocked, or a crawler, must still get every route,
 // the five sections in the nav, every system, every demo step, every note with both dates; the home page stays
 // short and names no employer; no figure on hold and nothing private or forbidden may ship. Exits 1 on any failure. Run after `npm run build`.
+import { createHash } from 'node:crypto'
 import { existsSync, readFileSync, readdirSync, statSync } from 'node:fs'
 import { join } from 'node:path'
 import { fileURLToPath } from 'node:url'
@@ -97,8 +98,10 @@ const homeWords = count(shownHome.replace(card, ' ')), cardWords = count(card)
 const chrome = count((home.match(/<header[\s\S]*?<\/header>/)?.[0] ?? '') + ' ' + (home.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? ''))
 // 180 until 13 Dec 2026. The trail carries up to six systems, each with its line and fact, its newest note, and a
 // credit and a Pause button under its demo; up to three notes about no one system; and the projects being built. That
-// is 305 words with today's five systems, and 415 in the fullest case the caps allow, tested with eight (six on the
-// trail, each with a recording and a note, three solo notes, today's three projects being built). So 440.
+// is 305 words with today's five systems, and 415 in one full test with eight (six on the trail, each with a recording
+// and a note, three solo notes, today's three projects being built). So 440. That is a test, not a maximum: the length
+// of a line or a note title, and how many projects are being built, are not capped. If one pushes past, trim it or
+// raise this openly.
 const CEILING = 440
 if (homeWords > CEILING) fail(`home: ${homeWords} words of copy (ceiling ${CEILING})`)
 
@@ -137,7 +140,13 @@ for (const id of trailIds) {
   if (q.hold && /class="fact"[^>]*>\s*<b/.test(row)) fail(`home: ${id} is on hold but its mark shows a figure`)
   if (q.status === 'measuring' && !/<p class="kind">[^<\s]/.test(row)) fail(`home: ${id} is measured only but its mark carries no label`)
   if (/github\.com/.test(row)) fail(`home: ${id} mark links a repo`)
-  if (/<video/.test(row) && q.hold && !homeDemos[id]) fail(`home: ${id} is on hold and plays a recording not read for figures on hold (src/data/home-demos.ts)`)
+  const video = row.match(/<video[^>]*>/)?.[0], read = homeDemos[id], stem = read?.cut ?? id
+  if (video && q.hold && !read) fail(`home: ${id} is on hold and plays a recording not read for figures on hold (src/data/home-demos.ts)`)
+  if (video && (!video.includes(`src="/demos/${stem}.mp4"`) || !video.includes(`poster="/demos/${stem}.jpg"`))) fail(`home: ${id} plays a file other than /demos/${stem}.mp4 and its poster`)
+  if (video && read) for (const [ext, sum] of Object.entries(read.sha256)) {
+    const f = join(DIST, `demos/${stem}.${ext}`)
+    if (!existsSync(f) || createHash('sha256').update(readFileSync(f)).digest('hex') !== sum) fail(`home: /demos/${stem}.${ext} is not the file that was read for figures on hold (read it again, then update its sha256 in src/data/home-demos.ts)`)
+  }
 }
 const tip = trail.match(/<li class="stop tip" id="research">[\s\S]*$/)?.[0] ?? ''
 if (!/<h2 class="question"><a href="\/research\/">[^<\s]/.test(tip)) fail('home: the trail does not arrive at the question, linked to /research/')

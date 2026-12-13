@@ -67,7 +67,7 @@ const award = profile.awards.find(a => 'image' in a)
               <span class:list={['dot', { open: d.status !== 'shipped' }]} aria-hidden="true"></span>
               {own ? <div class="pic"><HeroCard /></div> : clip && d.media && (
                 <figure class="pic">
-                  <span class="plate" style={`view-transition-name: s-${q.id}`}><video src={`/demos/${clip}.mp4`} poster={`/demos/${clip}.jpg`} width={d.media.w} height={d.media.h} muted loop playsinline preload="none" controls data-play aria-label={d.media.alt}></video><button class="hold" type="button" hidden>Pause</button></span>
+                  <span class="plate" style={`view-transition-name: s-${q.id}`}><video src={`/demos/${clip}.mp4`} poster={`/demos/${clip}.jpg`} width={d.media.w} height={d.media.h} muted loop playsinline preload="none" controls data-play aria-label={homeDemos[q.id]?.alt ?? d.media.alt}></video><button class="hold" type="button" hidden>Play</button></span>
                   <figcaption>The app’s own screen, on sample data.</figcaption>
                 </figure>
               )}
@@ -114,7 +114,8 @@ const award = profile.awards.find(a => 'image' in a)
     )}
   </main>
   <script is:inline>
-    // A demo plays while half of it is on screen and stops when it leaves; its button pauses it until pressed again.
+    // A demo plays while half of it is on screen and stops when it leaves; its button pauses it until pressed again,
+    // and its label follows what the video is doing.
     // Nothing moves on the first screen: the demos start watching once the page has been scrolled. With reduced
     // motion, or without this script, each keeps its own controls and waits for a press.
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
@@ -123,7 +124,8 @@ const award = profile.awards.find(a => 'image' in a)
       for (const v of vs) {
         const b = v.nextElementSibling
         v.controls = false; b.hidden = false
-        b.onclick = () => { v.held = !v.held; b.textContent = v.held ? 'Play' : 'Pause'; v.held ? v.pause() : v.play().catch(() => {}) }
+        v.onplay = () => { b.textContent = 'Pause' }; v.onpause = () => { b.textContent = 'Play' }
+        b.onclick = () => (v.held = !v.paused) ? v.pause() : v.play().catch(() => {})
       }
       scrollY ? start() : addEventListener('scroll', start, { once: true, passive: true })
     }
