@@ -24,6 +24,6 @@ export const homeDemos: Record<string, Read> = {
     read: '2026-12-13', cut: 'listing-lens-home',
     sha256: { mp4: '65525732f149b8103e0b1644d9861266f9dd7c86b1d6146a90c3338872011711', jpg: '34f80e05b0f58cf96524f52b70a19ac61148aa7298dd7dd8d50026cab22262e2' },
     alt: 'Listing Lens: the upload screen, the app reading a photo, then three saved listings, with the values the photos didn’t show marked not confirmed',
-    credit: 'It skips the screen where each field is checked before saving. Photos, cropped: [“Niksun stainless steel water bottle”](https://commons.wikimedia.org/wiki/File:Niksun_stainless_steel_water_bottle.jpg) by Jonathan Schilling and [“Backpack small”](https://commons.wikimedia.org/wiki/File:Backpack_small.jpg) by Виктор В, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).',
+    credit: 'It skips the screen where each field is checked before saving. Photos, cropped: [“Niksun stainless steel water bottle”](https://commons.wikimedia.org/wiki/File:Niksun_stainless_steel_water_bottle.jpg) by Jonathan Schilling and [“Backpack small”](https://commons.wikimedia.org/wiki/File:Backpack_small.jpg) by Виктор Пинчук, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).',
   },
 }
