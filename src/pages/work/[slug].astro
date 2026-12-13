@@ -56,7 +56,7 @@ const bug = keep([`${d.bug.title} ${d.bug.story}`]).length > 0
           <video class="frame" style={`view-transition-name: s-${q.id}`} controls playsinline preload="none" poster={`/demos/${q.id}.jpg`} width={d.media.w} height={d.media.h} src={`/demos/${q.id}.mp4`} aria-label={d.media.alt}>
             <a href={`/demos/${q.id}.mp4`}>Download the demo video</a>
           </video>
-          <figcaption>The app’s own screen, recorded on sample data. No sound.{d.demoCredit && <> {d.demoCredit}</>}</figcaption>
+          <figcaption>The app’s own screen, recorded on sample data. No sound.{d.demoCredit && <> <span set:html={md(d.demoCredit)} /></>}</figcaption>
         </figure>
       )}
     </header>
@@ -90,7 +90,7 @@ const bug = keep([`${d.bug.title} ${d.bug.story}`]).length > 0
           <video class="frame" controls playsinline preload="none" poster={`/demos/${q.id}.jpg`} width={d.media.w} height={d.media.h} src={`/demos/${q.id}.mp4`} aria-label={d.media.alt}>
             <a href={`/demos/${q.id}.mp4`}>Download the demo video</a>
           </video>
-          <figcaption>The app’s own screen, recorded on a sample note. No sound.{d.demoCredit && <> {d.demoCredit}</>}</figcaption>
+          <figcaption>The app’s own screen, recorded on a sample note. No sound.{d.demoCredit && <> <span set:html={md(d.demoCredit)} /></>}</figcaption>
         </figure>
       </section>
     )}
