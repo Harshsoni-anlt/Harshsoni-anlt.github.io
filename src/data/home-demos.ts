@@ -17,13 +17,11 @@ export const homeDemos: Record<string, Read> = {
     alt: 'WarehouseOps AI on its synthetic sample data: the start page, equipment telemetry, tasks, safety, analytics, the tools page, the documentation and the CSV import screen',
   },
   'video-incident-intel': { read: '2026-12-13', sha256: { mp4: '4d0f2c98aad72f0c262ba9b474794119f2f8fc3c4a561beeea608b04ed992201', jpg: '85bc75a0ec72245b8c795c8c0cf586e89687a352558a91bde23772b0484fd40b' } },
-  // The full recording shows the model's confidence in each field (6.6 s to 12 s), a figure on hold; a dashboard of
-  // numbers from model runs; and two lines the product has since withdrawn (on darkness). The cut keeps the upload and
-  // the reading (2.40 s to 6.56 s) and the saved listings (12.04 s to 15.04 s): no digit on any frame.
+  // The page's recording, re-cut on 13 Dec 2026 to the upload, the reading and the saved listings, has no figure on hold
+  // and no withdrawn line; home plays it as it is.
   'listing-lens': {
-    read: '2026-12-13', cut: 'listing-lens-home',
-    sha256: { mp4: '65525732f149b8103e0b1644d9861266f9dd7c86b1d6146a90c3338872011711', jpg: '34f80e05b0f58cf96524f52b70a19ac61148aa7298dd7dd8d50026cab22262e2' },
-    alt: 'Listing Lens: the upload screen, the app reading a photo, then three saved listings, with the values the photos didn’t show marked not confirmed',
+    read: '2026-12-13',
+    sha256: { mp4: 'ab37bbeca589d84964b6377c88d20b345c002f031c4f9faf2fee1033d02f7301', jpg: 'a262c9e6edb588ac8a3f7552090123e529f462025553a5dc84050159b55395e2' },
     credit: 'It skips the screen where each field is checked before saving. Photos, cropped: [“Niksun stainless steel water bottle”](https://commons.wikimedia.org/wiki/File:Niksun_stainless_steel_water_bottle.jpg) by Jonathan Schilling and [“Backpack small”](https://commons.wikimedia.org/wiki/File:Backpack_small.jpg) by Виктор Пинчук, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).',
   },
 }
