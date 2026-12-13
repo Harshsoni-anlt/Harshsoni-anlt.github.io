@@ -19,7 +19,7 @@ home:
   fact: Every answer cites the frame it came from.
 hold: true
 featured: true
-media: { w: 1280, h: 800, small: true, card: { src: "/demos/video-incident-intel-frame.jpg", w: 618, h: 256, ground: "#0A0E0D" }, alt: "Video Incident Intelligence: warehouse footage with flagged moments on a timeline, a plain-English question answered with timestamps, and the evidence frames" }
+media: { w: 1280, h: 800, small: true, card: { src: "/demos/video-incident-intel-frame.jpg", w: 618, h: 256, ground: "#0A0E0D" }, alt: "Video Incident Intelligence: the answers to five checks for one flagged warehouse frame, then a new check written in plain English and added to its profile" }
 # The one demo a visitor can re-run: `python -m backend.pipeline` in the repo prints these three counts for its
 # own self-check clip. `verified` lets it show while the system's other numbers are on hold.
 demo:
@@ -33,7 +33,7 @@ demo:
     - { label: Sampled, stimulus: { split: [20, 280] }, answer: 20 frames, note: One frame a second }
     - { label: Sent to the model, stimulus: { split: [8, 292] }, answer: 8 frames, note: A local motion filter drops the rest }
   sample: A synthetic clip from the repo’s own self-check.
-demoCredit: The footage in the demo is from a public synthetic warehouse dataset, credited in the repo’s README. Recorded in August 2026; some labels have changed since. Free-tier tokens are counted, not charged, and “API calls” counted vision requests only.
+demoCredit: It shows the answers from one analysis run, recorded on 13 Dec 2026, for one frame of a sample clip from a public synthetic warehouse dataset credited in the repo’s README, then a new check being written and added. The frame detail is cut out of the Review page, which also shows counts from this one run.
 problem: Cameras record everything and answer nothing. Footage gets watched once, after something has already gone wrong. Ten hours at 30 fps is 1,080,000 frames; sent 12 to a request, that is 90,000 requests.
 measured:
   - I built this one first and measured it afterwards, and my first number was wrong. I said the filter saved almost nothing, because the only clip I had measured was the worst one.
