@@ -5,7 +5,7 @@
 export const why = [
   'Most AI demos die the moment they meet a customer’s data. I’m a forward deployed engineer, and the job is making AI work inside someone’s actual operation, with their actual constraints.',
   'I measured what happens to a spoken note as the noise rises. On one clip in a synthetic voice, with the noise well above the speech, it did not error. At one level it invented: “aisle four, bay seven” came back as “the hall”, returned like any other answer. So a local check looks at the noise first and refuses what it scores as unusable. That check has no dB threshold: under heavy noise its verdict changed from one draw of the same noise to the next.',
-  'With photos, I measured instead of assuming. On one photo, heavy blur lost the brand; 12% brightness didn’t. So a local sharpness check runs before the photo is ever sent, for free; it catches heavy blur, but also refuses the 12% dark copy and light blur, which the model read.',
+  'With photos, I measured instead of assuming. On one photo, heavy blur lost the brand; 12% brightness didn’t. So a local sharpness check runs before the photo is ever sent, for free; it warns on heavy blur, and also on the 12% dark copy and light blur, which the model read.',
   'A system that states what it can’t see is more useful than one that guesses convincingly.',
 ]
 
@@ -27,7 +27,7 @@ export const findings: Finding[] = [
   },
   {
     id: 'f-blur', topic: 'Blurred photos', kind: 'measured', fig: true,
-    claim: 'On one photo, heavy blur lost the brand; 12% brightness didn’t. A free local sharpness check catches heavy blur before the call, but it also refuses the 12% dark copy and light blur, which the model read.',
+    claim: 'On one photo, heavy blur lost the brand; 12% brightness didn’t. A free local sharpness check warns on heavy blur before the call, and also on the 12% dark copy and light blur, which the model read.',
     num: '0.95 → 0.30', what: 'brand confidence, sharp vs heavily blurred (“Unknown”, marked not seen); 0.95 at 12% brightness. Asked per field “is this visible?”, the model marked capacity and waterproofing not seen on 3 of 3 photos.',
     n: 'One photo, one call per condition, for blur and darkness (synthetic); three photos for the visible flag.',
     limit: 'One photo, synthetic blur, one call per condition, and an earlier, unsaved run disagreed on the blurred confidence. Only the brand was scored, and there the model did lower its confidence (0.95 → 0.30); whether it does on other fields wasn’t measured. The sharpness floor (200) is a default placeholder; the repo does not record how it was chosen.',
@@ -63,7 +63,7 @@ export const openQuestions = [
   {
     id: 'q-sharpness', raised: '2026-08-22', status: 'Open',
     q: 'Where should the sharpness floor sit for real phone photos?',
-    why: 'At 200 it refuses the dark photo (57.0) and light blur, which the model read correctly, and a real, usable sample (149.5).',
+    why: 'At 200 it warns on the dark photo (57.0) and light blur, which the model read correctly, and on a real, usable sample (149.5).',
     answer: 'Real phone photos, sharp and shaken, scored against what the model then gets right.',
   },
   {
@@ -88,7 +88,7 @@ export const openQuestions = [
 
 export const wrongIf = [
   'If the model’s own flags or stated confidence catch the invented values as well as a check outside it does, the check adds nothing. On the heavily blurred photo, brand confidence fell to 0.30 and the model marked the brand not seen, so this is live.',
-  'If thresholds set on one synthetic voice, and a default floor for photos, refuse good real inputs or pass bad ones, a cheap check doesn’t catch it first in practice. So far it has only on my own samples, and for the voice only on the one draw of the noise the model saw, with the cut-off set on that clip.',
+  'If thresholds set on one synthetic voice, and a default floor for photos, refuse or flag good real inputs or pass bad ones, a cheap check doesn’t catch it first in practice. So far it has only on my own samples, and for the voice only on the one draw of the noise the model saw, with the cut-off set on that clip.',
   'If, with the threshold chosen on held-out messages, the messages a model keeps are no more accurate than the ones it passes on, its confidence can’t do the refusing.',
   'If a model invents as often on clean inputs as on degraded ones, nothing on the input side can catch it.',
 ]

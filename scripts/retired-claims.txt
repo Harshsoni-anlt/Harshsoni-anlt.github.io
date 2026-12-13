@@ -34,6 +34,13 @@ re: [−–-]?\d+(\.\d+)?\s?dB(\s+SNR)?\s+(threshold|cut-?off|floor|limit)\b => 
 re: \b(threshold|cut-?off|floor|limit)\s+(of|at|is)\s+[−–-]?\s?\d+(\.\d+)?\s?dB => The cut-off is −10 dB SNR.
 re: [−–-]?\d+(\.\d+)?\s?dB(\s+SNR)?\s+(and|or)\s+(above|below|higher|lower|better|worse|louder|quieter)\b => It works at −5 dB and above.
 
+# Listing Lens's sharpness check refusing a photo, said as current. It warns now and you choose. Past tense ("when a
+# soft photo was refused") is fine, and so is FieldNote's noise check, which still refuses and never says "sharpness".
+re: \bsharpness\b(?:[^.!?]|\.\d){0,160}?(?<!\b(never|not|no longer) )\b(refuses|rejects|blocks|stops|(is|are) (refused|rejected|blocked|stopped))\b => A photo that fails a local sharpness check is refused before any API call.
+re: \brefuses?\b[^.!?]{0,30}?\b(dark (photo|copy)|light blur|usable sample|grinder|copy at 12%) => It also refuses the dark copy and light blur that the model read.
+re: \b(soft|blurry|blurred) photos?\b(?:[^.!?]|\.\d){0,60}?\b((is|are) refused|gets? refused|refuses)\b => A soft photo is refused before any API call.
+re: \bit\s+refuses\s+both\b => The gate does not separate blur from darkness: it refuses both.
+
 # Any MAPE figure. Naming MAPE without a number is fine.
 re: \b[ws]?MAPE\b[^.;!?]{0,40}?\d => The forecast has a MAPE of 12.5%.
 re: \d+(\.\d+)?\s?%?\s?\(?[ws]?MAPE\b => It scores 12.5% wMAPE.

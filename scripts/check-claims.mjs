@@ -100,9 +100,17 @@ if (process.argv.includes('--selftest')) {
     'Four synthetic warehouse clips, 1080p at 30 fps. Ten hours at 30 fps is about 1.1 million frames.',
     'That doesn’t mean offline: the systems that call Gemini need a free API key.',
     'Put no MAPE figure on the site until a committed script prints it.',
+    'The sharpness check warns and never refuses a photo.',
+    'Sharpness 1.6; at its floor of 200 the local check warns, and you choose whether to send it.',
+    'The app has since changed: under the floor it warns instead of refusing, and you choose whether to send it.',
+    'Under a default floor it shows a warning with the score and the floor, and “Analyze anyway” sends the photo.',
+    'So a local check looks at the noise first and refuses what it scores as unusable.',
   ]
   put('ok/index.html', `<main><p>${fine.join(' ')}</p></main><script>let r = n&&i; const s = 'guaranteed'</script><style>a::after { content: 'fully offline' }</style>`), pass.push('ok/index.html')
   put('ok/profile.json', JSON.stringify({ notes: [{ title: 'Why this site shows no MAPE' }, { title: 'Two' }], limit: 'At −10 dB it invented.', runs: [3, 12] })), pass.push('ok/profile.json')
+  // The sentence the site showed before the check warned, under each Listing Lens figure.
+  put('ll/index.html', '<main><p>Sharpness 1.6; at its floor of 200 the local gate refuses it.</p></main>')
+  must.push(['ll/index.html', rs.find(r => /sharpness/.test(r.name)).name])
   for (const [i, j] of [{ forecast: { mape: '12.5%' } }, { mape: { value: 12.5 } }, { mape: [12.5] }].entries()) put(`m${i}/profile.json`, JSON.stringify(j)), must.push([`m${i}/profile.json`, rs.find(r => /MAPE/.test(r.name)).name])
   const { hits } = check(d, list), errs = []
   for (const [file, name] of must) if (!hits.some(h => h.file === file && h.rule === name)) errs.push(`missed "${name}" in ${file}`)

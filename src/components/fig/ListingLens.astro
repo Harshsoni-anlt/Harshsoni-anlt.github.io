@@ -1,14 +1,14 @@
 ---
 // Harshsoni-anlt/listing-lens README "Blur and darkness, measured on one photo", docs/blur-darkness-results.txt and
 // backend/quality.py: one photo (bottle.jpg), one call per condition, brand-field confidence and Laplacian-variance
-// sharpness per condition; gate floor BLUR_MIN_SHARPNESS = 200.
+// sharpness per condition; floor BLUR_MIN_SHARPNESS = 200, under which the app warns and lets you choose.
 const rows = [
-  { name: 'Original', tab: 'Original', brand: 'Niksun', conf: 0.95, sharp: '3,864', gate: 'lets it through', ok: true },
-  { name: 'Heavily blurred', tab: 'Blurred', brand: 'Unknown', conf: 0.3, sharp: '1.6', gate: 'refuses it', ok: false },
-  { name: '12% brightness', tab: 'Dark (12%)', brand: 'Niksun', conf: 0.95, sharp: '57.0', gate: 'refuses it too, though it read fine', ok: false },
+  { name: 'Original', tab: 'Original', brand: 'Niksun', conf: 0.95, sharp: '3,864', gate: 'passes it with no warning', ok: true },
+  { name: 'Heavily blurred', tab: 'Blurred', brand: 'Unknown', conf: 0.3, sharp: '1.6', gate: 'warns, and you choose whether to send it', ok: false },
+  { name: '12% brightness', tab: 'Dark (12%)', brand: 'Niksun', conf: 0.95, sharp: '57.0', gate: 'warns too, though it read fine', ok: false },
 ]
 const say = (r: (typeof rows)[number]) =>
-  `${r.name}: brand read as “${r.brand}” at ${r.conf.toFixed(2)} confidence. Sharpness ${r.sharp}; at its floor of 200 the local gate ${r.gate}.`
+  `${r.name}: brand read as “${r.brand}” at ${r.conf.toFixed(2)} confidence. Sharpness ${r.sharp}; at its floor of 200 the local check ${r.gate}.`
 ---
 <figure class="fig" data-x>
   <div class="ll">
@@ -30,7 +30,7 @@ const say = (r: (typeof rows)[number]) =>
           <li class:list={{ on: i === 0 }} data-say={say(r)}>
             <p><span>{r.name}</span><span><b>{r.brand}</b> {r.conf.toFixed(2)}</span></p>
             <span class="meter"><span class="draw-x" style={`--v:${r.conf}`}></span></span>
-            <p class="sharp">Sharpness {r.sharp} · <span class={r.ok ? 'holds' : 'breaks'}>gate {r.gate}</span></p>
+            <p class="sharp">Sharpness {r.sharp} · <span class={r.ok ? 'holds' : 'breaks'}>check {r.gate}</span></p>
           </li>
         ))}
       </ol>
