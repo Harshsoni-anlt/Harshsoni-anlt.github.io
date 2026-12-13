@@ -49,7 +49,7 @@ measured:
 decisions:
   - A local noise check runs on every recording before any API call and refuses the ones it scores as unusable. It is meant to lean toward letting audio through, because refusing good audio makes the app useless, while a noisy note that passes comes with a warning and every value can be played back. It does not do that reliably. At −5 dB, where the model’s one run was right, it refused 12 of 20 noise draws.
   - The first gate, a percentile SNR estimate, could not tell −5 dB from −10 dB. Speech rises and falls at the syllable rate and broadband noise doesn’t, so the gate measures how much of the loudness envelope sits in the 2–16 Hz band.
-  - Your form becomes the response schema at request time, with a per-form site vocabulary. Without it, “pallet” was heard as “toilet”.
+  - Your form becomes the response schema at request time, with a per-form site vocabulary. In one test on a synthetic voice, “pallet” spoken inside a Hindi sentence came back as “toilet” until the site’s words were passed with the audio.
   - The browser decodes and resamples to 16 kHz WAV, so the server never needs ffmpeg.
 bug:
   title: The recording that couldn’t play itself back
