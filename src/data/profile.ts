@@ -89,7 +89,6 @@ export const profile = {
       when: 'May 2026',
       title: 'ETCIO Annual Conclave 2026',
       line: 'At the Kyndryl booth, 21–24 May, Grand Hyatt Goa.',
-      image: { src: '/images/etcio-conclave-2026-640.jpg', full: '/images/etcio-conclave-2026.jpg', w: 640, h: 640, alt: 'Kyndryl and ETCIO card: Meet me at Kyndryl Booth, Harsh Soni, Forward Deployed Engineer, ETCIO Annual Conclave 2026, Goa' },
     },
   ],
 
