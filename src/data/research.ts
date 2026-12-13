@@ -28,7 +28,7 @@ export const findings: Finding[] = [
   {
     id: 'f-blur', topic: 'Blurred photos', kind: 'measured', fig: true,
     claim: 'Heavy blur breaks extraction from a photo; darkness doesn’t. A free local sharpness check catches heavy blur before the call, but it also refuses the 12% dark copy and light blur, which the model read.',
-    num: '0.95 → 0.30', what: 'brand confidence, sharp vs heavily blurred (“Unknown”, marked not seen); 0.95 at 12% brightness. Asked per field “is this visible?”, capacity and waterproofing stayed unconfirmed on 3 of 3 photos.',
+    num: '0.95 → 0.30', what: 'brand confidence, sharp vs heavily blurred (“Unknown”, marked not seen); 0.95 at 12% brightness. Asked per field “is this visible?”, the model marked capacity and waterproofing not seen on 3 of 3 photos.',
     n: 'One photo, one call per condition, for blur and darkness (synthetic); three photos for the visible flag.',
     limit: 'One photo, synthetic blur, one call per condition, and an earlier, unsaved run disagreed on the blurred confidence. Only the brand was scored, and there the model did lower its confidence (0.95 → 0.30); whether it does on other fields wasn’t measured. The sharpness floor (200) is a default placeholder; the repo does not record how it was chosen.',
     note: '2026-08-11-blur-not-darkness', system: 'listing-lens',
@@ -158,7 +158,7 @@ export const research: { area: string; note?: string; items: Item[] }[] = [
     area: 'Vision',
     items: [
       { kind: 'measured', claim: 'Heavy blur, not darkness, breaks extraction. Brand confidence 0.95 on a sharp photo, 0.30 heavily blurred, 0.95 at 12% brightness.', num: '0.95 → 0.30', how: 'Script: `scripts/measure_blur_darkness.py` (six API calls, one per condition; `--local` re-checks the gate with no key).', limit: 'One photo, synthetic blur, one call per condition.', href: '/notes/2026-08-11-blur-not-darkness/', link: 'The note' },
-      { kind: 'measured', claim: 'With a visible-in-photo flag per field, capacity and waterproofing came back unconfirmed instead of invented.', num: '3 of 3 photos', how: 'Script: `scripts/measure_extraction_risk.py`.', limit: 'Three photos.', href: '/work/listing-lens/', link: 'Listing Lens' },
+      { kind: 'measured', claim: 'Asked for a visible-in-photo flag per field, the model marked capacity and waterproofing not seen on all three photos. No run without the flag is recorded, so what the flag changes isn’t measured.', num: '3 of 3 photos', how: 'Script: `scripts/measure_extraction_risk.py`.', limit: 'Three photos, one call each; that run’s output wasn’t committed.', href: '/work/listing-lens/', link: 'Listing Lens' },
       { kind: 'measured', claim: 'Sampling plus a local motion filter: the filter’s share of the remaining frames ranged from 10% to 88% by clip.', num: '17 of 1,446 frames sent', how: 'Scripts: `scripts/fetch_sample.py --all` downloads the clips, then `scripts/measure_filter.py` prints the table offline, at the default motion threshold. A later download can return different clips.', limit: 'Four synthetic 30 fps clips, as fetched on 1 Aug 2026.', href: '/notes/2026-08-01-sampling-vs-filter/', link: 'The note' },
     ],
   },
