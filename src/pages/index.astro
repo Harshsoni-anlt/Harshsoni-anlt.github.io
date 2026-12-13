@@ -68,7 +68,7 @@ const award = profile.awards.find(a => 'image' in a)
               {own ? <div class="pic"><HeroCard /></div> : clip && d.media && (
                 <figure class="pic">
                   <span class="plate" style={`view-transition-name: s-${q.id}`}><video src={`/demos/${clip}.mp4`} poster={`/demos/${clip}.jpg`} width={d.media.w} height={d.media.h} muted loop playsinline preload="none" controls data-play aria-label={homeDemos[q.id]?.alt ?? d.media.alt}></video><button class="hold" type="button" hidden>Play</button></span>
-                  <figcaption>The app’s own screen, on sample data.</figcaption>
+                  <figcaption>The app’s own screen, on sample data.{homeDemos[q.id]?.credit && <> {homeDemos[q.id].credit}</>}</figcaption>
                 </figure>
               )}
               <div class="txt">

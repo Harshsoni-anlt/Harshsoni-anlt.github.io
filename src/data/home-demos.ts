@@ -4,8 +4,9 @@
 // looked at); one not listed shows its words instead. `cut` names a shorter copy in public/demos/ made for home when the
 // full recording shows such a figure, or real makers' names (with `alt` for what is left in it); the full one stays on
 // the system's own page.
+// `credit` follows the caption when a cut leaves out a step that would change what the clip seems to show.
 // `sha256` holds the bytes that were read, so a re-recorded file fails the HTML check until it is read again.
-type Read = { read: string; sha256: { mp4: string; jpg: string }; cut?: string; alt?: string }
+type Read = { read: string; sha256: { mp4: string; jpg: string }; cut?: string; alt?: string; credit?: string }
 export const homeDemos: Record<string, Read> = {
   // The full recording's dashboard and equipment table (3.53 s to 9 s) show real makers' equipment models in the
   // sample data. The cut keeps 0 to 3.5 s and 9 s to the end; its poster is the full recording's own, the start page.
@@ -21,6 +22,7 @@ export const homeDemos: Record<string, Read> = {
   'listing-lens': {
     read: '2026-12-13', cut: 'listing-lens-home',
     sha256: { mp4: '65525732f149b8103e0b1644d9861266f9dd7c86b1d6146a90c3338872011711', jpg: '34f80e05b0f58cf96524f52b70a19ac61148aa7298dd7dd8d50026cab22262e2' },
-    alt: 'Listing Lens: a photo of a water bottle being read, then the saved listings, each field marked confirmed or not confirmed',
+    alt: 'Listing Lens: the upload screen, the app reading a photo, then three saved listings, with the values the photos didn’t show marked not confirmed',
+    credit: 'It skips the screen where each field is checked before saving.',
   },
 }
