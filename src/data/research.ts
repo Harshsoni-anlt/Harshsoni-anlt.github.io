@@ -135,7 +135,7 @@ export const research: { area: string; note?: string; items: Item[] }[] = [
     area: 'Agentic AI',
     items: [
       { kind: 'work', claim: 'Contributing to Kyndryl’s internal multi-agent platform: orchestration, task planning, pluggable tools.' },
-      { kind: 'built', claim: 'A planner over six agents and 19 MCP tools. The router matched keywords as substrings and sent stock questions to the document agent; whole-word scoring fixed it.', num: '29 routing tests', limit: 'Guardrails are configured but lightly tested. No agent benchmark yet.', href: '/work/warehouseops-ai/', link: 'WarehouseOps AI' },
+      { kind: 'built', claim: 'A planner over six agents and 19 MCP-style tools. The router matched keywords as substrings and sent stock questions to the document agent; whole-word scoring fixed it.', num: '29 routing tests', limit: 'Guardrails are configured but lightly tested. No agent benchmark yet.', href: '/work/warehouseops-ai/', link: 'WarehouseOps AI' },
       { kind: 'reading', claim: '“The harness is the product, not the model”: skills, agent memory, cost control and guardrails on tool calls, from the October 2026 releases and repos.', limit: 'Vendor and community reports.' },
     ],
   },
