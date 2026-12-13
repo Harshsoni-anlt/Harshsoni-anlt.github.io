@@ -8,7 +8,7 @@ system: video-incident-intel
 summary: "A yes/no check over a frame with nothing relevant in it needs a third answer, so `n/a` became one."
 ---
 
-**Corrected 11 Dec 2026.** In FieldNote, the prompt asks for an empty field rather than a guess, and the app stores any value the model gives a confidence of 0.25 or less as empty. How often a field the note never mentioned still comes back filled hasn’t been counted. In Listing Lens, each field’s flag says whether the model saw it in the photo; it is the model’s own report. The text below is as written on 15 Nov.
+**Corrected 13 Dec 2026.** In FieldNote, the prompt asks for an empty field rather than a guess, and the app stores a value as empty when the model’s confidence in it is 0.25 or less. How often a field the note never mentioned still comes back filled hasn’t been counted. In Listing Lens, each field’s flag says whether the model saw it in the photo; it is the model’s own report. The text below is as written on 15 Nov.
 
 A check that answers yes or no needs a third answer for frames it doesn't apply to. In Video Incident Intelligence that answer is `n/a`, and it is kept apart from "no".
 

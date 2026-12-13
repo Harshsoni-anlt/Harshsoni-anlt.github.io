@@ -28,7 +28,7 @@ export const findings: Finding[] = [
   {
     id: 'f-blur', topic: 'Blurred photos', kind: 'measured', fig: true,
     claim: 'Heavy blur breaks extraction from a photo; darkness doesn’t. A free local sharpness check catches heavy blur before the call, but it also refuses the 12% dark copy and light blur, which the model read.',
-    num: '0.95 → 0.30', what: 'brand confidence, sharp vs heavily blurred (“Unknown”, marked not seen); 0.95 at 12% brightness. Asked per field “is this visible?”, capacity and waterproofing stayed unconfirmed on 3 of 3 photos.',
+    num: '0.95 → 0.30', what: 'brand confidence, sharp vs heavily blurred (“Unknown”, marked not seen); 0.95 at 12% brightness. Asked per field “is this visible?”, the model marked capacity and waterproofing not seen on 3 of 3 photos.',
     n: 'One photo, one call per condition, for blur and darkness (synthetic); three photos for the visible flag.',
     limit: 'One photo, synthetic blur, one call per condition, and an earlier, unsaved run disagreed on the blurred confidence. Only the brand was scored, and there the model did lower its confidence (0.95 → 0.30); whether it does on other fields wasn’t measured. The sharpness floor (200) is a default placeholder; the repo does not record how it was chosen.',
     note: '2026-08-11-blur-not-darkness', system: 'listing-lens',
