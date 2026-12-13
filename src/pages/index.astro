@@ -2,13 +2,14 @@
 // The home page is generated from the content folders. Nothing below names a system or types a count.
 // First screen: who he is. Then the trail: one dated line through the newest systems (oldest of them first) and the
 // notes written about them, arriving at the question and the projects being built now. A system shows the record
-// card if the card is its own output, else its demo (playing only while on screen, from 1 s in, past any opening
-// fade), else its words on a plate.
+// card if the card is its own output, else its recording when home may play it (src/data/home-demos.ts; playing only
+// while on screen, once the page has been scrolled), else its words on a plate.
 import { getCollection } from 'astro:content'
 import Base from '../layouts/Base.astro'
 import HeroCard from '../components/HeroCard.astro'
 import record from '../data/hero-note.json'
 import { building } from '../data/building'
+import { homeDemos } from '../data/home-demos'
 import { profile } from '../data/profile'
 import { STATUS_MEASURING, byDate, fmtMonth, iso, onHold, sortNotes } from '../lib/site'
 
@@ -19,10 +20,11 @@ const ids = new Set(systems.map(q => q.id))
 // The live rule for notes on home: none whose title quotes a figure on hold or leads with a number.
 const notes = sortNotes(await getCollection('notes')).filter(n => !onHold(n.data.title) && !/^\W*\d/.test(n.data.title))
 const oldest = systems.at(-1)?.data.date ?? new Date(0)
-// One stop per system with the notes written about it; a note about no one system is a stop of its own.
+// One stop per system with the newest note written about it; a note about no one system is a stop of its own,
+// the newest three of them. Every note is on /notes/. The caps keep home's length bounded as notes accumulate.
 const marks = [
-  ...systems.map(q => ({ date: q.data.date, q, notes: notes.filter(n => n.data.system === q.id) })),
-  ...notes.filter(n => !n.data.system && n.data.workDate >= oldest).map(n => ({ date: n.data.workDate, n })),
+  ...systems.map(q => ({ date: q.data.date, q, notes: notes.filter(n => n.data.system === q.id).slice(0, 1) })),
+  ...notes.filter(n => !n.data.system && n.data.workDate >= oldest).slice(0, 3).map(n => ({ date: n.data.workDate, n })),
 ].sort((a, b) => +a.date - +b.date)
 // The first screen's two short lines: what is being built (the newest system), the newest note.
 const latest = notes.find(n => !n.data.system || ids.has(n.data.system)) ?? notes[0]
@@ -58,13 +60,14 @@ const award = profile.awards.find(a => 'image' in a)
           )
           const q = m.q, d = q.data, own = record.system === q.id
           const figure = !d.hold && d.home.figure
+          const clip = d.media && (!d.hold || homeDemos[q.id]) ? homeDemos[q.id]?.cut ?? q.id : ''
           return (
-            <li id={q.id} class:list={['stop', side, { words: !own && !d.media }]}>
+            <li id={q.id} class:list={['stop', side, { words: !own && !clip }]}>
               <time class="when" datetime={iso(m.date)}>{fmtMonth(m.date)}</time>
               <span class:list={['dot', { open: d.status !== 'shipped' }]} aria-hidden="true"></span>
-              {own ? <div class="pic"><HeroCard /></div> : d.media && (
+              {own ? <div class="pic"><HeroCard /></div> : clip && d.media && (
                 <figure class="pic">
-                  <span class="plate" style={`view-transition-name: s-${q.id}`}><video src={`/demos/${q.id}.mp4#t=1`} poster={`/demos/${q.id}.jpg`} width={d.media.w} height={d.media.h} muted loop playsinline preload="none" controls data-play aria-label={d.media.alt}></video><button class="hold" type="button" hidden>Pause</button></span>
+                  <span class="plate" style={`view-transition-name: s-${q.id}`}><video src={`/demos/${clip}.mp4`} poster={`/demos/${clip}.jpg`} width={d.media.w} height={d.media.h} muted loop playsinline preload="none" controls data-play aria-label={d.media.alt}></video><button class="hold" type="button" hidden>Pause</button></span>
                   <figcaption>The app’s own screen, on sample data.</figcaption>
                 </figure>
               )}
@@ -88,7 +91,7 @@ const award = profile.awards.find(a => 'image' in a)
                 {building.map(b => (
                   <li>
                     <h3>{b.name}</h3>
-                    <p class="one">{b.line}{b.placeholder && <mark class="ph">placeholder</mark>}</p>
+                    <p class="one">{b.line}{!b.cleared && <mark class="ph">placeholder</mark>}</p>
                     <p class="kind">In progress</p>
                   </li>
                 ))}
@@ -112,17 +115,17 @@ const award = profile.awards.find(a => 'image' in a)
   </main>
   <script is:inline>
     // A demo plays while half of it is on screen and stops when it leaves; its button pauses it until pressed again.
-    // Each loop restarts 1 s in, past the recording's opening frames. With reduced motion, or without this script,
-    // each keeps its own controls and waits for a press.
+    // Nothing moves on the first screen: the demos start watching once the page has been scrolled. With reduced
+    // motion, or without this script, each keeps its own controls and waits for a press.
     if (!matchMedia('(prefers-reduced-motion: reduce)').matches && 'IntersectionObserver' in window) {
       const io = new IntersectionObserver(es => es.forEach(e => e.isIntersecting && !e.target.held ? e.target.play().catch(() => {}) : e.target.pause()), { threshold: .5 })
-      for (const v of document.querySelectorAll('video[data-play]')) {
+      const vs = document.querySelectorAll('video[data-play]'), start = () => vs.forEach(v => io.observe(v))
+      for (const v of vs) {
         const b = v.nextElementSibling
-        v.controls = v.loop = false; b.hidden = false
-        v.onended = () => { v.currentTime = 1; v.play().catch(() => {}) }
+        v.controls = false; b.hidden = false
         b.onclick = () => { v.held = !v.held; b.textContent = v.held ? 'Play' : 'Pause'; v.held ? v.pause() : v.play().catch(() => {}) }
-        io.observe(v)
       }
+      scrollY ? start() : addEventListener('scroll', start, { once: true, passive: true })
     }
   </script>
 </Base>

@@ -78,9 +78,9 @@ if (!/<img[^>]*src="\/images\/upl-openag-award[^"]*"/.test(rec) || !existsSync(j
 if (!text(rec).includes('UPL OpenAg Award 2024-2025. Winner.')) fail('home: the award caption is missing or changed')
 
 // 1c. Home is short. Counted as the page first shows it: one demo panel, one step, nothing visually hidden. A word
-//     is a run of characters between spaces that holds a letter or a digit. The first-screen card (a sample record,
-//     an illustration) and the dated note titles (a listing) are counted and printed separately, and the header and
-//     footer every page shares are left out; the ceiling applies to the page's own copy.
+//     is a run of characters between spaces that holds a letter or a digit. The record card (a system's own output)
+//     is counted and printed separately, and the header and footer every page shares are left out; the ceiling
+//     applies to the page's own copy.
 const strip = (h, r) => h.replace(r, ' ')
 let shownHome = home.match(/<main[\s\S]*<\/main>/)?.[0] ?? ''
 shownHome = strip(shownHome, /<a class="skip"[\s\S]*?<\/a>/g)
@@ -95,9 +95,11 @@ const card = shownHome.match(/<figure class="card"[\s\S]*?<\/figure>/)?.[0] ?? '
 const homeWords = count(shownHome.replace(card, ' ')), cardWords = count(card)
 // The same count with the header and footer every page shares, printed beside it so the ceiling's scope is plain.
 const chrome = count((home.match(/<header[\s\S]*?<\/header>/)?.[0] ?? '') + ' ' + (home.match(/<footer[\s\S]*?<\/footer>/)?.[0] ?? ''))
-// 180 until 13 Dec 2026; the trail carries each system's line and fact, its notes, a credit under each demo and the
-// projects being built, so 330 (301 with today's six systems, 314 in a test with eight).
-const CEILING = 330
+// 180 until 13 Dec 2026. The trail carries up to six systems, each with its line and fact, its newest note, and a
+// credit and a Pause button under its demo; up to three notes about no one system; and the projects being built. That
+// is 305 words with today's five systems, and 415 in the fullest case the caps allow, tested with eight (six on the
+// trail, each with a recording and a note, three solo notes, today's three projects being built). So 440.
+const CEILING = 440
 if (homeWords > CEILING) fail(`home: ${homeWords} words of copy (ceiling ${CEILING})`)
 
 // 2. /research/ findings: each has a number or the "Built in the open" label, its sample and its limit in the same
@@ -118,6 +120,7 @@ for (const [row, id] of page('research').matchAll(/<article class="finding[^"]*"
 //    on /work/. The trail arrives at the question, linked to /research/, with the way to every note. Projects being
 //    built show no number and no link, and a line still marked placeholder never ships.
 const TRAIL = 6
+const { homeDemos } = await import('../src/data/home-demos.ts')
 const workIndex = page('work')
 const rowOf = (h, id) => h.match(new RegExp(`<li id="${id}"[^>]*>[\\s\\S]*?</li>`))?.[0]
 const trail = home.match(/<ol class="trail">[\s\S]*<\/ol>/)?.[0] ?? ''
@@ -134,13 +137,15 @@ for (const id of trailIds) {
   if (q.hold && /class="fact"[^>]*>\s*<b/.test(row)) fail(`home: ${id} is on hold but its mark shows a figure`)
   if (q.status === 'measuring' && !/<p class="kind">[^<\s]/.test(row)) fail(`home: ${id} is measured only but its mark carries no label`)
   if (/github\.com/.test(row)) fail(`home: ${id} mark links a repo`)
+  if (/<video/.test(row) && q.hold && !homeDemos[id]) fail(`home: ${id} is on hold and plays a recording not read for figures on hold (src/data/home-demos.ts)`)
 }
 const tip = trail.match(/<li class="stop tip" id="research">[\s\S]*$/)?.[0] ?? ''
 if (!/<h2 class="question"><a href="\/research\/">[^<\s]/.test(tip)) fail('home: the trail does not arrive at the question, linked to /research/')
 if (!/href="\/notes\/"/.test(tip)) fail('home: the trail\'s tip has no link to every note')
 const built = tip.match(/<ul class="building"[\s\S]*?<\/ul>/)?.[0] ?? ''
 if (/<a\s/.test(built) || /\d/.test(text(built))) fail('home: a project being built shows a link or a number')
-if (/class="ph"/.test(home)) fail('home: a line marked placeholder (src/data/building.ts) has not been cleared')
+const uncleared = (await import('../src/data/building.ts')).building.filter(b => !b.cleared).map(b => b.name)
+if (uncleared.length) fail(`home: lines being built not yet cleared for the public site (src/data/building.ts): ${uncleared.join(', ')}`)
 for (const [, t] of trail.matchAll(/<p class="note"><span class="k">[^<]*<\/span> <a href="\/notes\/[^"]+\/">([^<]+)<\/a>/g)) if (/^\W*\d/.test(t)) fail(`home: a note title on the trail leads with a number (${t})`)
 const feat = [...quests].sort((a, b) => b.date.localeCompare(a.date)).find(q => q.status === 'shipped' && q.media)?.id
 const byOrder = [...quests].sort((a, b) => (b.id === feat) - (a.id === feat) || a.order - b.order).map(q => q.id)
@@ -182,6 +187,7 @@ let funnel = ''
 const benchQuests = quests.filter(q => q.featured && q.demo && (!q.hold || q.verified)).map(q => `demo-${q.id}`)
 const hostOf = id => page(`work/${id.slice(5)}`)
 const panelIds = benchQuests.filter(id => new RegExp(`<section[^>]*id="${id}"[^>]*data-panel`).test(hostOf(id)))
+for (const q of quests) if (!benchQuests.includes(`demo-${q.id}`) && /<section[^>]*data-panel/.test(page(`work/${q.id}`))) fail(`/work/${q.id}/: a demo panel for a system whose demo may not be shown`)
 if (panelIds.join() !== benchQuests.join()) fail(`demo panels on their own pages (${panelIds.join()}) don't match the systems whose demo may be shown (${benchQuests.join()})`)
 if (/<section[^>]*data-panel/.test(home)) fail('home: a demo panel is back on home, beside the trail')
 if (/<h1[^>]*>[\s\S]*?<(em|i)\b/.test(home.match(/<h1[\s\S]*?<\/h1>/)?.[0] ?? '')) fail('home: the headline carries an italic phrase')
@@ -333,5 +339,5 @@ console.log(`home: ${homeWords} words of copy in <main> (ceiling ${CEILING}; ${h
 fails.forEach(m => console.log('FAIL', m))
 console.log(fails.length
   ? `html check failed (${fails.length})`
-  : `html check: ${pages.length} pages, five nav links on each, ${quests.length} systems (${shipped} shipped) as cards on home and /work/${funnel ? `, a strip of ${funnel} marks` : ''}, ${panelIds.length} demo${panelIds.length === 1 ? '' : 's'} with every step in the HTML, ${notes.length} notes each with both dates and a type, no employer and no figure on hold on home, every link resolves, nothing forbidden, home ${Buffer.byteLength(home)} B HTML, home JS ${js} B`)
+  : `html check: ${pages.length} pages, five nav links on each, ${quests.length} systems (${shipped} shipped) on home's trail and as cards on /work/${funnel ? `, a strip of ${funnel} marks` : ''}, ${panelIds.length} demo${panelIds.length === 1 ? '' : 's'} with every step in the HTML, ${notes.length} notes each with both dates and a type, no employer and no figure on hold on home, every link resolves, nothing forbidden, home ${Buffer.byteLength(home)} B HTML, home JS ${js} B`)
 process.exit(fails.length ? 1 : 0)
