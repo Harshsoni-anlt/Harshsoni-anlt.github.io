@@ -20,7 +20,7 @@ home:
   fact: Stock figures come from SQL rows.
 hold: true
 featured: true
-media: { w: 1280, h: 900, small: true, card: { src: "/demos/warehouseops-ai-answer.jpg", w: 552, h: 164, ground: "#FEFEFE" }, alt: "WarehouseOps AI on its synthetic sample data: the start page, the dashboard, equipment and telemetry, tasks, safety, analytics, the tools page, the documentation and the CSV import screen" }
+media: { w: 1280, h: 900, small: true, card: { src: "/demos/warehouseops-ai-start.jpg", w: 524, h: 282, ground: "#F9FCFB" }, alt: "WarehouseOps AI on its synthetic sample data: the start page, the dashboard, equipment and telemetry, tasks, safety, analytics, the tools page, the documentation and the CSV import screen" }
 demoCredit: Recorded in December 2026 with no model key, so the assistant and document extraction aren’t shown.
 problem: Most AI demos die the moment they meet a customer’s data. A warehouse team needs inventory, equipment, safety and forecasting answers that come from its own records, not from what a model guesses.
 measured:
