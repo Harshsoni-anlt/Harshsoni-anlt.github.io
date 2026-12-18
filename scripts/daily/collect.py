@@ -172,12 +172,18 @@ class Retired:
     word characters and digits (re.A)."""
     def __init__(self, line):
         if line.startswith("re:"):
-            self.rx = re.compile(line[3:].split(" => ", 1)[0].strip(), re.I | re.A)
+            try:
+                self.rx = re.compile(line[3:].split(" => ", 1)[0].strip(), re.I | re.A)
+            except re.error:
+                # Known limit: a rule in JavaScript-only syntax (a look-behind of varying width) is skipped by this
+                # filter. check-claims still runs it on the built page, and a headline it catches fails that run.
+                # The third-party "regex" module would close this if one ever does.
+                self.rx = None
         else:
             self.rx = re.compile(re.escape(claims_norm(line)))
 
     def search(self, text):
-        return self.rx.search(claims_norm(text))
+        return self.rx and self.rx.search(claims_norm(text))
 
 
 def retired_patterns():
@@ -188,6 +194,9 @@ def retired_patterns():
     out = [Retired(l) for l in lines if l and not l.startswith("#")]
     if not out:
         raise RuntimeError("could not read scripts/retired-claims.txt")
+    skipped = sum(r.rx is None for r in out)
+    if skipped:
+        log(f"{skipped} retired claim(s) in JavaScript-only syntax are left to check-claims")
     return out + [Retired("[unknown entity")]   # check-claims also fails a page holding its own marker for an unread entity
 
 
@@ -450,6 +459,8 @@ def selftest():
     for fine in ("Startup ships MCP-style tools for agents", "Chip stocks rise 10% on data centre demand"):   # check-html only lists the 10%
         assert accept({**cand, "title": fine}, good, banned)[0], fine
     assert accept(cand, None, banned)[0] is None
+    js_only = Retired(r"re: (?<!\bnot\s(?:\w+ly\s)?)\brefuses\b => It refuses.")   # varying-width look-behind
+    assert js_only.rx is None and not js_only.search("It refuses.")
 
     repo = accept({**cand, "hint": "github"}, {**good, "section": "tech"}, banned)[0]
     assert repo["section"] == "github" and "event_date" not in repo
