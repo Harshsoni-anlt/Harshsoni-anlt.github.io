@@ -7,7 +7,6 @@ const [lead, ...rest] = profile.about
 const award = profile.awards.find(a => 'image' in a)
 ---
 <Base title={`About, by ${profile.name}`} description={lead} type="profile"
-  image={{ src: '/images/portrait.jpg', w: 1000, h: 1250, alt: 'Harsh Soni, smiling, in a navy blazer and white shirt, outdoors' }}
   ld={[{ '@type': 'ProfilePage', url: new URL('/about/', Astro.site).href, mainEntity: person(Astro.site!, true) }]}>
   <main id="content" class="wrap">
     <header class="cs-head">

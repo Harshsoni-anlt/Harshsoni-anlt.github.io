@@ -2,6 +2,7 @@
 title: "Two words used fewer billed tokens than a talk-less skill"
 workDate: 2026-12-10
 writtenDate: 2026-12-10
+published: 2026-12-18
 type: measured
 n: "34 questions, three runs each, three ways"
 status: settled

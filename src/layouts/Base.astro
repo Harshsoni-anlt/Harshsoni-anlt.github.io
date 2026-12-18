@@ -35,7 +35,7 @@ const json = ld.length ? JSON.stringify({ '@context': 'https://schema.org', '@gr
   <meta name="google-site-verification" content="KbO38WckUTF24uqah_46ObhBduH1MTZ1-qQfBbcFLBU" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
-  <meta property="og:url" content={canonical} />
+  {!noindex && <meta property="og:url" content={canonical} />}
   <meta property="og:type" content={type} />
   <meta property="og:site_name" content={profile.name} />
   <meta property="og:locale" content="en_IN" />
@@ -62,11 +62,12 @@ const json = ld.length ? JSON.stringify({ '@context': 'https://schema.org', '@gr
     <div class="wrap">
       <nav class="nav" aria-label="Main">
         <a class="mark" href="/">{profile.name}</a>
-        <ul class="site-nav">{NAV.map(([label, href]) => <li><a href={href} aria-current={here.startsWith(href) ? 'page' : undefined}>{label}{here.startsWith(href) && <span class="rule" aria-hidden="true"></span>}</a></li>)}</ul>
-        <!-- Hidden until the script below knows the theme; without JS the system's theme is used. -->
-        <button class="theme" type="button" role="switch" aria-checked="false" aria-label="Dark theme" hidden>
+        <!-- Shown once the head script has marked the page .js; without JS the system's theme is used. Before the links, in the
+             markup and on screen at every width, so the focus order is the visual order. -->
+        <button class="theme" type="button" role="switch" aria-checked="false" aria-label="Dark theme">
           <span class="knob"><svg class="sun" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="2.25" /><path d="M6 .75v1.5M6 9.75v1.5M.75 6h1.5M9.75 6h1.5M2.3 2.3l1 1M8.7 8.7l1 1M2.3 9.7l1-1M8.7 3.3l1-1" /></svg><svg class="moon" viewBox="0 0 12 12" aria-hidden="true"><path d="M9.9 7.6A4.25 4.25 0 0 1 4.4 2.1a4.25 4.25 0 1 0 5.5 5.5Z" /></svg></span>
         </button>
+        <ul class="site-nav">{NAV.map(([label, href]) => <li><a href={href} aria-current={here.startsWith(href) ? 'page' : undefined}>{label}{here.startsWith(href) && <span class="rule" aria-hidden="true"></span>}</a></li>)}</ul>
       </nav>
     </div>
   </header>
@@ -125,7 +126,7 @@ const json = ld.length ? JSON.stringify({ '@context': 'https://schema.org', '@gr
     const root = document.documentElement, sys = matchMedia('(prefers-color-scheme: dark)'), still = matchMedia('(prefers-reduced-motion: reduce)')
     const dark = () => (root.dataset.theme ?? (sys.matches ? 'dark' : 'light')) === 'dark'
     const sync = () => sw.setAttribute('aria-checked', String(dark()))
-    sync(); sw.hidden = false
+    sync()
     sys.addEventListener('change', sync)
     sw.onclick = () => {
       const next = dark() ? 'light' : 'dark'

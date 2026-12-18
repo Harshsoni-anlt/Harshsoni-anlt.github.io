@@ -1,8 +1,7 @@
 import { profile } from '../data/profile'
 
 // Structured data for search engines (schema.org), built from src/data/profile.ts so it never says more than the
-// pages do. The home page names no employer, so worksFor and alumniOf are only in the full record (/about/).
-const current = profile.experience.find(e => /now/.test(e.when))
+// pages do. No employer is named, as home names none; the schools are in the full record on /about/.
 export const personId = (site: URL) => new URL('/#person', site).href
 export const person = (site: URL, full = false) => ({
   '@type': 'Person',
@@ -15,10 +14,7 @@ export const person = (site: URL, full = false) => ({
   address: { '@type': 'PostalAddress', addressLocality: profile.location, addressCountry: 'IN' },
   sameAs: [profile.github, profile.linkedin],
   knowsAbout: profile.knowsAbout,
-  ...(full && {
-    ...(current && { worksFor: { '@type': 'Organization', name: current.org } }),
-    alumniOf: profile.education.map(e => ({ '@type': 'CollegeOrUniversity', name: e.org })),
-  }),
+  ...(full && { alumniOf: profile.education.map(e => ({ '@type': 'CollegeOrUniversity', name: e.org })) }),
 })
 export const website = (site: URL) => ({
   '@type': 'WebSite',

@@ -114,6 +114,7 @@ const notes = defineCollection({
     title: z.string(),
     workDate: z.coerce.date(), // when the work happened
     writtenDate: z.coerce.date(), // when the note was written
+    published: z.coerce.date().optional(), // when it went public, if later than written (search data, RSS, sitemap)
     type: z.enum(['measured', 'revision', 'reading', 'field', 'built']),
     n: z.string().optional(), // the sample, in words
     status: z.enum(['open', 'settled']),
