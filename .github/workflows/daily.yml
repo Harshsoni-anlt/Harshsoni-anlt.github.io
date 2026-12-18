@@ -13,7 +13,7 @@ name: Daily list
 # Cron is in UTC and GitHub often starts scheduled runs late, so nothing here depends on the hour.
 on:
   schedule:
-    - cron: '0 1 * * *' # 06:30 IST
+    - cron: '23 1 * * *' # 06:53 IST, off the top of the hour, when GitHub's queue is busiest
   workflow_dispatch:
     inputs:
       publish:
