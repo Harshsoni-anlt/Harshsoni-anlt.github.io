@@ -63,7 +63,7 @@ for (const f of pages) {
   const h = read(f), name = f.replace(DIST, '/')
   if (/http-equiv="refresh"/.test(h)) continue
   const nav = h.match(/<nav class="nav"[\s\S]*?<\/nav>/)?.[0] ?? ''
-  const links = [...nav.matchAll(/<li><a href="([^"]+)"[^>]*>([^<]+)<\/a><\/li>/g)].map(m => `${m[2]} ${m[1]}`)
+  const links = [...nav.matchAll(/<li><a href="([^"]+)"[^>]*>([^<]+)(?:<span class="rule" aria-hidden="true"><\/span>)?<\/a><\/li>/g)].map(m => `${m[2]} ${m[1]}`)
   if (links.join() !== NAV.map(n => n.join(' ')).join()) fail(`${name}: nav is not the five sections in order`)
   if (!/<a class="mark" href="\/">Harsh Soni<\/a>/.test(nav)) fail(`${name}: the name does not link home`)
   if (!/<html[^>]*data-look="s[123](-r3)?"/.test(h)) fail(`${name}: no data-look on <html>`)
@@ -341,7 +341,8 @@ const resting = css => css.replace(/@keyframes[^{]+\{(?:[^{}]*\{[^}]*\})*[^}]*\}
 for (const f of cssFiles) if (/(?<![-\w])opacity:\s*0[;}]|visibility:\s*hidden/.test(resting(read(f)))) fail(`${f.replace(DIST, '')}: hides content in CSS`)
 const js = [...home.matchAll(/<script(?![^>]*(?:speculationrules|ld\+json))[^>]*>([\s\S]*?)<\/script>/g)].reduce((n, m) => n + Buffer.byteLength(m[1]), 0)
   + [...home.matchAll(/<script[^>]*src="([^"]+)"/g)].reduce((n, m) => n + statSync(join(DIST, m[1])).size, 0)
-if (js > 3072) fail(`home: ${js} bytes of JS (budget 3 KB)`)
+// 3.5 KB since 18 Dec 2026: the theme switch, on every page, is about 1.1 KB of it.
+if (js > 3584) fail(`home: ${js} bytes of JS (budget 3.5 KB)`)
 
 // 9. Search and sharing. Every page has one title and one description, each its own; an indexed page has a canonical
 //    link to itself, every image states its size, the share image exists at the size the page states, and structured
