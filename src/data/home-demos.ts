@@ -1,19 +1,20 @@
 // The recordings home may play. A recording is the app's own screen, numbers and all, and a system on hold may show no
 // figure on hold on home. So a system on hold plays its recording here only once every frame of it has been read for
 // such figures (text read from each frame at four a second, tested against HELD in src/lib/site.ts, and every percent
-// looked at); one not listed shows its words instead. `cut` names a shorter copy in public/demos/ made for home when the
-// full recording shows such a figure, or real makers' names (with `alt` for what is left in it); the full one stays on
-// the system's own page.
+// looked at); one not listed shows its words instead. `cut` names a shorter copy in public/demos/ made for home, when the
+// full recording shows such a figure or real makers' names, or to keep home's clip short (with `alt` for what is left in
+// it); the full one stays on the system's own page.
 // `credit` follows the caption: a step the cut leaves out that would change what the clip seems to show, and credits
 // for anyone else's work in the frames. `[text](https://…)` in it prints as a link.
 // `sha256` holds the bytes that were read, so a re-recorded file fails the HTML check until it is read again.
 type Read = { read: string; sha256: { mp4: string; jpg: string }; cut?: string; alt?: string; credit?: string }
 export const homeDemos: Record<string, Read> = {
-  // The full recording's dashboard and equipment table (3.53 s to 9 s) show real makers' equipment models in the
-  // sample data. The cut keeps 0 to 3.5 s and 9 s to the end; its poster is the full recording's own, the start page.
+  // Kept for a shorter clip on home: the cut keeps 0 to 3.5 s and 9 s to the end, leaving out the dashboard and the
+  // equipment table. (It was made because those showed makers' models; the sample models are now generic.) Its poster
+  // is the full recording's own, the start page.
   'warehouseops-ai': {
     read: '2026-12-13', cut: 'warehouseops-ai-home',
-    sha256: { mp4: '243692306f6a4be9ac5be83bce9e04215eeefd2dec064b9b7ba45a2df14af6a7', jpg: '80a832751d02b1f5d46aa0972f0da08d16c72a2b91da4c946d12109bfdef4f7a' },
+    sha256: { mp4: '928954a14fc323117fb909f0b48fd4c9e430a46e771fbecb33874e1174249ce5', jpg: '732f2fb53ce37e6c2b296f865cf65bdc9bc408b8fba2fb67da4f90e830c904b7' },
     alt: 'WarehouseOps AI on its synthetic sample data: the start page, equipment telemetry, tasks, safety, analytics, the tools page, the documentation and the CSV import screen',
   },
   'video-incident-intel': { read: '2026-12-13', sha256: { mp4: '4d0f2c98aad72f0c262ba9b474794119f2f8fc3c4a561beeea608b04ed992201', jpg: '85bc75a0ec72245b8c795c8c0cf586e89687a352558a91bde23772b0484fd40b' } },
