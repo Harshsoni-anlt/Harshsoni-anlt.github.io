@@ -10,6 +10,8 @@ export const profile = {
   statementLines: ['I build enterprise AI', 'that *says when*', '*it doesn’t know.*'], // set in the display face's italic on the home page
   question: 'When does a model invent instead of saying it can’t tell, and can a cheap check outside the model catch it first?',
   description: 'Forward Deployed Engineer, Bengaluru. I build enterprise AI that says when it doesn’t know.',
+  // The close on every page: one invitation above the email.
+  invite: 'If you’ve measured this on real data, I’d like to compare notes.',
   email: 'harshsoni.hsw@gmail.com',
   github: 'https://github.com/Harshsoni-anlt',
   linkedin: 'https://www.linkedin.com/in/harsh--soni/',

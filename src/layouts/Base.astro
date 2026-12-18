@@ -46,24 +46,29 @@ const here = Astro.url.pathname
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
-  <header class="wrap">
-    <nav class="nav" aria-label="Main">
-      <a class="mark" href="/">{profile.name}</a>
-      <ul class="site-nav">{NAV.map(([label, href]) => <li><a href={href} aria-current={here.startsWith(href) ? 'page' : undefined}>{label}</a></li>)}</ul>
-    </nav>
+  <header class="site-head">
+    <div class="wrap">
+      <nav class="nav" aria-label="Main">
+        <a class="mark" href="/">{profile.name}</a>
+        <ul class="site-nav">{NAV.map(([label, href]) => <li><a href={href} aria-current={here.startsWith(href) ? 'page' : undefined}>{label}</a></li>)}</ul>
+      </nav>
+    </div>
   </header>
   <slot />
-  <footer class="wrap close" id="contact">
-    <div>
-      <p class="role"><span>{profile.role}</span><span>{profile.location}</span><a href="/now/"><span class="link">Now</span></a></p>
+  <footer class="close" id="contact">
+    <div class="wrap">
+      <p class="invite">{profile.invite}</p>
+      <p class="mail"><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
+      <div class="close-foot">
+        <p class="role"><span>{profile.role}</span><span>{profile.location}</span><a href="/now/"><span class="link">Now</span></a></p>
+        <nav aria-label="Contact">
+          <ul>
+            <li><a href={profile.linkedin}>LinkedIn</a></li>
+            <li><a href={profile.github}>GitHub</a></li>
+          </ul>
+        </nav>
+      </div>
     </div>
-    <nav aria-label="Contact">
-      <ul>
-        <li><a href={`mailto:${profile.email}`}>{profile.email}</a></li>
-        <li><a href={profile.linkedin}>LinkedIn</a></li>
-        <li><a href={profile.github}>GitHub</a></li>
-      </ul>
-    </nav>
   </footer>
 </body>
 </html>
