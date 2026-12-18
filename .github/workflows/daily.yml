@@ -98,7 +98,8 @@ jobs:
           retention-days: 14
 
   # One commit per run that found something, holding exactly the file the job above produced and checked.
-  # Authored as the Actions bot: this is a timer, not a person. Only ever from main.
+  # Authored and committed as the site's owner, from his noreply address, like every other commit here, with no
+  # trailer. Only ever from main.
   publish:
     needs: collect
     if: needs.collect.outputs.changed == 'true' && (github.event_name == 'schedule' || inputs.publish == true) && github.ref == 'refs/heads/main'
@@ -124,8 +125,8 @@ jobs:
           [[ "$DATE" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}$ && "$COUNT" =~ ^[0-9]+$ ]] || { echo "Unexpected date or count; stopping."; exit 1; }
           mkdir -p src/content/daily
           cp "$RUNNER_TEMP/daily/src/content/daily/$DATE.json" "src/content/daily/$DATE.json"
-          git config user.name "github-actions[bot]"
-          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git config user.name "Harshsoni-anlt"
+          git config user.email "83763389+Harshsoni-anlt@users.noreply.github.com"
           git add -- "src/content/daily/$DATE.json"
           git commit -m "Daily: $DATE, $COUNT items"
           # No pull: this commit sits on the exact tree the job above checked. If main has moved since, the push is
