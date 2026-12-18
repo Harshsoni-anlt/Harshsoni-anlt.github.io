@@ -371,8 +371,8 @@ def accept(cand, ans, banned):
     # padded strings stand in for that ("0" for a date). A filter for the cases tested, not a copy of those checks:
     # the job runs the checks themselves before anything is kept, and a headline this misses fails that run.
     shown = (" ".join(row.values()), f"0 {title} {row['source']} 0", f"0 {row['url']} 0")
-    if any(rx.search(t) for rx in banned for t in shown):
-        return None, "held by the site's forbidden-words gate"
+    if any(rx.search(t) for rx in banned for t in shown) or merge_check.blocked(shown[0]):
+        return None, "held by the site's forbidden-words gate"      # merge_check refuses a blocked word too
     return row, ""
 
 
@@ -425,7 +425,7 @@ def run(now=None, model=ask_model):
         json.dump({"items": rows}, open(os.path.join(tmp, f"{date}.collect.json"), "w"))
         merged, rejected = merge_check.merge(date, tmp)
         if rejected:
-            raise RuntimeError(f"the gate rejected {len(rejected)} items: {rejected[:3]}")
+            raise RuntimeError(f"the gate rejected {len(rejected)} items: {sorted({w for _, _, why in rejected for w in why})}")
         new = [{k: i[k] for k in FIELDS if i.get(k)} for i in merged if merge_check.is_checked(i)]
         staged = os.path.join(tmp, "staged.json")
         json.dump({"date": date, "items": existing + new}, open(staged, "w", encoding="utf-8"), ensure_ascii=False, indent=1)
@@ -473,6 +473,7 @@ def selftest():
     for fine in ("Startup ships MCP-style tools for agents", "Chip stocks rise 10% on data centre demand"):   # check-html only lists the 10%
         assert accept({**cand, "title": fine}, good, banned)[0], fine
     assert accept(cand, None, banned)[0] is None
+    assert accept({**cand, "title": "Kyndryl wins a contract"}, good, banned) == (None, "held by the site's forbidden-words gate")
     for promo in ("Try the new Finance app on iOS for real-time data.", "Podcast: A plan to train AI on books",
                   "How Will Fintechs Make Money In 2027?", "Is this the end of search?\u201d"):
         assert accept({**cand, "title": promo}, good, banned) == (None, "an advert, a podcast or a question"), promo

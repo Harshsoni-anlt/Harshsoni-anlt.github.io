@@ -5,15 +5,32 @@
   python3 scripts/daily/merge_check.py DATE --dir DIR --scan PATH [PATH...]
   python3 scripts/daily/merge_check.py --selftest
 
-Merge: every row must have the required fields, a known section and an http(s) link; the first collector
-to file a link keeps it. Scan: fails if any file under PATH carries the link or title of a row that is not checked.
+Merge: every row must have the required fields, a known section and an http(s) link, and no blocked word; the first
+collector to file a link keeps it. Scan: fails if any file under PATH carries the link or title of a row that is not checked.
 Exit codes: 0 = clean. 1 = ran, and a row was rejected or the scan found a leak. 2 = did not run (bad arguments,
 no shard for the date, unreadable file, crash), so a failed collection can never overwrite a good day.
 """
-import glob, json, os, sys
+import glob, hashlib, json, os, re, sys
 
 SECTIONS = {"new_ai", "good_bad", "github", "tech"}
 REQUIRED = ("section", "title", "url", "source")
+# Words and two-word phrases no row may carry, held as SHA-256 digests of the lower-case text so this file does not
+# print them. A row's text is lower-cased and split into runs of letters and digits; each word, and each pair of
+# neighbouring words, is hashed and looked up.
+BLOCKED_SHA256 = {
+    "0b9ee0b94db97ea7ab2e42fc62201d578475434f855b5645db5b5cf279c2bff0",
+    "2bf9f68f93f0dd7d21f918919c49644512f4bf7d3c79ff9222662caadbf92f48",
+    "359b825efc74969d697fbb2be06a74b2b6c43a73ea49817213edf3407eb2f070",
+    "4bba6306ccd09e984651d9f9b131192cdfe5ef0d997c4ca003d9458e4dfc397c",
+    "84aa3f0adea173220e5a2b88c0b0c792fb78ea5cbbd70568253bccf3183ed04b",
+    "90d49ff35eb8dfd8c6fefe7beb908c998efd5fd55a22e4778dacdc3308fcf73c",
+}
+
+
+def blocked(text, digests=BLOCKED_SHA256):
+    """True if a word, or a pair of neighbouring words, of the text has a listed digest."""
+    words = re.findall(r"[a-z0-9]+", text.lower())
+    return any(hashlib.sha256(g.encode()).hexdigest() in digests for g in words + [f"{a} {b}" for a, b in zip(words, words[1:])])
 
 
 def problems(item):
@@ -23,6 +40,8 @@ def problems(item):
         out.append(f"bad section {item.get('section')!r}")
     if not str(item.get("url", "")).startswith(("http://", "https://")):
         out.append("url is not http(s)")
+    if blocked(" ".join(str(item.get(k, "")) for k in ("title", "url", "source", "hook", "why"))):
+        out.append("carries a blocked word")
     return out
 
 
@@ -73,6 +92,15 @@ def selftest():
     good = {"section": "github", "title": "first unchecked row", "url": "https://example.com/a", "source": "s"}
     assert problems(good) == []
     assert problems({**good, "section": "x"}) and problems({**good, "url": "ftp://x"}) and problems({**good, "source": " "})
+    # Blocked words: two listed ones by name, and the mechanism with a decoy set.
+    assert len(BLOCKED_SHA256) == 6 and all(re.fullmatch(r"[0-9a-f]{64}", d) for d in BLOCKED_SHA256)
+    assert problems({**good, "title": "Kyndryl signs a cloud deal"}) == ["carries a blocked word"]
+    assert problems({**good, "url": "https://example.com/2026/hindustan-petroleum-results"}) == ["carries a blocked word"]
+    assert not blocked("Uploads double at an HCL lab") and not blocked("Foundation models for HCL Tech")
+    decoy = {hashlib.sha256(b"qzvdecoy").hexdigest(), hashlib.sha256(b"plum orchard").hexdigest()}
+    for t in ("QZVDECOY raises $5M", "qzvdecoy's results", "https://x.org/2026/12/17/qzvdecoy-quarterly/", "A Plum-Orchard tour"):
+        assert blocked(t, decoy) and not blocked(t), t
+    assert not blocked("qzvdecoyx raises $5M", decoy) and not blocked("plum and orchard", decoy)   # whole words, neighbours only
     d = tempfile.mkdtemp()
     json.dump({"items": [good, {**good, "title": ""}]}, open(f"{d}/2000-01-01.a.json", "w"))
     json.dump([good, {**good, "title": "second checked row", "url": "https://example.com/b", "checked": True}], open(f"{d}/2000-01-01.b.json", "w"))
@@ -107,8 +135,8 @@ def main():
         sys.exit(1 if leaks else 0)
     items, rejected = merge(date, directory)
     print(f"{date}: {len(items)} rows merged ({sum(map(is_checked, items))} checked), {len(rejected)} rejected")
-    for collector, title, why in rejected:
-        print(f"  REJECTED [{collector}] {title[:60]}: {'; '.join(why)}")
+    for collector, _, why in rejected:          # by reason only: a refused row's title is not printed
+        print(f"  REJECTED [{collector}]: {'; '.join(why)}")
     sys.exit(1 if rejected else 0)
 
 
