@@ -6,10 +6,17 @@ import { NAV } from '../lib/site'
 
 // The look (astro.config.mjs) is imported once, above; its name is also on <html> for anything that needs to know.
 declare const __LOOK__: string
-interface Props { title: string; description: string }
-const { title, description } = Astro.props
+// image: the share card for this page (a file in public/ and its real size); og.jpg when a page has none of its own.
+// ld: structured data for search engines, one object or several (they go out as one @graph).
+interface Img { src: string; w: number; h: number; alt: string }
+interface Props { title: string; description: string; image?: Img; type?: 'website' | 'article' | 'profile'; published?: Date; noindex?: boolean; ld?: Record<string, unknown>[] }
+const OG: Img = { src: '/og.jpg', w: 1200, h: 630, alt: `${profile.name}: ${profile.statement}` }
+const { title, description, image = OG, type = 'website', published, noindex = false, ld = [] } = Astro.props
 const canonical = new URL(Astro.url.pathname, Astro.site)
 const here = Astro.url.pathname
+const img = new URL(image.src, Astro.site)
+// '<' escaped so no string in the data can close the script element.
+const json = ld.length ? JSON.stringify({ '@context': 'https://schema.org', '@graph': ld }).replace(/</g, '\\u003c') : ''
 ---
 <!doctype html>
 <html lang="en-IN" data-look={__LOOK__}>
@@ -18,31 +25,36 @@ const here = Astro.url.pathname
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
   <meta name="description" content={description} />
-  <link rel="canonical" href={canonical} />
+  {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
   <link rel="alternate" type="application/rss+xml" title={`${profile.name}: notes`} href="/notes/rss.xml" />
   <meta name="color-scheme" content="light dark" />
+  <!-- Google Search Console: proves ownership of the site. A public token, made to sit in the page. -->
+  <meta name="google-site-verification" content="KbO38WckUTF24uqah_46ObhBduH1MTZ1-qQfBbcFLBU" />
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
-  <meta property="og:url" content={canonical} />
-  <meta property="og:type" content="website" />
+  {!noindex && <meta property="og:url" content={canonical} />}
+  <meta property="og:type" content={type} />
   <meta property="og:site_name" content={profile.name} />
-  <meta property="og:image" content={new URL('/og.jpg', Astro.site)} />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content={`${profile.name}: ${profile.statement}`} />
+  <meta property="og:locale" content="en_IN" />
+  {published && <meta property="article:published_time" content={published.toISOString().slice(0, 10)} />}
+  <meta property="og:image" content={img} />
+  <meta property="og:image:width" content={String(image.w)} />
+  <meta property="og:image:height" content={String(image.h)} />
+  <meta property="og:image:alt" content={image.alt} />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
-  <meta name="twitter:image" content={new URL('/og.jpg', Astro.site)} />
-  <meta name="twitter:image:alt" content={`${profile.name}: ${profile.statement}`} />
+  <meta name="twitter:image" content={img} />
+  <meta name="twitter:image:alt" content={image.alt} />
+  {json && <script type="application/ld+json" set:html={json} is:inline />}
   <!-- Inline so the browser sees the cross-document view-transition opt-in before any stylesheet loads. -->
   <style is:inline>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}</style>
   <!-- Before first paint, so the demo never shows its no-JS list and then collapses. -->
-  <script is:inline>document.documentElement.classList.add('js')</script>
-  <script type="speculationrules" is:inline>{"prefetch":[{"where":{"or":[{"href_matches":"/work/*"},{"href_matches":"/notes/*"}]},"eagerness":"moderate"}]}</script>
+  <script is:inline>document.documentElement.classList.add('js');try{var t=localStorage.getItem('theme');if(t==='light'||t==='dark')document.documentElement.dataset.theme=t}catch(e){}</script>
+  <script type="speculationrules" is:inline>{"prefetch":[{"where":{"and":[{"href_matches":"/*"},{"not":{"href_matches":"/*.(xml|txt|json|mp4|jpg)"}}]},"eagerness":"moderate"}]}</script>
 </head>
 <body>
   <a class="skip" href="#content">Skip to content</a>
@@ -50,7 +62,12 @@ const here = Astro.url.pathname
     <div class="wrap">
       <nav class="nav" aria-label="Main">
         <a class="mark" href="/">{profile.name}</a>
-        <ul class="site-nav">{NAV.map(([label, href]) => <li><a href={href} aria-current={here.startsWith(href) ? 'page' : undefined}>{label}</a></li>)}</ul>
+        <!-- Shown once the head script has marked the page .js; without JS the system's theme is used. Before the links, in the
+             markup and on screen at every width, so the focus order is the visual order. -->
+        <button class="theme" type="button" role="switch" aria-checked="false" aria-label="Dark theme">
+          <span class="knob"><svg class="sun" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="2.25" /><path d="M6 .75v1.5M6 9.75v1.5M.75 6h1.5M9.75 6h1.5M2.3 2.3l1 1M8.7 8.7l1 1M2.3 9.7l1-1M8.7 3.3l1-1" /></svg><svg class="moon" viewBox="0 0 12 12" aria-hidden="true"><path d="M9.9 7.6A4.25 4.25 0 0 1 4.4 2.1a4.25 4.25 0 1 0 5.5 5.5Z" /></svg></span>
+        </button>
+        <ul class="site-nav">{NAV.map(([label, href]) => <li><a href={href} aria-current={here.startsWith(href) ? 'page' : undefined}>{label}{here.startsWith(href) && <span class="rule" aria-hidden="true"></span>}</a></li>)}</ul>
       </nav>
     </div>
   </header>
@@ -100,6 +117,29 @@ const here = Astro.url.pathname
     f.querySelectorAll<HTMLInputElement>('input[type=radio]').forEach((r, j) => (r.onchange = () => set(j)))
     f.querySelectorAll<HTMLElement>('.ctl').forEach(c => (c.hidden = false))
     f.addEventListener('input', () => (f.dataset.used = ''), { once: true })
+  }
+  // Theme switch: the choice is kept in localStorage and set on <html> before paint (the inline script in <head>).
+  // The new theme spreads from the switch as a growing circle (a view transition); the knob stretches as it slides
+  // and its icon swaps with a scale and blur. Reduced motion, or no View Transitions: the theme just changes.
+  const sw = document.querySelector<HTMLButtonElement>('.theme')
+  if (sw) {
+    const root = document.documentElement, sys = matchMedia('(prefers-color-scheme: dark)'), still = matchMedia('(prefers-reduced-motion: reduce)')
+    const dark = () => (root.dataset.theme ?? (sys.matches ? 'dark' : 'light')) === 'dark'
+    const sync = () => sw.setAttribute('aria-checked', String(dark()))
+    sync()
+    sys.addEventListener('change', sync)
+    sw.onclick = () => {
+      const next = dark() ? 'light' : 'dark'
+      const set = () => { root.dataset.theme = next; try { localStorage.setItem('theme', next) } catch {} sync() }
+      if (still.matches || !document.startViewTransition) return set()
+      const r = sw.getBoundingClientRect()
+      root.style.setProperty('--wx', `${r.x + r.width / 2}px`); root.style.setProperty('--wy', `${r.y + r.height / 2}px`)
+      root.classList.add('wipe')
+      document.startViewTransition(set).finished.finally(() => root.classList.remove('wipe'))
+      const ease = { duration: 320, easing: 'cubic-bezier(.2,0,0,1)' }
+      sw.querySelector('.knob')!.animate([{ scale: '1' }, { scale: '1.4 1' }, { scale: '1' }], ease)
+      sw.querySelector(next === 'dark' ? '.moon' : '.sun')!.animate([{ opacity: 0, scale: .25, filter: 'blur(4px)' }, { opacity: 1, scale: 1, filter: 'blur(0)' }], ease)
+    }
   }
   // Bench tabs: one panel at a time.
   for (const t of document.querySelectorAll<HTMLInputElement>('[data-tab]'))

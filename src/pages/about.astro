@@ -1,11 +1,13 @@
 ---
 import Base from '../layouts/Base.astro'
 import { profile } from '../data/profile'
+import { person } from '../lib/seo'
 
 const [lead, ...rest] = profile.about
 const award = profile.awards.find(a => 'image' in a)
 ---
-<Base title={`About, by ${profile.name}`} description={lead}>
+<Base title={`About, by ${profile.name}`} description={lead} type="profile"
+  ld={[{ '@type': 'ProfilePage', url: new URL('/about/', Astro.site).href, mainEntity: person(Astro.site!, true) }]}>
   <main id="content" class="wrap">
     <header class="cs-head">
       <p class="kicker">About</p>

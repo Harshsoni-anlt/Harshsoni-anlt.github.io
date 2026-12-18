@@ -13,6 +13,19 @@ export default defineConfig({
   // The v5 field log folded into the research page; old links land there instead of a 404.
   redirects: { '/log': '/research/' },
   vite: {
+    // A look file holds two colour blocks: its default theme on :root and the other under prefers-color-scheme. The
+    // theme switch sets data-theme on <html>, so the system block applies only when no choice is set, and the same
+    // block is copied under [data-theme] for a visitor who picks it. The look files stay as written (contrast.mjs reads them).
+    plugins: [{
+      name: 'theme-choice', enforce: 'pre',
+      transform(code, id) {
+        if (!/\/styles\/looks\/s[123](-r3)?\.css$/.test(id)) return
+        const out = code.replace(/@media \(prefers-color-scheme: (light|dark)\) \{\s*:root \{([\s\S]*?)\}\s*\}/,
+          (_, name, body) => `@media (prefers-color-scheme: ${name}) { :root:not([data-theme]) {${body}} }\n:root[data-theme='${name}'] {${body}}`)
+        if (out === code) throw new Error(`${id}: no prefers-color-scheme block for the theme switch`)
+        return out
+      },
+    }],
     resolve: { alias: { '@look': fileURLToPath(new URL(`./src/styles/looks/${LOOK}.css`, import.meta.url)) } },
     define: { __LOOK__: JSON.stringify(LOOK) },
   },

@@ -104,7 +104,33 @@ details > summary { min-height: 44px; padding-block: .6rem; font-size: var(--sma
 .site-nav a { display: inline-flex; align-items: center; justify-content: center; min-width: 44px; min-height: 44px; color: var(--muted); text-decoration: none; }
 .site-nav a:hover, .site-nav a[aria-current] { color: var(--text); }
 .nav .site-nav { flex-wrap: nowrap; }
-.nav .site-nav a[aria-current] { box-shadow: inset 0 -1px var(--accent); }
+.nav .site-nav a[aria-current] { position: relative; }
+/* The current section's rule. It has a view-transition name, so between pages it glides from one section to the next. */
+.nav .rule { position: absolute; inset: auto 0 0; height: 1px; background: var(--accent); view-transition-name: nav-rule; }
+::view-transition-group(nav-rule) { animation-duration: .4s; animation-timing-function: cubic-bezier(.2, 0, 0, 1); }
+.site-nav { margin-left: 20px; }
+/* Theme switch: a 44 px target around a small track; the knob carries a sun or a moon. */
+.theme { display: inline-grid; place-items: center; width: 52px; height: 44px; margin-left: auto; padding: 0; border: 0; background: none; color: var(--muted); cursor: pointer; }
+html:not(.js) .theme { display: none; }
+.theme::before { content: ''; grid-area: 1 / 1; width: 40px; height: 22px; border: 1px solid var(--line); border-radius: 11px; background: var(--surface); transition: border-color .2s; }
+.theme:hover::before { border-color: var(--muted); }
+.theme:focus-visible { outline: none; }
+.theme:focus-visible::before { outline: 2px solid var(--accent); outline-offset: 2px; }
+.knob { grid-area: 1 / 1; display: grid; place-items: center; width: 16px; height: 16px; border-radius: 50%; background: var(--text); color: var(--bg); translate: -9px 0; transition: translate .32s cubic-bezier(.2, 0, 0, 1); }
+/* The knob and its icon follow the theme in force (a choice, else the system's), so they are right from first paint. */
+:root[data-theme='dark'] .knob { translate: 9px 0; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .knob { translate: 9px 0; } }
+.knob svg { grid-area: 1 / 1; width: 10px; height: 10px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; }
+.knob .moon { fill: currentColor; stroke: none; }
+.theme .moon, :root[data-theme='dark'] .theme .sun { display: none; }
+:root[data-theme='dark'] .theme .moon { display: block; }
+@media (prefers-color-scheme: dark) { :root:not([data-theme]) .theme .sun { display: none; } :root:not([data-theme]) .theme .moon { display: block; } }
+/* The theme change spreads from the switch. Named elements are unnamed for it, so the whole page takes the wipe. */
+html.wipe * { view-transition-name: none !important; }
+html.wipe::view-transition-old(root) { animation: none; }
+html.wipe::view-transition-new(root) { animation: theme-wipe .55s cubic-bezier(.2, 0, 0, 1); }
+@keyframes theme-wipe { from { clip-path: circle(0 at var(--wx) var(--wy)); } to { clip-path: circle(150vmax at var(--wx) var(--wy)); } }
+@media (prefers-reduced-motion: reduce) { .knob { transition: none; } }
 .cs-head h1, .plain-page h1 { font: var(--w-display) var(--fs-h1)/1.06 var(--display); letter-spacing: var(--ls-h1); text-wrap: balance; }
 
 /* ── Home, first screen: who he is and two short lines on what is new; his portrait beside, raised. ── */
@@ -316,7 +342,8 @@ html:not(.js) .tabs, html:not(.js) .bench .ctl { display: none; }
 
 @media (max-width: 900px) {
   html { scroll-padding-top: calc(97px + 1rem); }
-  .nav { display: block; min-height: 0; padding: 8px 0 0; }
+  .nav { display: block; position: relative; min-height: 0; padding: 8px 0 0; }
+  .theme { position: absolute; top: 8px; right: -4px; margin: 0; }
   .intro { grid-template-columns: minmax(0, 1fr); align-items: start; padding-block: 32px 64px; }
   .intro .portrait { order: 2; width: min(100%, 260px); }
   .trail { gap: 80px; padding-top: 40px; }
@@ -603,12 +630,19 @@ html:not(.js) .tabs, html:not(.js) .bench .ctl { display: none; }
     .trail::after { animation-name: grow-y; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --trail; animation-range: entry 50% exit 50%; }
     .trail .record > div, .trail .card-foot { animation-timeline: view(); animation-range: entry 0% entry 100%; animation-delay: 0s; animation-duration: auto; }
   }
+  /* Recordings and photos below the first screen open from a mask as they scroll in (an iris, not a fade). */
+  @supports (animation-timeline: view()) {
+    .trail .plate, .prize .plate { animation-name: unmask; animation-timing-function: cubic-bezier(.2, 0, 0, 1); animation-fill-mode: both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+  }
   /* The page's one moment: the record's rows appear in order. Opacity only. */
   .record > div, .card-foot { animation: arrive .7s ease backwards; animation-delay: calc(.3s + var(--i, 5) * .3s); }
 }
 @keyframes arrive { from { opacity: 0; } }
+@keyframes unmask { from { clip-path: inset(14% 8% round 14px); } to { clip-path: inset(-120px round 14px); } }
 
 @media print {
   .skip, .nav .site-nav, .close, .ctl, video { display: none !important; }
+  .plate { animation: none !important; }
+  .theme { display: none !important; }
   body { background: #fff; color: #000; }
 }

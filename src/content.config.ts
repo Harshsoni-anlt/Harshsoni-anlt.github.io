@@ -114,6 +114,7 @@ const notes = defineCollection({
     title: z.string(),
     workDate: z.coerce.date(), // when the work happened
     writtenDate: z.coerce.date(), // when the note was written
+    published: z.coerce.date().optional(), // when it went public, if later than written (search data, RSS, sitemap)
     type: z.enum(['measured', 'revision', 'reading', 'field', 'built']),
     n: z.string().optional(), // the sample, in words
     status: z.enum(['open', 'settled']),
@@ -123,14 +124,16 @@ const notes = defineCollection({
   }),
 })
 
-// Now: one file per dated entry. The home page prints the newest; /now/ keeps the rest below it.
+// Now: one file per dated entry. The home page prints the newest entry's brief; /now/ keeps the rest below it.
+// next and reading are left out when there is nothing to name yet.
 const now = defineCollection({
   loader: glob({ pattern: '*.md', base: './src/content/now' }),
   schema: z.object({
     date: z.coerce.date(),
+    brief: z.string().max(60).optional(),
     measuring: z.string(),
-    next: z.string(),
-    reading: z.string(),
+    next: z.string().optional(),
+    reading: z.string().optional(),
   }),
 })
 

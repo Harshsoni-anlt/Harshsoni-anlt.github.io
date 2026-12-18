@@ -26,7 +26,7 @@ export const md = (s: string) =>
 export const plain = (s: string) => s.replace(/`/g, '').replace(/\[([^\]]+)\]\([^)]+\)/g, '$1').replace(/\u2060/g, '') // a word joiner only steers line breaks on the page
 
 export const repoUrl = (q: Quest) => (q.data.repo ? `https://github.com/${q.data.repo}` : undefined)
-export const STATUS_MEASURING = 'In progress: measured, not built'
+export const STATUS_MEASURING = 'Measured, not built'
 
 // Counts always come from the content folder, never typed by hand.
 const WORDS = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine']
@@ -37,7 +37,7 @@ export const tally = (q: Quest[]) => {
   const measuring = q.length - shipped
   return {
     shipped, measuring,
-    line: `In 2026 I shipped ${word(shipped)} AI systems in the open${measuring ? `, with ${word(measuring)} more being measured` : ''}.`,
+    line: `In 2026 I shipped ${word(shipped)} AI systems in the open${measuring ? `, and measured ${word(measuring)} more` : ''}.`,
   }
 }
 // Newest first.
@@ -47,7 +47,7 @@ export const byDate = (q: Quest[]) => [...q].sort((a, b) => +b.data.date - +a.da
 export const benchable = (q: Quest) => !!q.data.demo && (!q.data.hold || q.data.demo.verified)
 // The figures on hold, as they are written in content. Free text that carries one (a research item, a résumé line)
 // is left out while any system is on hold. scripts/check-html.mjs keeps the same list and fails the build on a leak.
-// ponytail: a text match, not a link from each sentence to its system; tag the entries if this list grows.
+// Shortcut: a text match, not a link from each sentence to its system; tag the entries if this list grows.
 // The one list of figures on hold, and any decibel figure at all. scripts/check-html.mjs imports it, and any page may.
 export const HELD = /6\/6|\d\s?dB\b|dB SNR|apartment 4 day care|0\.(99|10|98)(?!\d)|0\.897|0\.877|96\.5%|17 of 1,446|(?<![\d.])(68|66|10|88)%(?! accuracy)|\b(29|45) [a-z ]*tests/
 export const onHold = (...text: (string | undefined)[]) => text.some(t => t && HELD.test(t))

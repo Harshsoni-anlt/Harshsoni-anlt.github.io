@@ -2,7 +2,7 @@ import { getCollection } from 'astro:content'
 import { profile } from '../../data/profile'
 import { NOTE_TYPE, plain, sortNotes } from '../../lib/site'
 
-// RSS 2.0, written by hand like llms.txt so there is no new dependency. pubDate is the day the note was written.
+// RSS 2.0, written by hand like llms.txt so there is no new dependency. pubDate is the day the note went public: the day written, unless it went up later.
 const x = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
 
 export async function GET({ site }: { site: URL }) {
@@ -15,7 +15,7 @@ export async function GET({ site }: { site: URL }) {
       <title>${x(n.data.title)}</title>
       <link>${link}</link>
       <guid isPermaLink="true">${link}</guid>
-      <pubDate>${n.data.writtenDate.toUTCString()}</pubDate>
+      <pubDate>${(n.data.published ?? n.data.writtenDate).toUTCString()}</pubDate>
       <category>${x(NOTE_TYPE[n.data.type])}</category>
       <description>${x(`${plain(n.data.summary)} (Work ${work}.)`)}</description>
     </item>`

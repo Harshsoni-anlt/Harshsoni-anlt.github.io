@@ -8,7 +8,7 @@ const quests = sortQuests(await getCollection('quests'))
 const work = sortWork(await getCollection('work'))
 const jobs = profile.experience.map(e => ({ ...e, items: work.filter(w => w.data.chapter === e.id) }))
 ---
-<Base title={`${profile.name}, résumé`} description={profile.description}>
+<Base title={`${profile.name}, résumé`} description={`Résumé of ${profile.name}, ${profile.role} in ${profile.location}, with 5+ years in data science and enterprise AI: experience, open-source systems, awards, certifications and education.`}>
   <main id="content" class="wrap plain-page cv">
     <header class="cv-head">
       <h1>{profile.name}</h1>
@@ -47,7 +47,7 @@ const jobs = profile.experience.map(e => ({ ...e, items: work.filter(w => w.data
       <h2 class="label">Open source</h2>
       <ul>
         {quests.map(q => (
-          <li><b>{q.data.title}</b> ({q.data.status === 'shipped' ? `shipped ${fmtDate(q.data.date)}` : 'in progress, measured, not built'}). {plain(q.data.hold ? q.data.ask : q.data.resumeLine)} <a href={`/work/${q.id}/`}>Case study</a></li>
+          <li><b>{q.data.title}</b> ({q.data.status === 'shipped' ? `shipped ${fmtDate(q.data.date)}` : 'measured, not built'}). {plain(q.data.hold ? q.data.ask : q.data.resumeLine)} <a href={`/work/${q.id}/`}>Case study</a></li>
         ))}
       </ul>
     </section>

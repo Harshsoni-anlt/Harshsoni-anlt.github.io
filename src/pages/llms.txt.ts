@@ -27,8 +27,8 @@ export async function GET({ site }: { site: URL }) {
     '',
     `## Now (${iso(now.data.date)})`,
     `- Measuring: ${plain(now.data.measuring)}`,
-    `- Next: ${plain(now.data.next)}`,
-    `- Reading: ${plain(now.data.reading)}`,
+    ...(now.data.next ? [`- Next: ${plain(now.data.next)}`] : []),
+    ...(now.data.reading ? [`- Reading: ${plain(now.data.reading)}`] : []),
     '',
     '## What I have found so far',
     ...shownFindings.map(f => `- ${f.claim} ${f.kind === 'measured' ? `Measured: ${f.num}` : `Built in the open, not measured: ${f.num}`} ${plain(f.what)} Sample: ${f.n} Limit: ${f.limit} Note: ${u(`/notes/${f.note}/`)}`),
@@ -41,7 +41,7 @@ export async function GET({ site }: { site: URL }) {
     '',
     `## Open-source systems (${word(t.shipped)} shipped, ${word(t.measuring)} measured but not built)`,
     ...quests.map(q => {
-      const name = repoUrl(q) ? `[${q.data.title}](${repoUrl(q)})` : `${q.data.title} (in progress: measured, not built; no repo)`
+      const name = repoUrl(q) ? `[${q.data.title}](${repoUrl(q)})` : `${q.data.title} (measured, not built; no repo)`
       return `- ${name}: ${q.data.hold ? plain(q.data.ask) : `${plain(q.data.resumeLine)} Limit: ${plain(q.data.limit)}`} Case study: ${u(`/work/${q.id}/`)}`
     }),
     '',

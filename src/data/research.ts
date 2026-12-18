@@ -67,7 +67,7 @@ export const openQuestions = [
     answer: 'Real phone photos, sharp and shaken, scored against what the model then gets right.',
   },
   {
-    id: 'q-calibration', raised: '2026-10-30', status: 'Starting 16 Nov',
+    id: 'q-calibration', raised: '2026-10-30', status: 'Open',
     q: 'Does the decision model’s confidence stay calibrated on messier text, with the threshold picked on held-out messages?',
     why: 'The 0.8 threshold was chosen on the same 300 Banking77 messages it was scored on.',
     answer: 'Re-score with a threshold chosen on held-out messages, then a second dataset: Hinglish, or real tickets.',

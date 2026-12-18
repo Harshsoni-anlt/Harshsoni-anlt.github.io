@@ -24,7 +24,7 @@ export async function GET({ site }: { site: URL }) {
     linkedin: profile.linkedin,
     github: profile.github,
     pages: { work: u('/work/'), about: u('/about/'), research: u('/research/'), notes: u('/notes/'), now: u('/now/'), resume: u('/resume/'), rss: u('/notes/rss.xml') },
-    now: { date: iso(now.data.date), measuring: plain(now.data.measuring), next: plain(now.data.next), reading: plain(now.data.reading) },
+    now: { date: iso(now.data.date), measuring: plain(now.data.measuring), ...(now.data.next && { next: plain(now.data.next) }), ...(now.data.reading && { reading: plain(now.data.reading) }) },
     findings: findings.filter(f => !(f.kind === 'measured' && held.has(f.system)) && !onHold(f.num, f.what, f.claim, f.limit)).map(f => ({
       claim: f.claim,
       label: f.kind === 'measured' ? 'Measured' : 'Built in the open',
@@ -53,7 +53,7 @@ export async function GET({ site }: { site: URL }) {
     certifications: profile.certifications,
     projects: quests.map(q => ({
       title: q.data.title,
-      status: q.data.status === 'shipped' ? 'shipped' : 'in progress: measured, not built',
+      status: q.data.status === 'shipped' ? 'shipped' : 'measured, not built',
       date: iso(q.data.date),
       summary: plain(q.data.ask),
       ...(q.data.hold ? {} : {

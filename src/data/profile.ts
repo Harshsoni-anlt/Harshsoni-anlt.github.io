@@ -26,6 +26,9 @@ export const profile = {
     'I also build small AI systems in public and measure where each one breaks.',
   ],
 
+  // What he works on, for search engines (src/lib/seo.ts): the statement's enterprise AI and the About page's second paragraph.
+  knowsAbout: ['Enterprise AI', 'AI agents', 'Document processing', 'Retrieval-augmented generation', 'Semantic search', 'Demand forecasting'],
+
   // The words on the home page's record card. Its note and rows are src/data/hero-note.json, one real run's output.
   card: {
     label: 'Field note',

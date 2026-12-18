@@ -2,15 +2,18 @@
 import { getCollection } from 'astro:content'
 import Base from '../layouts/Base.astro'
 import { profile } from '../data/profile'
-import { fmtDate, iso, md, sortNow } from '../lib/site'
+import { cap, fmtDate, iso, md, sortNow } from '../lib/site'
 
 const entries = sortNow(await getCollection('now'))
+// The heading names only what the newest entry has.
+const asks = ['what I’m measuring', entries[0]?.data.next && 'what’s next', entries[0]?.data.reading && 'what I’m reading'].filter(Boolean) as string[]
+const what = cap(asks.length > 1 ? `${asks.slice(0, -1).join(', ')} and ${asks.at(-1)}` : asks[0])
 ---
-<Base title={`Now, by ${profile.name}`} description="What I’m measuring, what’s next, and what I’m reading. Dated, with earlier entries kept below.">
+<Base title={`Now, by ${profile.name}`} description={`${what}. Dated, with earlier entries kept below.`}>
   <main id="content" class="wrap">
     <header class="cs-head">
       <p class="kicker">Now</p>
-      <h1 class="q-title">What I’m measuring, what’s next and what I’m reading.</h1>
+      <h1 class="q-title">{what}.</h1>
     </header>
     <ol class="dated now-all">
       {entries.map(e => (
@@ -18,8 +21,8 @@ const entries = sortNow(await getCollection('now'))
           <p class="d"><time datetime={iso(e.data.date)}>{fmtDate(e.data.date)}</time></p>
           <dl class="now-lines">
             <div><dt>Measuring</dt><dd set:html={md(e.data.measuring)} /></div>
-            <div><dt>Next</dt><dd set:html={md(e.data.next)} /></div>
-            <div><dt>Reading</dt><dd set:html={md(e.data.reading)} /></div>
+            {e.data.next && <div><dt>Next</dt><dd set:html={md(e.data.next)} /></div>}
+            {e.data.reading && <div><dt>Reading</dt><dd set:html={md(e.data.reading)} /></div>}
           </dl>
         </li>
       ))}
