@@ -1,0 +1,54 @@
+---
+// The interaction lab: every demo is a component in src/components/lab/, listed in src/data/lab.ts. Most work by
+// keyboard, and with reduced motion each motion becomes an instant change. Without JS each shows a still state.
+import Base from '../layouts/Base.astro'
+import { profile } from '../data/profile'
+import { groups } from '../data/lab'
+
+const files = import.meta.glob<{ default: any }>('../components/lab/*.astro', { eager: true })
+const pick = (name: string) => {
+  const c = files[`../components/lab/${name}.astro`]?.default
+  if (!c) throw new Error(`lab: no component ${name}`)
+  return c
+}
+const count = groups.reduce((n, g) => n + g.demos.length, 0)
+---
+<Base title={`Interaction lab, by ${profile.name}`} description={`${count} small interface ideas, each built as a working demo in plain CSS and JavaScript: feedback, focus, transitions and controls. Most work by keyboard, and reduced motion is handled on every one.`}>
+  <main id="content" class="wrap">
+    <header class="cs-head">
+      <p class="kicker">Lab</p>
+      <h1 class="q-title">Small interactions, each one working.</h1>
+      <p class="lab-lede">Interface ideas collected from short design videos, built here in plain CSS and JavaScript with no libraries. Most work with a mouse, a finger or a keyboard; a few need a pointer and say so. With reduced motion turned on, every movement becomes an instant change.</p>
+    </header>
+    {groups.filter(g => g.demos.length).map(g => (
+      <section class="sec lab-group" aria-labelledby={`g-${g.title.toLowerCase()}`}>
+        <h2 class="label" id={`g-${g.title.toLowerCase()}`}>{g.title}</h2>
+        <p class="lab-line">{g.line}</p>
+        <div class="lab-grid">
+          {g.demos.map(d => {
+            const C = pick(d.component)
+            return (
+              <article class="lab-demo" id={d.slug} aria-labelledby={`${d.slug}-t`}>
+                <div class="lab-stage"><C /></div>
+                <h3 id={`${d.slug}-t`}>{d.name}</h3>
+                <p>{d.caption}</p>
+              </article>
+            )
+          })}
+        </div>
+      </section>
+    ))}
+  </main>
+</Base>
+
+<style>
+  .lab-lede { max-width: 62ch; color: var(--muted); font-size: var(--step-1, 1.125rem); text-wrap: pretty; }
+  .lab-line { margin: -12px 0 32px; max-width: 60ch; color: var(--muted); }
+  .lab-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 0 clamp(20px, 2.4vw, 32px); }
+  .lab-demo { margin-bottom: clamp(28px, 3vw, 40px); }
+  /* Each demo spans three rows of the grid as a subgrid, so frames, names and captions line up across a row. */
+  .lab-demo { display: grid; grid-row: span 3; grid-template-rows: subgrid; row-gap: 0; align-content: start; scroll-margin-top: 96px; }
+  .lab-stage { display: grid; place-items: center; min-height: 240px; padding: 24px; border-radius: 12px; background: var(--surface); box-shadow: inset 0 0 0 1px var(--line-soft); overflow: hidden; }
+  .lab-demo h3 { margin: 16px 0 4px; font: var(--w-display) 1.25rem/1.25 var(--display); }
+  .lab-demo p { margin: 0; max-width: 46ch; color: var(--muted); font-size: .9375rem; text-wrap: pretty; }
+</style>

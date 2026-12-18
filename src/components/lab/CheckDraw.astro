@@ -1,0 +1,54 @@
+---
+---
+<div class="lab-x" data-lab="check-draw">
+  <div class="seal">
+    <svg viewBox="0 0 56 56" aria-hidden="true">
+      <circle class="rest" cx="28" cy="28" r="24" />
+      <circle class="ring" cx="28" cy="28" r="24" pathLength="1" />
+      <path class="tick" d="M18 29l7 7 13-15" pathLength="1" />
+    </svg>
+    <span class="word" aria-hidden="true">Done</span>
+  </div>
+  <div class="row">
+    <button type="button" class="btn go">Mark done</button>
+    <button type="button" class="btn reset">Reset</button>
+  </div>
+  <p class="sr" aria-live="polite"></p>
+</div>
+
+<style>
+  .lab-x { display: grid; justify-items: center; gap: 20px; }
+  .seal { display: flex; align-items: center; gap: 14px; }
+  svg { width: 56px; height: 56px; fill: none; stroke-width: 2.5; stroke-linecap: round; stroke-linejoin: round; }
+  .rest { stroke: var(--line); }
+  .ring, .tick { stroke: var(--accent); stroke-dasharray: 1 1; stroke-dashoffset: 1; }
+  .ring { transform: rotate(-90deg); transform-origin: 28px 28px; }
+  .word { font: 400 1.375rem var(--display); color: var(--text); clip-path: inset(0 100% 0 0); }
+  [data-done] .ring { stroke-dashoffset: 0; transition: stroke-dashoffset 420ms cubic-bezier(.4, 0, .2, 1); }
+  [data-done] .tick { stroke-dashoffset: 0; transition: stroke-dashoffset 260ms cubic-bezier(.2, 0, 0, 1) 380ms; }
+  [data-done] .word { clip-path: inset(0 0 0 0); transition: clip-path 300ms cubic-bezier(.2, 0, 0, 1) 600ms; }
+  .row { display: flex; gap: 10px; }
+  .btn { min-height: 44px; padding: 0 18px; font: 500 15px var(--sans); color: var(--text); background: var(--mat); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; transition: transform 150ms cubic-bezier(.2, 0, 0, 1); }
+  .reset { background: none; }
+  .btn:active { transform: scale(.96); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { .lab-x *, .btn { transition: none !important; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lab="check-draw"]').forEach(root => {
+    const live = root.querySelector<HTMLElement>('[aria-live]')!
+    // One state attribute drives the whole sequence; CSS delays order circle, tick, label. Reset is instant.
+    root.querySelector('.go')!.addEventListener('click', () => {
+      if (root.hasAttribute('data-done')) return
+      root.setAttribute('data-done', '')
+      live.textContent = 'Done'
+    })
+    root.querySelector('.reset')!.addEventListener('click', () => {
+      root.removeAttribute('data-done')
+      live.textContent = 'Reset'
+      root.querySelector<HTMLElement>('.go')!.focus()
+    })
+  })
+</script>

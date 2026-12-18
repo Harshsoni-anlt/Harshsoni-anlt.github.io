@@ -1,0 +1,54 @@
+<div class="lab-x" data-lab="liquid-heart">
+  <button type="button" class="like" aria-pressed="false" aria-label="Like">
+    <svg viewBox="0 0 32 32" aria-hidden="true">
+      <defs><clipPath id="liquid-heart-clip"><path d="M16 27.5C16 27.5 4 20 4 11.6A6.2 6.2 0 0 1 16 9.2A6.2 6.2 0 0 1 28 11.6C28 20 16 27.5 16 27.5Z"/></clipPath></defs>
+      <g clip-path="url(#liquid-heart-clip)"><g class="level"><g class="slosh"><path class="liquid" d="M-16 0q4-1.5 8 0t8 0t8 0t8 0t8 0t8 0t8 0t8 0V34H-16Z"/></g></g></g>
+      <path class="outline" d="M16 27.5C16 27.5 4 20 4 11.6A6.2 6.2 0 0 1 16 9.2A6.2 6.2 0 0 1 28 11.6C28 20 16 27.5 16 27.5Z"/>
+    </svg>
+  </button>
+  <span class="count">1,284</span>
+</div>
+
+<style>
+  .lab-x { display: flex; align-items: center; justify-content: center; gap: 6px; width: 100%; }
+  .like { display: grid; place-items: center; width: 64px; height: 64px; padding: 0; border: 0; border-radius: 50%; background: none; cursor: pointer; transition: transform 150ms cubic-bezier(.2, 0, 0, 1); }
+  .like:active { transform: scale(.96); }
+  .like:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 50%; }
+  svg { width: 44px; height: 44px; overflow: visible; }
+  .outline { fill: none; stroke: var(--text); stroke-width: 1.6; stroke-linejoin: round; transition: stroke 300ms cubic-bezier(.2, 0, 0, 1); }
+  .liquid { fill: var(--status); }
+  /* The liquid's surface sits just under the heart when empty and just over it when full. */
+  .level { transform: translateY(30px); transition: transform 450ms cubic-bezier(.4, 0, .2, 1); }
+  .slosh { transform-box: fill-box; transform-origin: 50% 0; }
+  [aria-pressed="true"] .level { transform: translateY(3px); }
+  [aria-pressed="true"] .outline { stroke: var(--status); }
+  .count { min-width: 3.5em; font: 500 15px/1 var(--sans); font-variant-numeric: tabular-nums; color: var(--text); }
+  @media (prefers-reduced-motion: reduce) {
+    .like, .level, .outline { transition: none; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lab="liquid-heart"]').forEach(root => {
+    const btn = root.querySelector<HTMLButtonElement>('.like')!
+    const slosh = root.querySelector<SVGGElement>('.slosh')!
+    const count = root.querySelector<HTMLElement>('.count')!
+    const base = 1284
+    btn.addEventListener('click', () => {
+      const on = btn.getAttribute('aria-pressed') !== 'true'
+      btn.setAttribute('aria-pressed', String(on))
+      count.textContent = (base + (on ? 1 : 0)).toLocaleString('en-IN')
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      // The surface tips one way, then back, a little less each time; the drift is one wavelength, so it ends where it began.
+      const s = on ? 1 : -.6
+      slosh.getAnimations().forEach(a => a.cancel())
+      slosh.animate([
+        { transform: 'translateX(0) rotate(0deg)' },
+        { transform: `translateX(-6px) rotate(${-9 * s}deg)`, offset: .35 },
+        { transform: `translateX(-11px) rotate(${6 * s}deg)`, offset: .6 },
+        { transform: `translateX(-14px) rotate(${-2.5 * s}deg)`, offset: .82 },
+        { transform: 'translateX(-16px) rotate(0deg)' },
+      ], { duration: 450, easing: 'cubic-bezier(.3, 0, .3, 1)' })
+    })
+  })
+</script>

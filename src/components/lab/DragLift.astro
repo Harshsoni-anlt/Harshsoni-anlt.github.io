@@ -1,0 +1,126 @@
+---
+const items = ['Collect the data', 'Write the checks', 'Run the review', 'Ship the notes']
+const hint = 'drag-lift-hint'
+---
+<div class="lab-x" data-lab="drag-lift">
+  <ul class="list">
+    {items.map(t => (
+      <li><button type="button" class="slab" aria-describedby={hint}>
+        <span class="grip" aria-hidden="true"><svg viewBox="0 0 10 16"><circle cx="2" cy="3" r="1.4" /><circle cx="8" cy="3" r="1.4" /><circle cx="2" cy="8" r="1.4" /><circle cx="8" cy="8" r="1.4" /><circle cx="2" cy="13" r="1.4" /><circle cx="8" cy="13" r="1.4" /></svg></span>
+        <span>{t}</span>
+      </button></li>
+    ))}
+  </ul>
+  <p class="sr" id={hint}>Press Space to lift, the arrow keys to move, and Space again to drop.</p>
+  <p class="sr" aria-live="polite"></p>
+</div>
+
+<style>
+  .lab-x { width: min(100%, 320px); margin: 0 auto; }
+  .list { display: grid; gap: 8px; margin: 0; padding: 0; list-style: none; }
+  .list li { position: relative; transition: translate 300ms cubic-bezier(.2, 0, 0, 1); }
+  .slab { display: flex; align-items: center; gap: 12px; width: 100%; min-height: 48px; padding: 0 16px; font: 500 15px var(--sans); color: var(--text); text-align: left; background: var(--mat); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: 0 1px 2px rgb(0 0 0 / .06); -webkit-user-select: none; user-select: none; transition: scale 200ms cubic-bezier(.2, 0, 0, 1), box-shadow 200ms cubic-bezier(.2, 0, 0, 1); }
+  .slab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* The grip is the drag handle: a 44px target around the dots. Only it blocks touch scrolling; the rest of the row lets the page scroll. */
+  .grip { flex: none; display: grid; place-items: center; width: 44px; height: 44px; margin: 0 -17px; cursor: grab; touch-action: none; }
+  .grip svg { width: 10px; height: 16px; fill: var(--muted); }
+  li.up { z-index: 2; }
+  li.held { transition: none; }
+  li.up .slab { scale: 1.03; box-shadow: var(--lift); }
+  li.up .grip { cursor: grabbing; }
+  .list.still li { transition: none; }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  @media (prefers-reduced-motion: reduce) { .list li, .slab { transition: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lab="drag-lift"]').forEach(root => {
+    const list = root.querySelector<HTMLElement>('.list')!
+    const live = root.querySelector<HTMLElement>('[aria-live]')!
+    const lis = () => [...list.children] as HTMLElement[]
+    const step = () => { const [a, b] = lis(); return b.offsetTop - a.offsetTop }
+    const name = (li: HTMLElement) => li.textContent!.trim()
+    const say = (li: HTMLElement, verb: string) => { live.textContent = `${name(li)}, ${verb}, position ${lis().indexOf(li) + 1} of ${lis().length}.` }
+
+    let moving = false
+    // Put elements in their new DOM place, then play them from where they were drawn to where they now sit.
+    const settle = (moves: [HTMLElement, number][]) => {
+      list.classList.add('still')
+      moves.forEach(([li, from]) => { li.style.translate = `0 ${from}px` })
+      list.offsetWidth
+      list.classList.remove('still')
+      moves.forEach(([li]) => { li.style.translate = '' })
+    }
+
+    // Pointer: press the grip, drag past a few pixels to lift; the others part by one slot each.
+    let drag: { li: HTMLElement; y: number; from: number; to: number; h: number; lifted: boolean } | null = null
+    list.addEventListener('pointerdown', e => {
+      const li = (e.target as HTMLElement).closest('.grip')?.closest('li')
+      if (!li || e.button !== 0) return
+      li.setPointerCapture(e.pointerId)
+      drag = { li, y: e.clientY, from: lis().indexOf(li), to: lis().indexOf(li), h: step(), lifted: false }
+    })
+    list.addEventListener('pointermove', e => {
+      if (!drag) return
+      const dy = e.clientY - drag.y
+      if (!drag.lifted && Math.abs(dy) < 4) return
+      drag.lifted = true
+      drag.li.classList.add('up', 'held')
+      const n = lis().length
+      drag.to = Math.max(0, Math.min(n - 1, drag.from + Math.round(dy / drag.h)))
+      drag.li.style.translate = `0 ${Math.max(-drag.from, Math.min(n - 1 - drag.from, dy / drag.h)) * drag.h}px`
+      lis().forEach((li, i) => {
+        if (li === drag!.li) return
+        const shift = drag!.from < i && i <= drag!.to ? -1 : drag!.to <= i && i < drag!.from ? 1 : 0
+        li.style.translate = shift ? `0 ${shift * drag!.h}px` : ''
+      })
+    })
+    const end = () => {
+      if (!drag) return
+      const { li, from, to, h, lifted } = drag
+      drag = null
+      if (!lifted) return
+      const drawn = parseFloat(li.style.translate.split(' ')[1] || '0')
+      const others = lis().filter(x => x !== li)
+      moving = true
+      list.insertBefore(li, others[to] ?? null)
+      moving = false
+      li.classList.remove('up', 'held')
+      settle([[li, drawn - (to - from) * h], ...others.map(o => [o, 0] as [HTMLElement, number])])
+      li.querySelector('button')!.focus({ preventScroll: true })
+      say(li, 'dropped')
+    }
+    list.addEventListener('pointerup', end)
+    list.addEventListener('pointercancel', end)
+
+    // Keyboard: Space or Enter lifts and drops, arrows move one place, Escape drops where it is.
+    list.addEventListener('keydown', e => {
+      const li = (e.target as HTMLElement).closest('li')
+      if (!li) return
+      const up = li.classList.contains('up')
+      if (e.key === ' ' || e.key === 'Enter') {
+        e.preventDefault()
+        li.classList.toggle('up', !up)
+        say(li, up ? 'dropped' : 'lifted')
+      } else if (up && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+        e.preventDefault()
+        const all = lis(), i = all.indexOf(li), j = i + (e.key === 'ArrowUp' ? -1 : 1)
+        if (j < 0 || j >= all.length) return
+        const h = step(), other = all[j]
+        moving = true
+        list.insertBefore(j < i ? li : other, j < i ? other : li)
+        moving = false
+        settle([[li, (i - j) * h], [other, (j - i) * h]])
+        li.querySelector('button')!.focus()
+        say(li, 'moved')
+      } else if (up && e.key === 'Escape') {
+        li.classList.remove('up')
+        say(li, 'dropped')
+      }
+    })
+    list.addEventListener('focusout', e => {
+      const li = (e.target as HTMLElement).closest('li')
+      if (li && !moving && !drag) li.classList.remove('up')
+    })
+  })
+</script>

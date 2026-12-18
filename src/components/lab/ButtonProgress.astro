@@ -1,0 +1,69 @@
+<div class="lab-x" data-lab="button-progress">
+  <button type="button" class="up">
+    <span class="shape" aria-hidden="true"><span class="fill"></span></span>
+    <span class="lbl"><svg class="tick" viewBox="0 0 14 14" aria-hidden="true"><path d="M2.5 7.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="bp-txt">Upload</span></span>
+  </button>
+  <p class="vh" aria-live="polite"></p>
+</div>
+
+<style>
+  .lab-x { display: grid; place-items: center; width: 100%; }
+  /* The button keeps a 148 x 44 hit area. The shape inside is 240 wide and clip-path cuts it to a button or to a bar,
+     so the morph never animates layout. The shape is the button's outline and the bar's track; its ::before, cut 1px
+     further in, is the button's face. */
+  .up { position: relative; display: grid; place-items: center; width: 148px; height: 44px; padding: 0; border: 0; border-radius: var(--radius); background: none; color: var(--text); font: 500 15px/1 var(--sans); cursor: pointer; transition: transform 150ms cubic-bezier(.2, 0, 0, 1); }
+  .up:active:not([aria-disabled="true"]) { transform: scale(.96); }
+  .up:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .up[aria-disabled="true"] { cursor: progress; }
+  /* While it is a bar, the focus ring moves from the button's box to a ring around the bar. */
+  .up::after { content: ''; position: absolute; left: 50%; top: 50%; display: none; width: 248px; height: 14px; margin: -7px 0 0 -124px; border-radius: 7px; box-shadow: 0 0 0 2px var(--accent); }
+  [data-s="busy"] .up:focus-visible { outline-color: transparent; }
+  [data-s="busy"] .up:focus-visible::after { display: block; }
+  .shape { position: absolute; top: 0; bottom: 0; left: 50%; width: 240px; margin-left: -120px; overflow: hidden; background: var(--line); clip-path: inset(0 46px round var(--radius)); transition: clip-path 320ms cubic-bezier(.2, 0, 0, 1); }
+  .shape::before { content: ''; position: absolute; inset: 0; z-index: 1; background: var(--mat); clip-path: inset(1px 47px round calc(var(--radius) - 1px)); transition: clip-path 320ms cubic-bezier(.2, 0, 0, 1); }
+  .fill { position: absolute; inset: 0; background: var(--accent); transform: scaleX(0); transform-origin: left; }
+  .lbl { position: relative; display: inline-flex; align-items: center; gap: 6px; clip-path: inset(0); transition: clip-path 200ms cubic-bezier(.2, 0, 0, 1); }
+  .tick { display: none; width: 14px; height: 14px; }
+  [data-s="done"] .tick { display: block; }
+  [data-s="busy"] .shape { clip-path: inset(19px 0 round 3px); }
+  [data-s="busy"] .shape::before { clip-path: inset(22px 120px); }
+  [data-s="busy"] .fill { animation: bp-fill 2000ms cubic-bezier(.3, 0, .2, 1) 260ms forwards; }
+  [data-s="busy"] .lbl { clip-path: inset(50% 0); }
+  /* Done: the full bar sits under the face, so only its 1px rim shows, as an accent outline. */
+  [data-s="done"] .fill { transform: none; }
+  @keyframes bp-fill { from { transform: scaleX(0); } to { transform: scaleX(1); } }
+  @media (prefers-reduced-motion: reduce) {
+    .up, .shape, .shape::before, .lbl { transition: none; }
+    [data-s="busy"] .fill { animation-timing-function: steps(4, jump-end); animation-delay: 0ms; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lab="button-progress"]').forEach(root => {
+    const btn = root.querySelector<HTMLButtonElement>('.up')!
+    const txt = root.querySelector<HTMLElement>('.bp-txt')!
+    const fill = root.querySelector<HTMLElement>('.fill')!
+    const say = root.querySelector<HTMLElement>('[aria-live]')!
+    let timer = 0
+    const done = () => {
+      if (root.dataset.s !== 'busy') return
+      clearTimeout(timer)
+      txt.textContent = 'Uploaded'
+      root.dataset.s = 'done'
+      btn.removeAttribute('aria-disabled')
+      say.textContent = 'Uploaded'
+    }
+    fill.addEventListener('animationend', done)
+    btn.addEventListener('click', () => {
+      if (root.dataset.s === 'busy') return
+      delete root.dataset.s
+      void fill.offsetWidth
+      root.dataset.s = 'busy'
+      btn.setAttribute('aria-disabled', 'true')
+      txt.textContent = 'Upload'
+      say.textContent = 'Uploading'
+      // Reduced motion: the bar fills in four still steps (CSS); the timer is the end state in case no animation runs at all.
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) timer = window.setTimeout(done, 2100)
+    })
+  })
+</script>

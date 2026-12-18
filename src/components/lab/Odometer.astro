@@ -1,0 +1,53 @@
+---
+// A count whose changed digits roll into place: each digit is a column of 0-9 moved by --d.
+// All values have four digits, so the columns never change; the first is rendered here, so it shows without JS.
+const VALUES = [1284, 1291, 1350, 2048, 3107]
+const fmt = (n: number) => n.toLocaleString('en-IN')
+let col = 0
+---
+<div class="lab-x" data-lab="odometer" data-values={VALUES.join(',')}>
+  <p class="digits" aria-hidden="true">
+    {[...fmt(VALUES[0])].map(c => /\d/.test(c)
+      ? <span class="wheel"><span class="reel" style={`--d:${c};--i:${col++}`}>{[...'0123456789'].map(d => <span>{d}</span>)}</span></span>
+      : <span>{c}</span>)}
+  </p>
+  <span class="vh" aria-live="polite">{fmt(VALUES[0])}</span>
+  <div class="btns">
+    <button type="button" data-dir="-1">Previous</button>
+    <button type="button" data-dir="1">Next</button>
+  </div>
+</div>
+
+<style>
+  .lab-x { display: grid; justify-items: center; gap: 20px; font-family: var(--sans); }
+  .digits { display: flex; margin: 0; font: 400 52px/1 var(--display); font-variant-numeric: tabular-nums; color: var(--text); }
+  .wheel { display: inline-block; height: 1.2em; overflow: hidden; }
+  .reel { display: block; transform: translateY(calc(var(--d) * -1.2em)); transition: transform 450ms cubic-bezier(.2, 0, 0, 1) calc(var(--i) * 40ms); }
+  .reel span, .digits > span { display: block; height: 1.2em; line-height: 1.2em; }
+  .btns { display: flex; gap: 10px; }
+  button {
+    min-height: 44px; min-width: 44px; padding: 0 20px; cursor: pointer;
+    font: 500 15px/1 var(--sans); color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); border-radius: var(--radius);
+    transition: transform 160ms cubic-bezier(.2, 0, 0, 1), border-color 160ms;
+  }
+  @media (hover: hover) { button:hover { border-color: var(--muted); } }
+  button:active { transform: scale(.96); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .reel, button { transition: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lab="odometer"]').forEach(root => {
+    const values = root.dataset.values!.split(',').map(Number)
+    const reels = [...root.querySelectorAll<HTMLElement>('.reel')]
+    const live = root.querySelector<HTMLElement>('[aria-live]')!
+    let i = 0
+    root.querySelectorAll<HTMLButtonElement>('[data-dir]').forEach(b => b.addEventListener('click', () => {
+      i = (i + Number(b.dataset.dir) + values.length) % values.length
+      const s = values[i].toLocaleString('en-IN')
+      ;[...s.replace(/\D/g, '')].forEach((d, j) => reels[j].style.setProperty('--d', d))
+      live.textContent = s
+    }))
+  })
+</script>

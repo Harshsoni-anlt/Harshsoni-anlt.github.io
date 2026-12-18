@@ -1,0 +1,76 @@
+<div class="lab-x" data-lab="skeleton-handoff">
+  <div class="sk-card">
+    <div class="real">
+      <div class="head"><span class="av" aria-hidden="true">M</span><div><p class="sk-t">North gate count</p><p class="sk-m">Filed at 09:40</p></div></div>
+      <p class="sk-body">1,284 crates counted at the north gate, none missing.</p>
+    </div>
+    <div class="skel" aria-hidden="true" hidden>
+      <span class="sk-bar b-av"></span><span class="sk-bar b-t"></span><span class="sk-bar b-m"></span>
+      <span class="sk-bar b-1"></span><span class="sk-bar b-2"></span>
+      <span class="band"></span>
+    </div>
+  </div>
+  <button type="button" class="go">Replay</button>
+  <p class="vh" aria-live="polite"></p>
+</div>
+
+<style>
+  /* --sk-x is the sweep's position across the card, 0 to 1. Registered so it interpolates; unregistered it jumps. */
+  @property --sk-x { syntax: '<number>'; inherits: true; initial-value: 0; }
+  .lab-x { display: grid; justify-items: center; gap: 16px; width: 100%; }
+  .sk-card { position: relative; container-type: inline-size; width: min(100%, 340px); padding: 16px; background: var(--mat); border-radius: var(--radius); box-shadow: 0 0 0 1px var(--ol), var(--shadow); overflow: hidden; }
+  .head { display: flex; align-items: center; gap: 12px; }
+  .av { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--surface); color: var(--text); font: 500 15px/1 var(--sans); box-shadow: 0 0 0 1px var(--line); }
+  .sk-t { font: 500 15px/20px var(--sans); color: var(--text); }
+  .sk-m { font: 400 13px/18px var(--sans); color: var(--muted); }
+  .sk-body { margin-top: 12px; font: 400 15px/22px var(--sans); color: var(--text); text-wrap: pretty; }
+  /* The skeleton sits on top of the real card and is wiped away from the left; the band rides the wipe's edge. */
+  .skel { position: absolute; inset: 0; background: var(--mat); clip-path: inset(0 0 0 calc(var(--sk-x) * 100%)); --sk-x: 0; }
+  .skel:not([data-s]) .band { display: none; }
+  .sk-bar { position: absolute; background: var(--line); border-radius: 4px; }
+  .b-av { left: 16px; top: 16px; width: 40px; height: 40px; border-radius: 50%; }
+  .b-t { left: 68px; top: 21px; width: 42%; height: 11px; }
+  .b-m { left: 68px; top: 40px; width: 26%; height: 9px; }
+  .b-1 { left: 16px; right: 16px; top: 72px; height: 11px; }
+  .b-2 { left: 16px; top: 92px; width: 58%; height: 11px; }
+  .band { position: absolute; top: 0; bottom: 0; left: 0; width: 36px; background: var(--ol); transform: translateX(calc(var(--sk-x) * 100cqw)); }
+  .skel[data-s="loading"] { animation: sk-shimmer 450ms cubic-bezier(.4, 0, .2, 1) 2; clip-path: none; }
+  .skel[data-s="reveal"] { animation: sk-reveal 450ms cubic-bezier(.4, 0, .2, 1) forwards; }
+  @keyframes sk-shimmer { from { --sk-x: -.12; } to { --sk-x: 1; } }
+  @keyframes sk-reveal { from { --sk-x: 0; } to { --sk-x: 1; } }
+  .go { min-width: 96px; min-height: 44px; padding: 0 18px; border: 1px solid var(--line); border-radius: var(--radius); background: var(--mat); color: var(--text); font: 500 15px/1 var(--sans); cursor: pointer; transition: transform 150ms cubic-bezier(.2, 0, 0, 1), border-color 150ms cubic-bezier(.2, 0, 0, 1); }
+  .go:hover { border-color: var(--muted); }
+  .go:active { transform: scale(.96); }
+  .go:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) {
+    .skel[data-s] { animation: none; }
+    .go { transition: none; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lab="skeleton-handoff"]').forEach(root => {
+    const skel = root.querySelector<HTMLElement>('.skel')!
+    const btn = root.querySelector<HTMLButtonElement>('.go')!
+    const say = root.querySelector<HTMLElement>('[aria-live]')!
+    const card = root.querySelector<HTMLElement>('.sk-card')!
+    let busy = false
+    const reset = () => { skel.hidden = false; delete skel.dataset.s; card.setAttribute('aria-busy', 'true'); btn.textContent = 'Load' }
+    const done = () => { skel.hidden = true; delete skel.dataset.s; card.removeAttribute('aria-busy'); btn.textContent = 'Replay'; say.textContent = 'Loaded'; busy = false }
+    reset()
+    // Two shimmer sweeps (2 x 450 ms) stand in for the 900 ms fetch; a real loader would reveal on the next sweep after data lands.
+    skel.addEventListener('animationend', e => {
+      if (e.animationName.includes('sk-shimmer')) skel.dataset.s = 'reveal'
+      else if (e.animationName.includes('sk-reveal')) done()
+    })
+    btn.addEventListener('click', () => {
+      if (busy) return
+      busy = true
+      reset()
+      say.textContent = 'Loading'
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) { setTimeout(done, 900); return }
+      void skel.offsetWidth
+      skel.dataset.s = 'loading'
+    })
+  })
+</script>

@@ -1,0 +1,56 @@
+---
+---
+<div class="lab-x mg" data-lab="magnetic">
+  <button class="mg-btn" type="button"><span class="mg-label">Send draft</span></button>
+  <p class="mg-msg" aria-live="polite"></p>
+</div>
+
+<style>
+  /* The whole root is the pointer zone; the button stays centred in it. */
+  .mg { --mx: 0px; --my: 0px; --lx: 0px; --ly: 0px; position: relative; display: grid; place-items: center; align-content: center;
+    /* Reach over the frame's 24px padding so the zone extends about 80px around the button. */
+    width: calc(100% + 48px); min-height: 220px; margin: -24px; }
+  .mg-btn {
+    display: grid; place-items: center; min-height: 48px; min-width: 44px; padding: 0 24px;
+    font: 500 15px/1 var(--sans); color: var(--text); background: var(--bg); border: 1px solid var(--line);
+    border-radius: 24px; box-shadow: var(--shadow); cursor: pointer;
+    translate: var(--mx) var(--my);
+    transition: translate 450ms cubic-bezier(.2, 0, 0, 1), scale 150ms cubic-bezier(.2, 0, 0, 1), border-color 150ms;
+  }
+  .mg-label { translate: var(--lx) var(--ly); transition: translate 450ms cubic-bezier(.2, 0, 0, 1); }
+  .mg[data-near] .mg-btn { transition-duration: 160ms, 150ms, 150ms; border-color: var(--muted); }
+  .mg[data-near] .mg-label { transition-duration: 160ms; }
+  .mg-btn:active { scale: .96; }
+  .mg-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 24px; }
+  .mg-msg { position: absolute; inset: auto 0 20px; text-align: center; font: 14px/1.4 var(--sans); color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { .mg-btn, .mg-label { transition: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lab="magnetic"]').forEach(root => {
+    const btn = root.querySelector<HTMLButtonElement>('.mg-btn')!
+    const msg = root.querySelector<HTMLElement>('.mg-msg')!
+    let sent = 0
+    btn.addEventListener('click', () => { sent++; msg.textContent = sent === 1 ? 'Draft sent.' : `Draft sent ${sent} times.` })
+    // Only for a mouse or trackpad, and never when motion is reduced: otherwise the button stays still.
+    if (!matchMedia('(pointer: fine)').matches || matchMedia('(prefers-reduced-motion: reduce)').matches) return
+    const REACH = 80, PULL = 6
+    const put = (mx: number, my: number, lx: number, ly: number) => {
+      root.style.setProperty('--mx', `${mx}px`); root.style.setProperty('--my', `${my}px`)
+      root.style.setProperty('--lx', `${lx}px`); root.style.setProperty('--ly', `${ly}px`)
+    }
+    const leave = () => { delete root.dataset.near; put(0, 0, 0, 0) }
+    root.addEventListener('pointermove', e => {
+      if (e.pointerType !== 'mouse') return
+      // Measure from the button's resting box (offsets ignore translate), not its leaning one.
+      const z = root.getBoundingClientRect(), w = btn.offsetWidth / 2, h = btn.offsetHeight / 2
+      const dx = e.clientX - (z.left + btn.offsetLeft + w), dy = e.clientY - (z.top + btn.offsetTop + h)
+      if (Math.hypot(Math.max(0, Math.abs(dx) - w), Math.max(0, Math.abs(dy) - h)) > REACH) return leave()
+      const k = (v: number, half: number) => Math.max(-1, Math.min(1, v / (half + REACH)))
+      const tx = k(dx, w) * PULL, ty = k(dy, h) * PULL
+      root.dataset.near = ''
+      put(tx, ty, tx * 0.6, ty * 0.6)
+    })
+    root.addEventListener('pointerleave', leave)
+  })
+</script>

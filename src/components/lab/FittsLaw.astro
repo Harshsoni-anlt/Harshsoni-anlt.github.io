@@ -1,0 +1,71 @@
+---
+// Two ways to the same action: a small target far from the start, a large one near it. Times are the visitor's own.
+---
+<div class="lab-x" data-lab="fitts">
+  <div class="arena">
+    <button type="button" class="start">Start</button>
+    <button type="button" class="tgt large" data-t="large" disabled>Large, near</button>
+    <button type="button" class="tgt small" data-t="small" disabled aria-label="Small, far"></button>
+  </div>
+  <dl class="times">
+    <div><dt>Small, far</dt><dd data-time="small">–</dd></div>
+    <div><dt>Large, near</dt><dd data-time="large">–</dd></div>
+  </dl>
+  <p class="hint" aria-live="polite">Press start, then the lit target.</p>
+</div>
+
+<style>
+  .lab-x { display: grid; justify-items: center; gap: 12px; width: 100%; max-width: 460px; font-family: var(--sans); }
+  .arena { position: relative; width: 100%; height: 168px; }
+  button {
+    position: absolute; min-height: 44px; min-width: 44px; padding: 0 16px; cursor: pointer;
+    font: 500 15px/1.2 var(--sans); color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); border-radius: var(--radius);
+    transition: transform 160ms cubic-bezier(.2, 0, 0, 1), background-color 160ms, border-color 160ms, color 160ms;
+  }
+  .start { left: 0; top: calc(50% - 22px); }
+  .large { left: 92px; top: calc(50% - 40px); width: min(116px, 100% - 148px); height: 80px; padding: 0 8px; }
+  .small { right: 0; top: 0; width: 44px; height: 44px; padding: 0; }
+  .tgt:disabled { cursor: default; color: var(--muted); }
+  .tgt.lit { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+  @media (hover: hover) { button:not(:disabled):hover { border-color: var(--muted); } }
+  button:not(:disabled):active { transform: scale(.96); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .times { display: flex; gap: 28px; margin: 0; font-size: 14px; }
+  .times div { display: grid; justify-items: center; }
+  dt { color: var(--muted); }
+  dd { margin: 0; font: 400 22px/1.3 var(--display); font-variant-numeric: tabular-nums; color: var(--text); }
+  .hint { margin: 0; font-size: 14px; color: var(--muted); text-align: center; }
+  @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lab="fitts"]').forEach(root => {
+    const start = root.querySelector<HTMLButtonElement>('.start')!
+    const hint = root.querySelector<HTMLElement>('.hint')!
+    const target = (k: string) => root.querySelector<HTMLButtonElement>(`[data-t="${k}"]`)!
+    const done = new Set<string>()
+    let next = 'small', lit: HTMLButtonElement | null = null, t0 = 0
+    const unlight = () => { if (lit) { lit.classList.remove('lit'); lit.disabled = true; lit = null } }
+    start.addEventListener('click', () => {
+      unlight()
+      lit = target(next); lit.disabled = false; lit.classList.add('lit'); lit.focus()
+      hint.textContent = 'Press the lit target.'
+      t0 = performance.now()
+    })
+    root.querySelectorAll<HTMLButtonElement>('.tgt').forEach(t => t.addEventListener('click', () => {
+      if (t !== lit) return
+      const ms = Math.round(performance.now() - t0), k = t.dataset.t!
+      root.querySelector(`[data-time="${k}"]`)!.textContent = `${ms.toLocaleString('en-IN')} ms`
+      done.add(k); unlight(); start.focus()
+      next = k === 'small' ? 'large' : 'small'
+      const name = k === 'small' ? 'Small, far' : 'Large, near'
+      // The time is already on screen; the hidden copy is for the live region.
+      const said = Object.assign(document.createElement('span'), { className: 'vh', textContent: `${name}: ${ms.toLocaleString('en-IN')} ms. ` })
+      hint.replaceChildren(said, done.size < 2 ? 'Now the other one. Press start.' : 'Press start to go again.')
+    }))
+    root.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && lit) { unlight(); start.focus(); hint.textContent = 'Stopped. Press start.' }
+    })
+  })
+</script>

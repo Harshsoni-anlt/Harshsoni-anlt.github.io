@@ -1,0 +1,64 @@
+<div class="lab-x" data-lab="stage-focus">
+  <button type="button" class="sf-open" aria-haspopup="dialog">Review draft</button>
+  <dialog aria-label="Review draft">
+    <p class="sf-title">Review draft</p>
+    <p class="sf-line">Two comments wait on the second paragraph. The page behind stays where you left it.</p>
+    <div class="sf-row"><button type="button" class="sf-close">Close</button></div>
+  </dialog>
+</div>
+
+<style>
+  /* Styles are scoped to this component; keyframe names are global, so each carries the demo's prefix. Class names avoid site.css's short global ones (.open, .close, .out), which still apply here. */
+  .lab-x { display: grid; place-items: center; width: 100%; min-width: 0; }
+  button {
+    min-height: 44px; padding: 0 18px;
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--mat); color: var(--text);
+    font: 500 15px/1 var(--sans); cursor: pointer;
+    transition: transform 150ms cubic-bezier(.2, 0, 0, 1), border-color 150ms cubic-bezier(.2, 0, 0, 1);
+  }
+  button:hover { border-color: var(--muted); }
+  button:active { transform: scale(.96); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  dialog {
+    width: min(100% - 32px, 360px); padding: 22px 22px 18px;
+    background: var(--mat); color: var(--text); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--lift);
+  }
+  dialog::backdrop { background: rgb(0 0 0 / .32); -webkit-backdrop-filter: blur(3px); backdrop-filter: blur(3px); }
+  .sf-title { font: 400 21px/1.3 var(--display); }
+  .sf-line { margin-top: 6px; font-size: 15px; line-height: 1.55; color: var(--muted); }
+  .sf-row { display: flex; justify-content: flex-end; margin-top: 18px; }
+  @media (prefers-reduced-motion: no-preference) {
+    dialog[open] { animation: sf-in 240ms cubic-bezier(.2, 0, 0, 1); }
+    dialog[open]::backdrop { animation: sf-dim 240ms cubic-bezier(.2, 0, 0, 1); }
+    dialog.sf-leaving { animation: sf-out 160ms cubic-bezier(.2, 0, 0, 1) forwards; }
+    dialog.sf-leaving::backdrop { animation: sf-undim 160ms cubic-bezier(.2, 0, 0, 1) forwards; }
+  }
+  @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  @keyframes sf-in { from { opacity: 0; transform: scale(.96); } }
+  @keyframes sf-out { to { opacity: 0; transform: scale(.96); } }
+  @keyframes sf-dim { from { opacity: 0; } }
+  @keyframes sf-undim { to { opacity: 0; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lab="stage-focus"]').forEach(root => {
+    const opener = root.querySelector<HTMLButtonElement>('.sf-open')!
+    const dlg = root.querySelector('dialog')!
+    const shut = () => {
+      if (!dlg.open || dlg.classList.contains('sf-leaving')) return
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return dlg.close()
+      dlg.classList.add('sf-leaving')
+      dlg.addEventListener('animationend', () => dlg.classList.contains('sf-leaving') && dlg.close(), { once: true })
+    }
+    opener.addEventListener('click', () => dlg.showModal())
+    root.querySelector('.sf-close')!.addEventListener('click', shut)
+    dlg.addEventListener('cancel', e => {
+      e.preventDefault() // Escape plays the same exit as Close
+      shut()
+    })
+    dlg.addEventListener('close', () => {
+      dlg.classList.remove('sf-leaving')
+      opener.focus()
+    })
+  })
+</script>

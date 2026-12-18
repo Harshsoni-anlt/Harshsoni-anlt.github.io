@@ -1,0 +1,96 @@
+---
+const rows = [['A', 'Site survey notes'], ['M', 'Invoice 1,284'], ['R', 'Shift handover'], ['S', 'Parts list']]
+---
+<div class="lab-x dc" data-lab="delete-collapse">
+  <ul class="dc-list">
+    {rows.map(([i, t]) => (
+      <li class="dc-row">
+        <div class="dc-clip"><div class="dc-in">
+          <span class="dc-av" aria-hidden="true">{i}</span>
+          <span class="dc-t">{t}</span>
+          <button class="dc-btn dc-del" type="button" aria-label={`Delete ${t}`}>Delete</button>
+        </div></div>
+      </li>
+    ))}
+  </ul>
+  <div class="dc-foot">
+    <p class="dc-msg" aria-live="polite"></p>
+    <button class="dc-btn dc-undo" type="button" hidden>Undo</button>
+  </div>
+</div>
+
+<style>
+  .dc { width: 100%; max-width: 400px; margin-inline: auto; }
+  .dc-list { list-style: none; margin: 0; padding: 0; border-top: 1px solid var(--line); }
+  .dc-row { display: grid; grid-template-rows: 1fr; transition: grid-template-rows 320ms cubic-bezier(.2, 0, 0, 1); }
+  .dc-row[hidden] { display: none; }
+  .dc-row[data-state="gone"] { grid-template-rows: 0fr; }
+  .dc-clip { overflow: hidden; min-height: 0; }
+  .dc-in { display: flex; align-items: center; gap: 12px; padding: 2px 0; border-bottom: 1px solid var(--line); }
+  .dc-row[data-state="gone"] .dc-in { animation: dc-out 240ms cubic-bezier(.2, 0, 0, 1) forwards; }
+  .dc-row[data-state="back"] .dc-in { animation: dc-back 320ms cubic-bezier(.2, 0, 0, 1); }
+  @keyframes dc-out { to { opacity: 0; transform: translateX(-8px); } }
+  @keyframes dc-back { from { opacity: 0; transform: translateY(-4px); } }
+  .dc-av {
+    flex: none; display: grid; place-items: center; width: 28px; height: 28px; border-radius: 50%;
+    border: 1px solid var(--line); color: var(--muted); font: 500 13px/1 var(--sans);
+  }
+  .dc-t { flex: 1; min-width: 0; font: 15px/1.35 var(--sans); color: var(--text); font-variant-numeric: tabular-nums; }
+  .dc-btn {
+    flex: none; font: 500 14px/1 var(--sans); color: var(--muted); background: transparent; border: 1px solid transparent;
+    border-radius: var(--radius); min-height: 44px; min-width: 44px; padding: 0 12px; cursor: pointer;
+    transition: transform 150ms cubic-bezier(.2, 0, 0, 1), color 150ms, border-color 150ms;
+  }
+  .dc-btn:hover { color: var(--text); border-color: var(--line); }
+  .dc-btn:active { transform: scale(.96); }
+  .dc-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius); }
+  /* The row clips its overflow, so Delete's ring is drawn inside the button. */
+  .dc-del:focus-visible { outline-offset: -2px; }
+  .dc-undo { color: var(--text); border-color: var(--line); background: var(--bg); }
+  .dc-undo[hidden] { display: none; }
+  .dc-foot { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 52px; padding-top: 4px; }
+  .dc-msg { font: 14px/1.4 var(--sans); color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) {
+    .dc-row, .dc-btn { transition: none; }
+    .dc-row .dc-in { animation: none !important; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lab="delete-collapse"]').forEach(root => {
+    const rows = [...root.querySelectorAll<HTMLLIElement>('.dc-row')]
+    const undo = root.querySelector<HTMLButtonElement>('.dc-undo')!
+    const msg = root.querySelector<HTMLElement>('.dc-msg')!
+    const gone: HTMLLIElement[] = []
+    const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+    const name = (r: HTMLLIElement) => r.querySelector('.dc-t')!.textContent
+    const live = () => rows.filter(r => !r.dataset.state || r.dataset.state === 'back')
+
+    rows.forEach(row => {
+      row.querySelector('.dc-del')!.addEventListener('click', () => {
+        const list = live(), i = list.indexOf(row)
+        row.dataset.state = 'gone'; row.inert = true; gone.push(row)
+        if (reduce()) row.hidden = true
+        undo.hidden = false
+        msg.textContent = `Deleted ${name(row)}.`
+        const next = list[i + 1] ?? list[i - 1]
+        ;(next ? next.querySelector<HTMLElement>('.dc-del')! : undo).focus()
+      })
+      // The fold has finished: take the row out of the page so it is neither read nor tabbed to.
+      row.addEventListener('transitionend', e => {
+        if (e.target === row && e.propertyName === 'grid-template-rows' && row.dataset.state === 'gone') row.hidden = true
+      })
+    })
+
+    undo.addEventListener('click', () => {
+      const row = gone.pop()
+      if (!row) return
+      row.hidden = false; row.inert = false
+      row.dataset.state = 'gone'; void row.offsetHeight // start from folded, then open
+      row.dataset.state = 'back'
+      msg.textContent = `Restored ${name(row)}.`
+      undo.hidden = !gone.length
+      row.querySelector<HTMLElement>('.dc-del')!.focus()
+    })
+  })
+</script>

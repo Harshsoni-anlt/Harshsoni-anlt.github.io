@@ -1,0 +1,75 @@
+<div class="lab-x" data-lab="expand-same">
+  <div class="es-card">
+    <div class="es-top">
+      <div>
+        <p class="es-title">Order 1,284</p>
+        <p class="es-line">Packed, ready for pickup</p>
+      </div>
+      <button type="button" aria-expanded="false">
+        Details
+        <svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M6 8l4 4 4-4" /></svg>
+      </button>
+    </div>
+    <dl class="es-more" hidden>
+      <div><dt>Items</dt><dd>3</dd></div>
+      <div><dt>Bay</dt><dd>C 12</dd></div>
+      <div><dt>Pickup</dt><dd>14:30</dd></div>
+    </dl>
+  </div>
+</div>
+
+<style>
+  /* Classes carry a prefix: site.css styles many short global classes (.card, .more), and those reach in. */
+  .lab-x { display: grid; place-items: center; width: 100%; min-width: 0; }
+  .es-card {
+    width: min(100%, 340px); padding: 14px 14px 14px 18px; overflow: clip;
+    background: var(--mat); border: 1px solid var(--line-soft); border-radius: var(--radius); box-shadow: var(--shadow);
+  }
+  /* On a narrow phone the button drops under the text instead of squeezing it. */
+  .es-top { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px 12px; }
+  .es-top > div { flex: 1 1 10rem; min-width: 0; }
+  .es-title { font: 400 19px/1.3 var(--display); color: var(--text); }
+  .es-line { font-size: 14px; line-height: 1.4; color: var(--muted); }
+  button {
+    flex: none; display: inline-flex; align-items: center; gap: 4px; min-height: 44px; padding: 0 10px 0 14px;
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--surface); color: var(--text);
+    font: 500 14px/1 var(--sans); cursor: pointer;
+    transition: transform 150ms cubic-bezier(.2, 0, 0, 1), border-color 150ms cubic-bezier(.2, 0, 0, 1);
+  }
+  button:hover { border-color: var(--muted); }
+  button:active { transform: scale(.96); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; transition: transform 320ms cubic-bezier(.2, 0, 0, 1); }
+  [aria-expanded='true'] svg { transform: rotate(180deg); }
+  /* Padding, not margin: the open card is exactly the closed card plus this list. */
+  .es-more { padding-top: 12px; font-size: 14px; }
+  .es-more div { display: flex; justify-content: space-between; padding: 7px 0; border-top: 1px solid var(--line-soft); }
+  dt { color: var(--muted); }
+  dd { margin: 0; color: var(--text); font-variant-numeric: tabular-nums; }
+  @media (prefers-reduced-motion: no-preference) {
+    .es-more { animation: es-in 260ms 60ms cubic-bezier(.2, 0, 0, 1) backwards; }
+  }
+  @media (prefers-reduced-motion: reduce) { button, svg { transition: none; } }
+  @keyframes es-in { from { opacity: 0; transform: translateY(-4px); } }
+</style>
+
+<script>
+  // The card itself grows: its height animates between its closed and open sizes, read from the DOM each time.
+  document.querySelectorAll<HTMLElement>('[data-lab="expand-same"]').forEach(root => {
+    const card = root.querySelector<HTMLElement>('.es-card')!
+    const btn = root.querySelector<HTMLButtonElement>('button')!
+    const more = root.querySelector<HTMLElement>('.es-more')!
+    let anim: Animation | undefined
+    btn.addEventListener('click', () => {
+      const open = btn.getAttribute('aria-expanded') !== 'true'
+      btn.setAttribute('aria-expanded', String(open))
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return void (more.hidden = !open)
+      const from = card.getBoundingClientRect().height // mid-animation too, so a second press reverses smoothly
+      anim?.cancel()
+      more.hidden = false
+      const full = card.offsetHeight
+      anim = card.animate({ height: [`${from}px`, `${open ? full : full - more.offsetHeight}px`] }, { duration: 340, easing: 'cubic-bezier(.2, 0, 0, 1)' })
+      anim.onfinish = () => (more.hidden = !open)
+    })
+  })
+</script>

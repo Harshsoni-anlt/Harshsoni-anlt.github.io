@@ -1,0 +1,72 @@
+<div class="lab-x" data-lab="velocity-tilt">
+  <button type="button" class="vt-card" aria-describedby="velocity-tilt-hint" aria-roledescription="draggable card">
+    <span class="av" aria-hidden="true">R</span>
+    <span class="vt-txt"><span class="vt-t">Drag me</span><span class="vt-m" id="velocity-tilt-hint">Or arrow keys</span></span>
+  </button>
+</div>
+
+<style>
+  .lab-x { position: relative; display: grid; place-items: center; width: 100%; height: 200px; }
+  .vt-card { display: flex; align-items: center; gap: 12px; width: min(208px, 72%); min-height: 72px; padding: 14px 16px; border: 0; border-radius: var(--radius); background: var(--mat); color: var(--text); text-align: left; font: inherit; box-shadow: 0 0 0 1px var(--ol), var(--shadow); cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; will-change: transform; transition: box-shadow 200ms cubic-bezier(.2, 0, 0, 1); }
+  .vt-card[data-drag] { cursor: grabbing; box-shadow: 0 0 0 1px var(--ol), var(--lift); }
+  .vt-card:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius); }
+  .av { display: grid; place-items: center; width: 40px; height: 40px; flex: none; border-radius: 50%; background: var(--surface); box-shadow: 0 0 0 1px var(--line); font: 500 15px/1 var(--sans); }
+  .vt-txt { display: grid; gap: 2px; }
+  .vt-t { font: 500 15px/20px var(--sans); }
+  .vt-m { font: 400 13px/17px var(--sans); color: var(--muted); }
+  @media (prefers-reduced-motion: reduce) { .vt-card { transition: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lab="velocity-tilt"]').forEach(root => {
+    const card = root.querySelector<HTMLButtonElement>('.vt-card')!
+    const reduce = () => matchMedia('(prefers-reduced-motion: reduce)').matches
+    // x, y: where the card is drawn; tx, ty: where it is headed (the pointer, or a key step); r, v: tilt and its speed.
+    let x = 0, y = 0, tx = 0, ty = 0, r = 0, v = 0, sv = 0, raf = 0, last = 0, drag = false, ox = 0, oy = 0
+    const MAX = 8, K = .5, KICK = 6, STIFF = .12, DAMP = 2 * Math.sqrt(.12) // critically damped: settles without a bounce
+    const clamp = () => {
+      const bx = Math.max(0, (root.clientWidth - card.offsetWidth) / 2), by = Math.max(0, (root.clientHeight - card.offsetHeight) / 2)
+      tx = Math.min(bx, Math.max(-bx, tx)); ty = Math.min(by, Math.max(-by, ty))
+    }
+    const draw = () => { card.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg)` }
+    const frame = (t: number) => {
+      const dt = last ? Math.min(2, (t - last) / 16.7) : 1 // in 60 Hz frames, so a 120 Hz screen feels the same
+      last = t
+      const px = x, ease = 1 - .7 ** dt
+      if (drag || reduce()) { x = tx; y = ty } else { x += (tx - x) * ease; y += (ty - y) * ease }
+      // The tilt chases the horizontal speed; with the pointer held still the speed is zero, so it rights itself.
+      sv = sv * .6 + (x - px) / dt * .4 // smoothed px per frame, so uneven pointer events do not jitter the tilt
+      const want = reduce() ? 0 : Math.max(-MAX, Math.min(MAX, sv * K))
+      v += (STIFF * (want - r) - DAMP * v) * dt
+      r += v * dt
+      draw()
+      const still = Math.abs(tx - x) < .1 && Math.abs(ty - y) < .1 && Math.abs(sv) < .02 && Math.abs(r) < .02 && Math.abs(v) < .02
+      if (still) { x = tx; y = ty; r = v = sv = 0; draw(); raf = last = 0 } else raf = requestAnimationFrame(frame)
+    }
+    const run = () => { if (!raf) raf = requestAnimationFrame(frame) }
+    card.addEventListener('pointerdown', e => {
+      drag = true; card.dataset.drag = ''
+      card.setPointerCapture(e.pointerId)
+      ox = e.clientX - tx; oy = e.clientY - ty
+    })
+    card.addEventListener('pointermove', e => {
+      if (!drag) return
+      tx = e.clientX - ox; ty = e.clientY - oy
+      clamp(); run()
+    })
+    const end = () => { drag = false; delete card.dataset.drag; run() }
+    card.addEventListener('pointerup', end)
+    card.addEventListener('pointercancel', end)
+    card.addEventListener('keydown', e => {
+      const step: Record<string, [number, number]> = { ArrowLeft: [-24, 0], ArrowRight: [24, 0], ArrowUp: [0, -24], ArrowDown: [0, 24] }
+      if (step[e.key]) {
+        e.preventDefault(); tx += step[e.key][0]; ty += step[e.key][1]
+        // A key step is too short to lean the card by speed alone, so a sideways press gives the tilt a push of its own.
+        if (step[e.key][0] && !e.repeat && Math.abs(r) < 1 && !reduce()) v = Math.sign(step[e.key][0]) * KICK
+      }
+      else if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); tx = ty = 0 }
+      else return
+      clamp(); run()
+    })
+  })
+</script>
