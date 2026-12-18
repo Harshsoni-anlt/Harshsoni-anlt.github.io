@@ -1,8 +1,9 @@
 ---
 import '@look'
 import '../styles/site.css'
+import { getCollection } from 'astro:content'
 import { profile } from '../data/profile'
-import { NAV } from '../lib/site'
+import { NAV, fmtDate, sortDaily } from '../lib/site'
 
 // The look (astro.config.mjs) is imported once, above; its name is also on <html> for anything that needs to know.
 declare const __LOOK__: string
@@ -17,6 +18,7 @@ const here = Astro.url.pathname
 const img = new URL(image.src, Astro.site)
 // '<' escaped so no string in the data can close the script element.
 const json = ld.length ? JSON.stringify({ '@context': 'https://schema.org', '@graph': ld }).replace(/</g, '\\u003c') : ''
+const [today] = sortDaily(await getCollection('daily'))
 ---
 <!doctype html>
 <html lang="en-IN" data-look={__LOOK__}>
@@ -77,6 +79,7 @@ const json = ld.length ? JSON.stringify({ '@context': 'https://schema.org', '@gr
       <p class="invite">{profile.invite}</p>
       <p class="mail"><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
       <div class="close-foot">
+        {today && <p class="daily"><a href="/daily/"><span class="link">Daily</span></a><time datetime={today.id}>{fmtDate(new Date(today.id))}</time></p>}
         <p class="role"><span>{profile.role}</span><span>{profile.location}</span><a href="/now/"><span class="link">Now</span></a></p>
         <nav aria-label="Contact">
           <ul>
