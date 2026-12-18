@@ -12,7 +12,7 @@ import { building } from '../data/building'
 import { homeDemos } from '../data/home-demos'
 import { profile } from '../data/profile'
 import { person, website } from '../lib/seo'
-import { STATUS_MEASURING, byDate, fmtMonth, iso, md, onHold, sortNotes, sortNow } from '../lib/site'
+import { STATUS_MEASURING, byDate, fmtDate, fmtMonth, iso, md, onHold, sortDaily, sortNotes, sortNow } from '../lib/site'
 
 // The trail holds the newest six systems; every one is on /work/.
 const TRAIL = 6
@@ -32,6 +32,8 @@ const latest = notes.find(n => !n.data.system || ids.has(n.data.system)) ?? note
 const award = profile.awards.find(a => 'image' in a)
 // The newest Now entry; its brief, when it has one, takes the first line.
 const [now] = sortNow(await getCollection('now'))
+// The newest daily page, for the first screen's Now list.
+const [day] = sortDaily(await getCollection('daily'))
 ---
 <Base title={`${profile.name}, ${profile.role}`} description={profile.description} ld={[website(Astro.site!), person(Astro.site!)]}>
   <main id="content">
@@ -45,6 +47,7 @@ const [now] = sortNow(await getCollection('now'))
           {now?.data.brief ? <div><dt>Measuring</dt><dd><a href="/now/">{now.data.brief}</a></dd></div>
             : systems[0] && <div><dt>Latest work</dt><dd><a href={`/work/${systems[0].id}/`}>{systems[0].data.title}</a></dd></div>}
           {latest && <div><dt>Latest note</dt><dd><a href={`/notes/${latest.id}/`}>{latest.data.title}</a></dd></div>}
+          {day && <div><dt>Daily</dt><dd><a href="/daily/">{fmtDate(new Date(day.id))}</a></dd></div>}
         </dl>
       </div>
       <picture class="portrait"><source srcset="/images/portrait.webp" type="image/webp" /><img src="/images/portrait.jpg" width="1000" height="1250" alt="Harsh Soni, smiling, in a navy blazer and white shirt, outdoors" decoding="async" fetchpriority="high" /></picture>

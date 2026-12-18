@@ -1,0 +1,16 @@
+---
+import { getCollection } from 'astro:content'
+import Base from '../../layouts/Base.astro'
+import Day from '../../components/Day.astro'
+import { profile } from '../../data/profile'
+import { sortDaily } from '../../lib/site'
+
+// The newest day. Each day also has its own page at /daily/<date>/.
+const days = sortDaily(await getCollection('daily'))
+const [day] = days
+---
+<Base title={`Daily · ${profile.name}`} description="A dated list of what changed in AI and tech, each item linked to its source.">
+  <main id="content" class="wrap">
+    {day ? <Day day={day} days={days} /> : <header class="cs-head"><h1>Daily</h1></header>}
+  </main>
+</Base>

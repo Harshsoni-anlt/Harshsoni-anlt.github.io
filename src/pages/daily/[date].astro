@@ -1,0 +1,16 @@
+---
+import { getCollection, type CollectionEntry } from 'astro:content'
+import Base from '../../layouts/Base.astro'
+import Day from '../../components/Day.astro'
+import { profile } from '../../data/profile'
+import { fmtDate, sortDaily } from '../../lib/site'
+
+export async function getStaticPaths() {
+  const days = sortDaily(await getCollection('daily'))
+  return days.map(day => ({ params: { date: day.id }, props: { day, days } }))
+}
+const { day, days } = Astro.props as { day: CollectionEntry<'daily'>; days: CollectionEntry<'daily'>[] }
+---
+<Base title={`Daily, ${fmtDate(new Date(day.id))} · ${profile.name}`} description={`The list for ${fmtDate(new Date(day.id))}: what changed in AI and tech, each item linked to its source.`}>
+  <main id="content" class="wrap"><Day day={day} days={days} /></main>
+</Base>

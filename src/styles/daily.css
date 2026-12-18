@@ -1,0 +1,3 @@
+/* The daily page (src/components/Day.astro). Its shared rules are the dy-* block in site.css; this file holds
+   only what the page needs on top. A long date wraps in the heading; it stays on one line in a source line. */
+.dy-head time { white-space: normal; }
