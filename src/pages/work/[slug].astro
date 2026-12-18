@@ -111,6 +111,14 @@ const bug = keep([`${d.bug.title} ${d.bug.story}`]).length > 0
       </section>
     )}
 
+    {/* Off hold, the demo panel lives here too: since the trail, home plays the recording instead (check-html 3b). */}
+    {!d.hold && demoOk && (
+      <section class="cs-sec" aria-labelledby="h-try">
+        <h2 id="h-try">Try it</h2>
+        <Bench systems={[q]} level={3} link={false} />
+      </section>
+    )}
+
     {sections.map(([id, head, items]) => items.length > 0 && (
       <section class="cs-sec" id={id} aria-labelledby={`h-${id}`}>
         <h2 id={`h-${id}`}>{head}</h2>

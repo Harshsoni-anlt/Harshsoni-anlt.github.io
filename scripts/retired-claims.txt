@@ -34,6 +34,20 @@ re: [−–-]?\d+(\.\d+)?\s?dB(\s+SNR)?\s+(threshold|cut-?off|floor|limit)\b => 
 re: \b(threshold|cut-?off|floor|limit)\s+(of|at|is)\s+[−–-]?\s?\d+(\.\d+)?\s?dB => The cut-off is −10 dB SNR.
 re: [−–-]?\d+(\.\d+)?\s?dB(\s+SNR)?\s+(and|or)\s+(above|below|higher|lower|better|worse|louder|quieter)\b => It works at −5 dB and above.
 
+# Listing Lens's sharpness check refusing a photo, said as current. It warns now and you choose. Fine: the past ("when
+# a soft photo was refused", "used to refuse"); a negation ("never refuses", "doesn't refuse", "cannot refuse", "never
+# blocks or refuses", "neither refuses nor blocks", "refuses nothing", "no soft photo is refused"); and FieldNote's
+# noise check, which still refuses. For FieldNote, every window stops at "FieldNote", "noise" or "audio", and the
+# object windows also stop at a semicolon. The first three rules skip a verb with "FieldNote", "noise", "audio",
+# "voice" or "recording" earlier in its sentence, or with noise, audio or a recording within three words after it.
+# They share one negation guard and one verb list ("stops" is left out: "heavy blur
+# stops the model reading the brand" is true). They guard against the old wording coming back; they are not a
+# parser, so read new copy about the check by eye too.
+re: \b(?:sharpness|floor of \d+|12% copy|local gate)\b(?:(?!fieldnote|nois|audio)[^.!?]|\.\d){0,160}?(?<!\b(?:fieldnote|nois|audio|voice|recording)[^.!?]{0,160})(?<!\b(?:never|not|cannot|no longer|used to|neither|nor|nothing|rather than)\s(?:\w+\s(?:or|and|nor)\s|\w+ly\s)?|n't\s(?:\w+\s(?:or|and|nor)\s|\w+ly\s)?)\b(?:refuses?|rejects?|blocks?|turns? away|(?:is|are|gets?|will be) (?:refused|rejected|blocked|turned away))\b(?!\s(?:nothing|no|neither|none)\b)(?!\s(?:\w+\s){0,2}(?:nois|audio|recording)) => A photo that fails a local sharpness check is refused before any API call.
+re: (?<!\b(?:fieldnote|nois|audio|voice|recording)[^.!?]{0,160})(?<!\b(?:never|not|cannot|no longer|used to|neither|nor|nothing|rather than)\s(?:\w+\s(?:or|and|nor)\s|\w+ly\s)?|n't\s(?:\w+\s(?:or|and|nor)\s|\w+ly\s)?)\b(?:refuses?|rejects?|blocks?|turns? away|(?:is|are|gets?|will be) (?:refused|rejected|blocked|turned away))\b(?!\s(?:nothing|no|neither|none)\b)(?!\s(?:\w+\s){0,2}(?:nois|audio|recording))(?:(?!fieldnote|nois|audio)[^.!?;]|\.\d){0,60}?(?:\b(?:(?:soft|blurry|blurred|out[- ]of[- ]focus)|blur|dark (?:photos?|cop(?:y|ies))|usable sample|grinder|under the floor)\b|\bcopy at 12%|\b12% copy\b) => It also refuses the dark copy and light blur that the model read.
+re: (?<!\bno )\b(?:(?:soft|blurry|blurred|out[- ]of[- ]focus) photos?|heavy blur)\b(?:(?!fieldnote|nois|audio)[^.!?;]|\.\d){0,60}?(?<!\b(?:fieldnote|nois|audio|voice|recording)[^.!?]{0,160})(?<!\b(?:never|not|cannot|no longer|used to|neither|nor|nothing|rather than)\s(?:\w+\s(?:or|and|nor)\s|\w+ly\s)?|n't\s(?:\w+\s(?:or|and|nor)\s|\w+ly\s)?)\b(?:refuses?|rejects?|blocks?|turns? away|(?:is|are|gets?|will be) (?:refused|rejected|blocked|turned away))\b(?!\s(?:nothing|no|neither|none)\b)(?!\s(?:\w+\s){0,2}(?:nois|audio|recording)) => A soft photo is refused before any API call.
+re: \b(?:blur|dark(?:ness)?)\b(?:(?!fieldnote|nois|audio)[^.!?]){0,80}?\bit\s+refuses\s+both\b => The gate does not separate blur from darkness: it refuses both.
+
 # Any MAPE figure. Naming MAPE without a number is fine.
 re: \b[ws]?MAPE\b[^.;!?]{0,40}?\d => The forecast has a MAPE of 12.5%.
 re: \d+(\.\d+)?\s?%?\s?\(?[ws]?MAPE\b => It scores 12.5% wMAPE.

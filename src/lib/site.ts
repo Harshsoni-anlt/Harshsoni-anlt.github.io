@@ -61,6 +61,7 @@ export const VERDICT = {
 } as const
 export const CHECK = {
   pass: ['passes', 'neutral'], refuse: ['refuses', 'good'], route: ['routes', 'neutral'], strict: ['too strict', 'bad'],
+  warn: ['warns', 'neutral'],
 } as const
 type Step = { verdict?: string; checkVerdict?: string }
 export const modelLoud = (s: Step) => !!s.verdict && VERDICT[s.verdict as keyof typeof VERDICT][1] === 'bad'

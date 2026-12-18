@@ -100,9 +100,47 @@ if (process.argv.includes('--selftest')) {
     'Four synthetic warehouse clips, 1080p at 30 fps. Ten hours at 30 fps is about 1.1 million frames.',
     'That doesn’t mean offline: the systems that call Gemini need a free API key.',
     'Put no MAPE figure on the site until a committed script prints it.',
+    'The sharpness check warns and never refuses a photo.',
+    'Sharpness 1.6; at its floor of 200 the local check warns, and you choose whether to send it.',
+    'Added 18 Dec 2026: the app now warns under the floor instead of refusing; you choose whether to send it.',
+    'Under a default floor it shows a warning with the score and the floor, and “Analyze anyway” sends the photo.',
+    'So a local check looks at the noise first and refuses what it scores as unusable.',
+    'It never refuses the dark copy.',
+    'The app no longer refuses the dark photo or light blur.',
+    'The sharpness check does not refuse the dark copy; it warns.',
+    'FieldNote’s noise check has no threshold: at two levels of the same noise it refuses both.',
+    'The app doesn’t refuse the dark copy.',
+    'It won’t refuse the dark copy any more.',
+    'It never blocks or refuses the dark copy.',
+    'With a blurry photo the app no longer refuses; it warns.',
+    'The app used to refuse a blurry photo.',
+    'FieldNote’s noise check refuses; Listing Lens only warns on blur.',
+    'Listing Lens warns on a blurry photo; FieldNote refuses noisy audio.',
+    'The sharpness check warns where FieldNote’s noise check refuses.',
+    'The app cannot refuse a blurry photo, and it never actually refuses the dark copy.',
+    'It is no longer refusing soft photos; the app now warns instead of refusing soft photos.',
+    'A photo under the floor is not sent until you choose “Analyze anyway”.',
+    'Heavy blur stops the model reading the brand.',
+    'FieldNote’s noise check refuses, while Listing Lens only warns on blur.',
+    'Listing Lens warns on blur, but FieldNote’s noise check has no threshold: it refuses both.',
+    'The sharpness check warns and refuses nothing.',
+    'No soft photo is refused.',
+    'The app neither refuses nor blocks a blurry photo.',
+    // The /research/ question about the two checks, with the words the work page uses for the floor.
+    'If thresholds set on one synthetic voice, and a default sharpness floor for photos, refuse or flag good real inputs or pass bad ones, a cheap check doesn’t catch it.',
+    'If thresholds set on one synthetic voice, and a default floor of 200 for soft photos, refuse or flag good real inputs, a cheap check doesn’t catch it.',
+    'One check warns on a soft photo and the other refuses a noisy recording.',
   ]
   put('ok/index.html', `<main><p>${fine.join(' ')}</p></main><script>let r = n&&i; const s = 'guaranteed'</script><style>a::after { content: 'fully offline' }</style>`), pass.push('ok/index.html')
   put('ok/profile.json', JSON.stringify({ notes: [{ title: 'Why this site shows no MAPE' }, { title: 'Two' }], limit: 'At −10 dB it invented.', runs: [3, 12] })), pass.push('ok/profile.json')
+  // The sentence the site showed before the check warned, under each Listing Lens figure.
+  put('ll/index.html', '<main><p>Sharpness 1.6; at its floor of 200 the local gate refuses it.</p></main>')
+  must.push(['ll/index.html', rs.find(r => /sharpness/.test(r.name)).name])
+  // Old wording in shapes an earlier version of these rules missed: a passive, "will refuse", "turns away", the 12%
+  // copy (no word boundary after "%"), the figure's sentence without its "Sharpness 1.6;", "dark photos", a clause of the
+  // work page's line, and "would refuse", main's own note history repeated as current.
+  const sharp = rs.find(r => /sharpness/.test(r.name)).name, soft = rs.find(r => /heavy blur/.test(r.name)).name, obj = rs.find(r => /grinder/.test(r.name)).name
+  for (const [i, [t, rule]] of [['Blurry photos are rejected before the call.', soft], ['The sharpness gate will refuse a blurred photo.', sharp], ['The sharpness check turns away soft photos.', sharp], ['It refuses the copy at 12% brightness.', obj], ['At its floor of 200 the local gate refuses it.', sharp], ['At 200 it refuses dark photos that the model read.', obj], ['The 12% copy scored 57.0, so the local gate refuses it too.', sharp], ['By its own numbers it would refuse the dark photo.', obj]].entries()) put(`ll${i}/index.html`, `<main><p>${t}</p></main>`), must.push([`ll${i}/index.html`, rule])
   for (const [i, j] of [{ forecast: { mape: '12.5%' } }, { mape: { value: 12.5 } }, { mape: [12.5] }].entries()) put(`m${i}/profile.json`, JSON.stringify(j)), must.push([`m${i}/profile.json`, rs.find(r => /MAPE/.test(r.name)).name])
   const { hits } = check(d, list), errs = []
   for (const [file, name] of must) if (!hits.some(h => h.file === file && h.rule === name)) errs.push(`missed "${name}" in ${file}`)

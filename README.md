@@ -74,8 +74,9 @@ demo:
 ```
 
 Verdicts are `right`, `invented`, `lowered`, `unsure`, `na`, `level`, `same`, `below`; check verdicts are `pass`,
-`refuse`, `route`, `strict` (refuses something that was fine). Each shows as a word with its colour; the table of
-words and colours is `VERDICT` and `CHECK` in `src/lib/site.ts`. Leave a verdict out only when nothing was judged.
+`refuse`, `route`, `strict` (refuses something that was fine), `warn` (flags it and leaves the choice to you). Each
+shows as a word with its colour; the table of words and colours is `VERDICT` and `CHECK` in `src/lib/site.ts`. Leave
+a verdict out only when nothing was judged.
 A failing model verdict, and a check that refuses, turn their read-out into a solid block; that flip is the event.
 On a `quote` stimulus, `stimulus: { level: 0–1 }` per step draws noise behind the quote (an ordinal illustration of
 the step, never printed). Tabs order themselves: demos where the model fails, then demos where only the check
