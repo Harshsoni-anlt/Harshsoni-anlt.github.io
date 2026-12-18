@@ -1,0 +1,54 @@
+<div class="lab-x" data-lab="pulse-confirm">
+  <button type="button" class="pc-btn"><span class="pc-spin" aria-hidden="true"></span><span class="pc-label">Save</span></button>
+  <span class="vh" aria-live="polite"></span>
+</div>
+
+<style>
+  /* Styles are scoped to this component; keyframe names are global, so each carries the demo's prefix. Class names avoid site.css's short global ones (.label, .card, .more), which still apply here. */
+  .lab-x { display: grid; place-items: center; width: 100%; min-width: 0; }
+  .pc-btn {
+    display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+    min-width: 116px; min-height: 44px; padding: 0 20px;
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--mat); color: var(--text);
+    font: 500 15px/1 var(--sans); cursor: pointer; box-shadow: var(--shadow);
+    transition: transform 150ms cubic-bezier(.2, 0, 0, 1), border-color 150ms cubic-bezier(.2, 0, 0, 1), color 150ms;
+  }
+  .pc-btn:hover { border-color: var(--muted); }
+  .pc-btn:active { transform: scale(.96); }
+  .pc-btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .pc-btn[data-state='busy'] { color: var(--muted); cursor: progress; }
+  .pc-btn[data-state='done'] { border-color: var(--accent); }
+  .pc-spin { display: none; width: 14px; height: 14px; border: 1.5px solid var(--line); border-top-color: var(--text); border-radius: 50%; }
+  @media (prefers-reduced-motion: no-preference) {
+    .pc-btn[data-state='busy'] .pc-spin { display: block; animation: pc-turn 700ms linear infinite; }
+    /* One soft ring: spread only, no blur, so it reads as a ring and not a glow. */
+    .pc-btn[data-state='done'] { animation: pc-ring 450ms cubic-bezier(.2, 0, 0, 1); }
+  }
+  @media (prefers-reduced-motion: reduce) { .pc-btn { transition: none; } }
+  @keyframes pc-turn { to { transform: rotate(1turn); } }
+  @keyframes pc-ring {
+    from { box-shadow: var(--shadow), 0 0 0 0 color-mix(in srgb, var(--accent) 45%, transparent); }
+    to { box-shadow: var(--shadow), 0 0 0 10px color-mix(in srgb, var(--accent) 0%, transparent); }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lab="pulse-confirm"]').forEach(root => {
+    const btn = root.querySelector<HTMLButtonElement>('.pc-btn')!
+    const label = root.querySelector<HTMLElement>('.pc-label')!
+    const say = root.querySelector<HTMLElement>('[aria-live]')!
+    const set = (state: string, text: string) => {
+      if (state) btn.dataset.state = state
+      else delete btn.dataset.state
+      label.textContent = text
+      btn.setAttribute('aria-busy', String(state === 'busy'))
+      say.textContent = state === 'done' ? 'Saved' : ''
+    }
+    btn.addEventListener('click', () => {
+      if (btn.dataset.state === 'busy') return
+      if (btn.dataset.state === 'done') return set('', 'Save')
+      set('busy', 'Saving')
+      setTimeout(() => set('done', 'Saved'), 700)
+    })
+  })
+</script>

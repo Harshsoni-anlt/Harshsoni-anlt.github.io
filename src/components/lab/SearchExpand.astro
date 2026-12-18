@@ -1,0 +1,62 @@
+<div class="lab-x" data-lab="search-expand">
+  <div class="box" role="search">
+    <span class="se-track" aria-hidden="true"></span>
+    <button type="button" class="ico" aria-label="Search" aria-expanded="true" aria-controls="search-expand-field">
+      <svg viewBox="0 0 20 20" aria-hidden="true"><circle cx="8.5" cy="8.5" r="5.25"/><path d="M12.5 12.5 16.5 16.5"/></svg>
+    </button>
+    <label class="vh" for="search-expand-field">Search notes</label>
+    <input id="search-expand-field" type="search" placeholder="Search notes" autocomplete="off" />
+  </div>
+</div>
+
+<style>
+  .lab-x { display: grid; place-items: center; width: 100%; }
+  /* --c is how much clip-path cuts from each side: half the box less the icon when shut, nothing when open.
+     The field unrolls from the icon's circle while the icon slides to the start; nothing animates layout. */
+  .box { --c: 0px; --ci: 0px; --dx: 0px; --ring: 1px; position: relative; container-type: inline-size; width: min(100%, 272px); height: 44px; }
+  :global(html.js) .box:not([data-open]) { --c: calc(50% - 22px); --ci: 50%; --dx: calc(50cqi - 22px); }
+  .se-track, .se-track::before { position: absolute; inset: 0; transition: clip-path 340ms cubic-bezier(.2, 0, 0, 1); }
+  .se-track { background: var(--line); clip-path: inset(0 var(--c) round 22px); }
+  .se-track::before { content: ''; background: var(--mat); clip-path: inset(var(--ring) calc(var(--c) + var(--ring)) round calc(22px - var(--ring))); }
+  /* The field's text is clipped at the icon's trailing edge, so the sliding icon never rides over the caret. */
+  input { position: absolute; inset: 0; width: 100%; padding: 0 16px 0 44px; border: 0; background: none; color: var(--text); font: 400 16px/1 var(--sans); outline: none; -webkit-appearance: none; appearance: none; clip-path: inset(0 var(--ci) 0 calc(var(--dx) + 40px)); transition: clip-path 340ms cubic-bezier(.2, 0, 0, 1); }
+  input::placeholder { color: var(--muted); }
+  input::-webkit-search-cancel-button { -webkit-appearance: none; }
+  /* The field's focus ring is its own edge turning accent and 2px, so it unrolls with the field. */
+  .box:has(input:focus-visible) { --ring: 2px; }
+  .box:has(input:focus-visible) .se-track { background: var(--accent); }
+  .ico { position: absolute; z-index: 1; left: 0; top: 0; display: grid; place-items: center; width: 44px; height: 44px; padding: 0; border: 0; border-radius: 22px; background: none; color: var(--text); cursor: pointer; translate: var(--dx) 0; transition: translate 340ms cubic-bezier(.2, 0, 0, 1), transform 150ms cubic-bezier(.2, 0, 0, 1); }
+  .ico:active { transform: scale(.96); }
+  .ico:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 22px; }
+  .ico svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; }
+  @media (prefers-reduced-motion: reduce) {
+    .se-track, .se-track::before, input, .ico { transition: none; }
+  }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lab="search-expand"]').forEach(root => {
+    const box = root.querySelector<HTMLElement>('.box')!
+    const input = root.querySelector<HTMLInputElement>('input')!
+    const btn = root.querySelector<HTMLButtonElement>('.ico')!
+    const set = (open: boolean) => {
+      box.toggleAttribute('data-open', open)
+      btn.setAttribute('aria-expanded', String(open))
+      input.inert = !open
+    }
+    set(false)
+    // Keep focus in the field while the icon is pressed, so a click is one toggle and not a blur plus a reopen.
+    btn.addEventListener('mousedown', e => { if (box.hasAttribute('data-open')) e.preventDefault() })
+    btn.addEventListener('click', () => {
+      if (!box.hasAttribute('data-open')) { set(true); input.focus() }
+      else if (!input.value) { btn.focus(); set(false) }
+      else input.focus()
+    })
+    input.addEventListener('keydown', e => {
+      if (e.key === 'Escape') { e.preventDefault(); input.value = ''; btn.focus(); set(false) }
+    })
+    root.addEventListener('focusout', e => {
+      if (!root.contains(e.relatedTarget as Node) && !input.value) set(false)
+    })
+  })
+</script>

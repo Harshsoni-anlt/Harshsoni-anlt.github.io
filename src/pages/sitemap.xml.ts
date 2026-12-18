@@ -5,7 +5,7 @@ import { iso, sortDaily } from '../lib/site'
 // the /log redirect are left out. scripts/check-html.mjs fails the build if this list and the built pages differ.
 // lastmod only where the date is real: the day a note went public (written, unless it went up later), and a daily
 // page's own date.
-const PAGES = ['/', '/work/', '/research/', '/notes/', '/now/', '/about/', '/resume/']
+const PAGES = ['/', '/work/', '/research/', '/notes/', '/now/', '/about/', '/resume/', '/lab/']
 
 export async function GET({ site }: { site: URL }) {
   const quests = await getCollection('quests')

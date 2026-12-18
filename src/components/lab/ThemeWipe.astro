@@ -1,0 +1,71 @@
+---
+// A card with its own theme switch: the other theme spreads from the switch like ink, as a growing circle.
+// "Inverted" swaps the page's ink and paper inside the card only, so it uses tokens and never touches the page.
+---
+<div class="lab-x" data-lab="theme-wipe">
+  <div class="mini">
+    <div class="face">
+      <div class="head">
+        <span class="av" aria-hidden="true">A</span>
+        <div><p class="title">Reading list</p><p class="sub">4 items, 2 unread</p></div>
+      </div>
+      <div class="bars" aria-hidden="true"><span></span><span></span></div>
+      <button type="button" class="sw" role="switch" aria-checked="false"><span class="rail"></span>Inverted</button>
+    </div>
+  </div>
+</div>
+
+<style>
+  .lab-x { width: 100%; max-width: 300px; font-family: var(--sans); }
+  .mini { position: relative; overflow: hidden; border-radius: var(--radius); box-shadow: var(--shadow); outline: 1px solid var(--ol); }
+  .face { --paper: var(--bg); --ink: var(--text); display: grid; gap: 16px; padding: 20px; background: var(--paper); color: var(--ink); }
+  .face.inv { --paper: var(--text); --ink: var(--bg); }
+  .ink { position: absolute; inset: 0; pointer-events: none; }
+  .head { display: flex; align-items: center; gap: 12px; }
+  .av { display: grid; place-items: center; width: 36px; height: 36px; border: 1px solid currentColor; border-radius: 50%; font-size: 14px; }
+  .title { margin: 0; font: 400 18px/1.3 var(--display); }
+  .sub { margin: 0; font-size: 14px; color: var(--muted); }
+  .inv .sub { color: var(--ink); opacity: .75; }
+  .bars { display: grid; gap: 8px; }
+  .bars span { height: 8px; border-radius: 4px; background: var(--line); }
+  .inv .bars span { background: var(--muted); }
+  .bars span + span { width: 62%; }
+  .sw {
+    justify-self: start; display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 4px; margin: -4px -4px -8px;
+    font: 500 15px/1 var(--sans); color: inherit; background: none; border: 0; border-radius: var(--radius); cursor: pointer;
+    transition: transform 160ms cubic-bezier(.2, 0, 0, 1);
+  }
+  .sw:active { transform: scale(.96); }
+  .sw:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .inv .sw:focus-visible { outline-color: currentColor; } /* the accent is too faint on inverted paper */
+  .rail { position: relative; width: 36px; height: 20px; border: 1.5px solid currentColor; border-radius: 10px; transition: background-color 200ms; }
+  .rail::after { content: ''; position: absolute; top: 2.5px; left: 2.5px; width: 12px; height: 12px; border-radius: 50%; background: currentColor; transition: transform 200ms cubic-bezier(.2, 0, 0, 1), background-color 200ms; }
+  .sw[aria-checked="true"] .rail { background: currentColor; }
+  .sw[aria-checked="true"] .rail::after { transform: translateX(16px); background: var(--paper); }
+  @media (prefers-reduced-motion: reduce) { .sw, .rail, .rail::after { transition: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lab="theme-wipe"]').forEach(root => {
+    const card = root.querySelector<HTMLElement>('.mini')!
+    const face = root.querySelector<HTMLElement>('.face')!
+    const sw = root.querySelector<HTMLButtonElement>('.sw')!
+    let on = false, anim: Animation | null = null, ink: HTMLElement | null = null
+    const settle = () => { face.classList.toggle('inv', on); ink?.remove(); ink = null; anim = null }
+    sw.addEventListener('click', () => {
+      anim?.cancel(); settle()
+      on = !on
+      sw.setAttribute('aria-checked', String(on))
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return settle()
+      // A still copy of the card in the new theme, revealed by a circle that grows from the switch's centre.
+      ink = face.cloneNode(true) as HTMLElement
+      ink.classList.toggle('inv', on); ink.classList.add('ink'); ink.setAttribute('aria-hidden', 'true'); ink.inert = true
+      card.append(ink)
+      const c = card.getBoundingClientRect(), t = sw.querySelector('.rail')!.getBoundingClientRect()
+      const x = t.left + t.width / 2 - c.left, y = t.top + t.height / 2 - c.top
+      const r = Math.hypot(Math.max(x, c.width - x), Math.max(y, c.height - y))
+      anim = ink.animate({ clipPath: [`circle(0px at ${x}px ${y}px)`, `circle(${r}px at ${x}px ${y}px)`] }, { duration: 450, easing: 'cubic-bezier(.2, 0, 0, 1)' })
+      anim.onfinish = settle
+    })
+  })
+</script>

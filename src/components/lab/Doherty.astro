@@ -1,0 +1,69 @@
+---
+// Two identical buttons against a simulated 1.2 s server: one waits for the reply, one changes at once and
+// confirms (or rolls back) when the reply lands.
+const SIDES = [['wait', 'Waits for the reply'], ['now', 'Changes at once']]
+---
+<div class="lab-x" data-lab="doherty">
+  <div class="pair">
+    {SIDES.map(([mode, label]) => (
+      <div class="side" data-mode={mode}>
+        <p class="cap">{label}</p>
+        <button type="button" class="add" aria-pressed="false">Add to list</button>
+        <p class="reply" aria-live="polite"></p>
+      </div>
+    ))}
+  </div>
+  <label class="fail"><input type="checkbox" /> Fail the next request</label>
+</div>
+
+<style>
+  .lab-x { display: grid; justify-items: center; gap: 14px; width: 100%; max-width: 420px; font-family: var(--sans); }
+  .pair { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 14px 20px; width: 100%; }
+  .side { display: grid; grid-template-columns: minmax(0, 1fr); justify-items: center; align-content: start; gap: 8px; }
+  .cap, .reply { margin: 0; font-size: 14px; color: var(--muted); text-align: center; }
+  .reply { min-height: 1.5em; }
+  .add {
+    display: inline-flex; align-items: center; gap: 10px; min-height: 44px; padding: 0 18px; cursor: pointer;
+    font: 500 15px/1 var(--sans); color: var(--text); background: var(--bg);
+    border: 1px solid var(--line); border-radius: var(--radius);
+    transition: transform 160ms cubic-bezier(.2, 0, 0, 1), border-color 160ms;
+  }
+  /* The mark beside the label is the state: hollow when off, filled when on. */
+  .add::before { content: ''; width: 10px; height: 10px; border: 1.5px solid var(--muted); border-radius: 50%; transition: background-color 160ms, border-color 160ms; }
+  .add[aria-pressed="true"] { border-color: var(--accent); }
+  .add[aria-pressed="true"]::before { background: var(--accent); border-color: var(--accent); }
+  .add[aria-busy="true"] { cursor: progress; }
+  .add[aria-busy="true"]::before { border-color: var(--accent); }
+  @media (hover: hover) { .add:hover { border-color: var(--muted); } }
+  .add:active { transform: scale(.96); }
+  :is(.add, input):focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .fail { display: inline-flex; align-items: center; gap: 10px; min-height: 44px; font-size: 14px; color: var(--muted); cursor: pointer; }
+  .fail input { width: 18px; height: 18px; margin: 0; accent-color: var(--accent); }
+  @media (prefers-reduced-motion: reduce) { .add, .add::before { transition: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lab="doherty"]').forEach(root => {
+    const box = root.querySelector<HTMLInputElement>('.fail input')!
+    const REPLY_MS = 1200
+    root.querySelectorAll<HTMLElement>('.side').forEach(side => {
+      const btn = side.querySelector<HTMLButtonElement>('.add')!
+      const status = side.querySelector<HTMLElement>('.reply')!
+      const optimistic = side.dataset.mode === 'now'
+      const set = (on: boolean) => btn.setAttribute('aria-pressed', String(on))
+      btn.addEventListener('click', () => {
+        if (btn.getAttribute('aria-busy') === 'true') return
+        const before = btn.getAttribute('aria-pressed') === 'true', fails = box.checked
+        box.checked = false // only the next request fails
+        if (optimistic) { set(!before); status.textContent = '' }
+        else { btn.setAttribute('aria-busy', 'true'); status.textContent = 'Saving…' }
+        setTimeout(() => {
+          btn.removeAttribute('aria-busy')
+          if (fails) { set(before); status.textContent = optimistic ? 'Could not save, so it was undone.' : 'Could not save.'; return }
+          if (!optimistic) set(!before)
+          status.textContent = before ? 'Removed.' : 'Saved.'
+        }, REPLY_MS)
+      })
+    })
+  })
+</script>

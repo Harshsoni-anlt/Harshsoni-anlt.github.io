@@ -1,0 +1,100 @@
+<div class="lab-x" data-lab="rubber-band">
+  <div class="rb-vp">
+    <ul class="rb-strip">
+      {['A', 'M', 'R', 'S', 'K', 'N', 'J', 'T'].map(l => <li><span>{l}</span></li>)}
+    </ul>
+  </div>
+  <div class="rb-ctl">
+    <button type="button" data-d="-1" aria-label="Move left"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M12 5l-5 5 5 5" /></svg></button>
+    <button type="button" data-d="1" aria-label="Move right"><svg viewBox="0 0 20 20" width="20" height="20" aria-hidden="true"><path d="M8 5l5 5-5 5" /></svg></button>
+  </div>
+</div>
+
+<style>
+  /* Classes carry a prefix: site.css styles short global classes (.ctl, .card), and those reach in.
+     min-width: 0 on both, or the strip's full width (overflow: clip still counts it) widens the stage. */
+  .lab-x { display: grid; justify-items: center; gap: 16px; width: 100%; min-width: 0; }
+  .rb-vp { width: min(100%, 420px); min-width: 0; overflow: clip; touch-action: pan-y; cursor: grab; user-select: none; -webkit-user-select: none; }
+  .rb-vp:active { cursor: grabbing; }
+  :global(html:not(.js)) .rb-vp { overflow-x: auto; }
+  .rb-strip { display: flex; gap: 8px; width: max-content; margin: 0; padding: 0; list-style: none; }
+  li {
+    display: grid; place-items: center; width: 88px; height: 88px;
+    background: var(--mat); border: 1px solid var(--line-soft); border-radius: var(--radius);
+  }
+  li span {
+    display: grid; place-items: center; width: 40px; height: 40px; border: 1px solid var(--line); border-radius: 50%;
+    font: 400 19px/1 var(--display); color: var(--text);
+  }
+  .rb-ctl { display: flex; gap: 8px; }
+  button {
+    display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    border: 1px solid var(--line); border-radius: var(--radius); background: var(--mat); color: var(--text); cursor: pointer;
+    transition: transform 150ms cubic-bezier(.2, 0, 0, 1), border-color 150ms cubic-bezier(.2, 0, 0, 1);
+  }
+  button:hover { border-color: var(--muted); }
+  button:active { transform: scale(.96); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  svg { fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+</style>
+
+<script>
+  // Inside its ends the strip follows the pointer one to one. Past an end it moves at 0.35 of the pointer,
+  // less the further it goes (never more than 120px), and springs back on release.
+  const reduce = matchMedia('(prefers-reduced-motion: reduce)')
+  document.querySelectorAll<HTMLElement>('[data-lab="rubber-band"]').forEach(root => {
+    const vp = root.querySelector<HTMLElement>('.rb-vp')!
+    const strip = root.querySelector<HTMLElement>('.rb-strip')!
+    let x = 0, t = 0
+    let drag: { x0: number; sx: number; dx: number } | null = null
+    const lo = () => Math.min(0, vp.clientWidth - strip.scrollWidth)
+    const clamp = (v: number) => Math.max(lo(), Math.min(0, v))
+    const band = (o: number) => Math.sign(o) * 120 * (1 - 1 / ((Math.abs(o) * 0.35) / 120 + 1))
+    const resist = (v: number) => (v > 0 ? band(v) : v < lo() ? lo() + band(v - lo()) : v)
+    const put = (v: number, ms = 0) => {
+      strip.style.transition = ms && !reduce.matches ? `transform ${ms}ms cubic-bezier(.2, 0, 0, 1)` : 'none'
+      strip.style.transform = `translateX(${v}px)`
+    }
+
+    vp.addEventListener('pointerdown', e => {
+      if (e.button) return
+      clearTimeout(t)
+      x = clamp(new DOMMatrix(getComputedStyle(strip).transform).m41) // catch it mid-spring
+      drag = { x0: x, sx: e.clientX, dx: 0 }
+      vp.setPointerCapture(e.pointerId)
+      put(x)
+    })
+    vp.addEventListener('pointermove', e => {
+      if (!drag) return
+      drag.dx = e.clientX - drag.sx
+      put(resist(drag.x0 + drag.dx))
+    })
+    vp.addEventListener('lostpointercapture', () => {
+      if (!drag) return
+      x = clamp(drag.x0 + drag.dx)
+      drag = null
+      put(x, 420)
+    })
+
+    // Keys and buttons move one tile; at an end they lean out by the same resisted amount and come back.
+    const nudge = (d: number) => {
+      clearTimeout(t)
+      const to = clamp(x - d * 96)
+      if (to !== x) {
+        x = to
+        return put(x, 320)
+      }
+      if (reduce.matches) return
+      put(resist(x - d * 96), 160)
+      t = window.setTimeout(() => put(x, 420), 160)
+    }
+    root.querySelectorAll<HTMLElement>('[data-d]').forEach(b => b.addEventListener('click', () => nudge(+b.dataset.d!)))
+    root.addEventListener('keydown', e => {
+      const d = e.key === 'ArrowLeft' ? -1 : e.key === 'ArrowRight' ? 1 : 0
+      if (!d) return
+      e.preventDefault()
+      nudge(d)
+    })
+  })
+</script>

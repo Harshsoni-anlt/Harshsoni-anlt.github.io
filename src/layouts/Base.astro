@@ -80,7 +80,7 @@ const [today] = sortDaily(await getCollection('daily'))
       <p class="mail"><a href={`mailto:${profile.email}`}>{profile.email}</a></p>
       <div class="close-foot">
         {today && <p class="daily"><a href="/daily/"><span class="link">Daily</span></a><time datetime={today.id}>{fmtDate(new Date(today.id))}</time></p>}
-        <p class="role"><span>{profile.role}</span><span>{profile.location}</span><a href="/now/"><span class="link">Now</span></a></p>
+        <p class="role"><span>{profile.role}</span><span>{profile.location}</span><a href="/now/"><span class="link">Now</span></a><a href="/lab/"><span class="link">Lab</span></a></p>
         <nav aria-label="Contact">
           <ul>
             <li><a href={profile.linkedin}>LinkedIn</a></li>

@@ -1,0 +1,88 @@
+---
+const line = 'Every detail, resolved in order.'
+---
+<div class="lab-x" data-lab="text-decode">
+  <p class="line"><span class="sr">{line}</span><span class="glyphs" aria-hidden="true">{line}</span></p>
+  <button type="button" class="btn">Replay</button>
+</div>
+
+<style>
+  .lab-x { display: grid; justify-items: center; gap: 20px; text-align: center; }
+  .line { margin: 0; font: 400 clamp(1.375rem, 1.1rem + 1.2vw, 1.875rem)/1.25 var(--display); color: var(--text); }
+  .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+  .glyphs :global(.w) { display: inline-block; white-space: nowrap; }
+  .glyphs :global(.c) { display: inline-block; text-align: center; }
+  .glyphs :global(.c.scr) { color: var(--muted); }
+  .btn { min-height: 44px; padding: 0 18px; font: 500 15px var(--sans); color: var(--text); background: var(--mat); border: 1px solid var(--line); border-radius: var(--radius); cursor: pointer; transition: transform 150ms cubic-bezier(.2, 0, 0, 1); }
+  .btn:active { transform: scale(.96); }
+  .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  /* With reduced motion there is nothing to replay, so the button goes. */
+  @media (prefers-reduced-motion: reduce) { .btn { display: none; } }
+</style>
+
+<script>
+  const POOL = 'abcdeghknopqrsuvxyz=+*<>/ijlft:;.,'
+  document.querySelectorAll<HTMLElement>('[data-lab="text-decode"]').forEach(root => {
+    const box = root.querySelector<HTMLElement>('.glyphs')!
+    const text = box.textContent ?? ''
+    const cells: { el: HTMLElement; ch: string; fit: string }[] = []
+    let timer = 0
+
+    // One span per letter, each word kept whole so lines wrap between words, never inside one.
+    box.textContent = ''
+    text.split(' ').forEach((word, i, all) => {
+      const w = document.createElement('span')
+      w.className = 'w'
+      for (const ch of word) {
+        const c = document.createElement('span')
+        c.className = 'c'
+        c.textContent = ch
+        w.append(c)
+        cells.push({ el: c, ch, fit: POOL })
+      }
+      box.append(w)
+      if (i < all.length - 1) box.append(' ')
+    })
+
+    const play = () => {
+      clearInterval(timer)
+      if (matchMedia('(prefers-reduced-motion: reduce)').matches) return
+      const start = performance.now()
+      const tick = () => {
+        const t = performance.now() - start
+        let busy = false
+        cells.forEach(({ el, ch, fit }, i) => {
+          const done = t > 280 + i * 32
+          busy ||= !done
+          el.textContent = done ? ch : fit[(Math.random() * fit.length) | 0]
+          el.classList.toggle('scr', !done)
+        })
+        if (!busy) clearInterval(timer)
+      }
+      tick()
+      timer = window.setInterval(tick, 45)
+    }
+
+    // Fix each slot to its real letter's width, and let it scramble only through glyphs that fit that width,
+    // so the line neither moves nor piles letters on top of each other.
+    document.fonts.ready.then(() => {
+      const size = parseFloat(getComputedStyle(box).fontSize)
+      const probe = document.createElement('span')
+      probe.className = 'c'
+      box.append(probe)
+      const widths = [...POOL].map(g => { probe.textContent = g; return probe.getBoundingClientRect().width })
+      probe.remove()
+      cells.forEach(cell => {
+        const w = cell.el.getBoundingClientRect().width
+        const near = [...POOL].map((g, i) => [g, Math.abs(widths[i] - w) / w] as const).sort((x, y) => x[1] - y[1])
+        cell.fit = near.filter(([, d]) => d < 0.3).map(([g]) => g).join('') || near[0][0]
+        cell.el.style.width = `${w / size}em`
+      })
+      root.querySelector('button')!.addEventListener('click', play)
+      const io = new IntersectionObserver(entries => {
+        if (entries.some(e => e.isIntersecting)) { io.disconnect(); play() }
+      }, { threshold: 0.6 })
+      io.observe(root)
+    })
+  })
+</script>

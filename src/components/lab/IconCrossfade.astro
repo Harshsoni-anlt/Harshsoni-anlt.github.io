@@ -1,0 +1,65 @@
+<div class="lab-x" data-lab="icon-crossfade">
+  <div class="ic-field">
+    <span class="ic-url">harshsoni-anlt.github.io</span>
+    <button type="button" aria-label="Copy address">
+      <span class="ic-icons" aria-hidden="true">
+        <svg class="ic-copy" viewBox="0 0 20 20" width="20" height="20"><rect x="7" y="7" width="9.5" height="9.5" rx="2" /><path d="M13 4.5A1.5 1.5 0 0 0 11.5 3.5h-6a2 2 0 0 0-2 2v6A1.5 1.5 0 0 0 4.5 13" /></svg>
+        <svg class="ic-check" viewBox="0 0 20 20" width="20" height="20"><path d="M4.5 10.5l3.5 3.5 7.5-8" /></svg>
+      </span>
+    </button>
+  </div>
+  <span class="vh" aria-live="polite"></span>
+</div>
+
+<style>
+  /* Classes carry a prefix: site.css styles many short global classes, and those reach in. */
+  .lab-x { display: grid; place-items: center; width: 100%; min-width: 0; }
+  .ic-field {
+    display: flex; align-items: center; gap: 8px; max-width: 100%; padding: 4px 4px 4px 16px;
+    background: var(--mat); border: 1px solid var(--line-soft); border-radius: var(--radius); box-shadow: var(--shadow);
+  }
+  .ic-url { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: 15px; color: var(--text); }
+  button {
+    flex: none; display: grid; place-items: center; width: 44px; height: 44px; padding: 0;
+    border: 0; border-radius: calc(var(--radius) - 2px); background: transparent; color: var(--muted); cursor: pointer;
+    transition: transform 150ms cubic-bezier(.2, 0, 0, 1), color 150ms cubic-bezier(.2, 0, 0, 1), background-color 150ms;
+  }
+  button:hover { color: var(--text); background: var(--surface); }
+  button:active { transform: scale(.96); }
+  button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  .ic-icons { display: grid; }
+  svg { grid-area: 1 / 1; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+  /* At rest the absent icon is scaled to nothing; the keyframes carry the blur and the fade. */
+  .ic-check { transform: scale(0); color: var(--accent); }
+  [data-state='done'] .ic-copy { transform: scale(0); }
+  [data-state='done'] .ic-check { transform: none; }
+  @media (prefers-reduced-motion: no-preference) {
+    [data-state='done'] .ic-copy, [data-state='idle'] .ic-check { animation: ic-out 200ms cubic-bezier(.2, 0, 0, 1); }
+    [data-state='done'] .ic-check, [data-state='idle'] .ic-copy { animation: ic-in 300ms cubic-bezier(.2, 0, 0, 1); }
+  }
+  @media (prefers-reduced-motion: reduce) { button { transition: none; } }
+  @keyframes ic-out {
+    from { transform: none; filter: blur(0); opacity: 1; }
+    to { transform: scale(.25); filter: blur(4px); opacity: 0; }
+  }
+  @keyframes ic-in { from { transform: scale(.25); filter: blur(4px); opacity: 0; } to { transform: none; filter: blur(0); opacity: 1; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lab="icon-crossfade"]').forEach(root => {
+    const btn = root.querySelector<HTMLButtonElement>('button')!
+    const say = root.querySelector<HTMLElement>('[aria-live]')!
+    const text = root.querySelector<HTMLElement>('.ic-url')!.textContent!
+    let t = 0
+    btn.addEventListener('click', () => {
+      navigator.clipboard?.writeText(`https://${text}/`).catch(() => {})
+      clearTimeout(t)
+      btn.dataset.state = 'done'
+      say.textContent = 'Copied'
+      t = window.setTimeout(() => {
+        btn.dataset.state = 'idle'
+        say.textContent = ''
+      }, 1600)
+    })
+  })
+</script>

@@ -1,0 +1,70 @@
+---
+const tabs = [['All', '1,284 items across every folder.'], ['Notes', '312 notes, newest first.'], ['Files', '86 files, sorted by size.'], ['Links', '41 saved links.']]
+const uid = 'tab-pill'
+---
+<div class="lab-x tp" data-lab="tab-pill">
+  <div class="tp-list" role="tablist" aria-label="Library views" style="--i: 0">
+    <span class="tp-pill" aria-hidden="true"></span>
+    {tabs.map(([t], i) => (
+      <button class="tp-tab" type="button" role="tab" id={`${uid}-t${i}`} aria-controls={`${uid}-p${i}`}
+        aria-selected={i === 0 ? 'true' : 'false'} tabindex={i === 0 ? 0 : -1}>{t}</button>
+    ))}
+  </div>
+  {tabs.map(([, body], i) => (
+    <div class="tp-panel" role="tabpanel" id={`${uid}-p${i}`} aria-labelledby={`${uid}-t${i}`} tabindex="0" hidden={i !== 0}>{body}</div>
+  ))}
+</div>
+
+<style>
+  .tp { width: 100%; max-width: 400px; margin-inline: auto; display: grid; gap: 16px; }
+  .tp-list {
+    position: relative; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); padding: 4px;
+    border: 1px solid var(--line); border-radius: calc(var(--radius) + 4px);
+  }
+  /* Both edges are placed from the active index; the edge in the direction of travel goes first. */
+  .tp-pill {
+    position: absolute; top: 4px; bottom: 4px;
+    left: calc(4px + var(--i) * (100% - 8px) / 4); right: calc(4px + (3 - var(--i)) * (100% - 8px) / 4);
+    background: var(--mat); border: 1px solid var(--line); border-radius: var(--radius); box-shadow: var(--shadow);
+    transition: left 300ms cubic-bezier(.2, 0, 0, 1), right 300ms cubic-bezier(.2, 0, 0, 1);
+  }
+  .tp-list[data-dir="r"] .tp-pill { transition-delay: 90ms, 0ms; }
+  .tp-list[data-dir="l"] .tp-pill { transition-delay: 0ms, 90ms; }
+  .tp-tab {
+    position: relative; min-height: 44px; min-width: 0; padding: 0 2px; white-space: nowrap;
+    font: 500 15px/1 var(--sans); color: var(--muted); background: transparent; border: 0; border-radius: var(--radius); cursor: pointer;
+    transition: color 200ms cubic-bezier(.2, 0, 0, 1), transform 150ms cubic-bezier(.2, 0, 0, 1);
+  }
+  .tp-tab:hover, .tp-tab[aria-selected="true"] { color: var(--text); }
+  .tp-tab:active { transform: scale(.96); }
+  .tp-tab:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: var(--radius); }
+  .tp-panel { padding: 4px 8px; font: 15px/1.5 var(--sans); color: var(--text); font-variant-numeric: tabular-nums; border-radius: var(--radius); }
+  .tp-panel[hidden] { display: none; }
+  .tp-panel:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+  @media (prefers-reduced-motion: reduce) { .tp-pill, .tp-tab { transition: none; } }
+</style>
+
+<script>
+  document.querySelectorAll<HTMLElement>('[data-lab="tab-pill"]').forEach(root => {
+    const list = root.querySelector<HTMLElement>('.tp-list')!
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('.tp-tab')]
+    const panels = [...root.querySelectorAll<HTMLElement>('.tp-panel')]
+    let at = 0
+    const pick = (i: number, focus = false) => {
+      if (i === at) return
+      list.dataset.dir = i > at ? 'r' : 'l'
+      at = i
+      list.style.setProperty('--i', String(i))
+      tabs.forEach((t, j) => { t.setAttribute('aria-selected', String(j === i)); t.tabIndex = j === i ? 0 : -1 })
+      panels.forEach((p, j) => (p.hidden = j !== i))
+      if (focus) tabs[i].focus()
+    }
+    tabs.forEach((t, i) => t.addEventListener('click', () => pick(i)))
+    list.addEventListener('keydown', e => {
+      const n = tabs.length
+      const to = ({ ArrowRight: (at + 1) % n, ArrowLeft: (at + n - 1) % n, Home: 0, End: n - 1 } as Record<string, number>)[e.key]
+      if (to === undefined) return
+      e.preventDefault(); pick(to, true)
+    })
+  })
+</script>
