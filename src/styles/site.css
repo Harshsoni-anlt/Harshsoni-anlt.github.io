@@ -668,3 +668,9 @@ html:not(.js) .tabs, html:not(.js) .bench .ctl { display: none; }
   .theme { display: none !important; }
   body { background: #fff; color: #000; }
 }
+
+/* Six nav links in 320 px (the reflow width): half the side padding on the narrowest screens. */
+@media (max-width: 359px) {
+  .nav .site-nav { margin-inline: -3px; }
+  .nav .site-nav a { padding-inline: 3px; }
+}
