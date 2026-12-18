@@ -1,0 +1,146 @@
+{
+ "date": "2026-12-18",
+ "items": [
+  {
+   "section": "github",
+   "title": "mattpocock/skills",
+   "url": "https://github.com/mattpocock/skills",
+   "source": "GitHub"
+  },
+  {
+   "section": "github",
+   "title": "Leonxlnx/cinetic",
+   "url": "https://github.com/Leonxlnx/cinetic",
+   "source": "GitHub"
+  },
+  {
+   "section": "github",
+   "title": "openai/plugins",
+   "url": "https://github.com/openai/plugins",
+   "source": "GitHub"
+  },
+  {
+   "section": "github",
+   "title": "php/php-src",
+   "url": "https://github.com/php/php-src",
+   "source": "GitHub"
+  },
+  {
+   "section": "github",
+   "title": "google-gemini/gemini-skills",
+   "url": "https://github.com/google-gemini/gemini-skills",
+   "source": "GitHub"
+  },
+  {
+   "section": "github",
+   "title": "commaai/openpilot",
+   "url": "https://github.com/commaai/openpilot",
+   "source": "GitHub"
+  },
+  {
+   "section": "new_ai",
+   "title": "Mistral 5. Nano and Flash",
+   "url": "https://mistral.ai/news/mistral-5/",
+   "source": "Mistral",
+   "event_date": "2026-12-17"
+  },
+  {
+   "section": "new_ai",
+   "title": "Thinking Machines launches its real-time AI model in limited preview",
+   "url": "https://techcrunch.com/2026/12/17/thinking-machines-launches-its-real-time-ai-model-in-limited-preview-about-seven-months-after-first-showing-it/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-18"
+  },
+  {
+   "section": "tech",
+   "title": "South Carolina County Bypasses Moratorium, Approves 3 New Data Centers",
+   "url": "https://www.404media.co/south-carolina-county-bypasses-moratorium-approves-3-new-data-centers/",
+   "source": "404 Media",
+   "event_date": "2026-12-18"
+  },
+  {
+   "section": "tech",
+   "title": "Meta loses legal challenge against Ofcom's Online Safety Act fines",
+   "url": "https://www.bbc.co.uk/news/articles/cm4gnnnyq5pzo",
+   "source": "BBC",
+   "event_date": "2026-12-18"
+  },
+  {
+   "section": "good_bad",
+   "title": "Tesla Cybercab crash in Texas comes amid robotaxi expansion",
+   "url": "https://techcrunch.com/2026/12/17/tesla-cybercab-crash-in-texas-comes-amid-robotaxi-expansion/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-18"
+  },
+  {
+   "section": "tech",
+   "title": "Delhi HC asks OGAI to produce Teen Patti technical evaluation report in sealed envelope",
+   "url": "https://www.medianama.com/2026/12/223-delhi-hc-ogai-teen-patti-evaluation-report/",
+   "source": "MediaNama",
+   "event_date": "2026-12-18"
+  },
+  {
+   "section": "new_ai",
+   "title": "Advancing frontier cyber defense with Gemini Titanium",
+   "url": "https://deepmind.google/blog/advancing-frontier-cyber-defense-with-gemini-titanium/",
+   "source": "Google DeepMind",
+   "event_date": "2026-12-16"
+  },
+  {
+   "section": "new_ai",
+   "title": "The finest Qwen4 harness adapters: a single LoRA adapter for efficient agentic coding at every reasoning level",
+   "url": "https://huggingface.co/blog/qwen4-harness-adapters",
+   "source": "Hugging Face",
+   "event_date": "2026-12-18"
+  },
+  {
+   "section": "tech",
+   "title": "llm-openai-via-codex 0.1a1",
+   "url": "https://simonwillison.net/2026/Dec/18/llm-openai-via-codex/",
+   "source": "Simon Willison",
+   "event_date": "2026-12-18"
+  },
+  {
+   "section": "tech",
+   "title": "India’s deep tech ambitions collide with its VCs’ risk appetite",
+   "url": "https://techcrunch.com/2026/12/17/indias-deep-tech-ambitions-collide-with-its-vcs-risk-appetite/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-18"
+  },
+  {
+   "section": "tech",
+   "title": "Meta’s massive AI data center is putting Congress’ new permitting law to the test",
+   "url": "https://www.theverge.com/ai-artificial-intelligence/1058774/meta-ai-data-center-baaja-permitting-law",
+   "source": "The Verge",
+   "event_date": "2026-12-18"
+  },
+  {
+   "section": "tech",
+   "title": "VW spinoff Scout Motors will build an off-road Audi for the US market",
+   "url": "https://techcrunch.com/2026/12/17/vw-spinoff-scout-motors-will-build-an-off-road-audi-for-the-us-market/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-18"
+  },
+  {
+   "section": "good_bad",
+   "title": "Meta Muse: Tech Giant Faces Govt Scrutiny Over WhatsApp AI Restrictions",
+   "url": "https://inc42.com/buzz/meta-muse-meta-faces-govt-scrutiny-over-whatsapp-ai-restrictions/",
+   "source": "Inc42",
+   "event_date": "2026-12-18"
+  },
+  {
+   "section": "tech",
+   "title": "Reliance’s AI data centre: Andhra Pradesh HC bars farmers’ eviction, declines to stay land acquisition",
+   "url": "https://www.medianama.com/2026/12/223-reliances-ai-data-centre-andhra-pradesh-high-court/",
+   "source": "MediaNama",
+   "event_date": "2026-12-18"
+  },
+  {
+   "section": "new_ai",
+   "title": "Adding segmentation and text-free pointing to vLLM for Molmo 3",
+   "url": "https://huggingface.co/blog/allenai/molmo3-vllm",
+   "source": "Hugging Face",
+   "event_date": "2026-12-18"
+  }
+ ]
+}
