@@ -6,10 +6,17 @@ import { NAV } from '../lib/site'
 
 // The look (astro.config.mjs) is imported once, above; its name is also on <html> for anything that needs to know.
 declare const __LOOK__: string
-interface Props { title: string; description: string }
-const { title, description } = Astro.props
+// image: the share card for this page (a file in public/ and its real size); og.jpg when a page has none of its own.
+// ld: structured data for search engines, one object or several (they go out as one @graph).
+interface Img { src: string; w: number; h: number; alt: string }
+interface Props { title: string; description: string; image?: Img; type?: 'website' | 'article' | 'profile'; published?: Date; noindex?: boolean; ld?: Record<string, unknown>[] }
+const OG: Img = { src: '/og.jpg', w: 1200, h: 630, alt: `${profile.name}: ${profile.statement}` }
+const { title, description, image = OG, type = 'website', published, noindex = false, ld = [] } = Astro.props
 const canonical = new URL(Astro.url.pathname, Astro.site)
 const here = Astro.url.pathname
+const img = new URL(image.src, Astro.site)
+// '<' escaped so no string in the data can close the script element.
+const json = ld.length ? JSON.stringify({ '@context': 'https://schema.org', '@graph': ld }).replace(/</g, '\\u003c') : ''
 ---
 <!doctype html>
 <html lang="en-IN" data-look={__LOOK__}>
@@ -18,7 +25,7 @@ const here = Astro.url.pathname
   <meta name="viewport" content="width=device-width, initial-scale=1" />
   <title>{title}</title>
   <meta name="description" content={description} />
-  <link rel="canonical" href={canonical} />
+  {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
   <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
   <link rel="icon" href="/favicon-32.png" sizes="32x32" type="image/png" />
   <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
@@ -27,17 +34,20 @@ const here = Astro.url.pathname
   <meta property="og:title" content={title} />
   <meta property="og:description" content={description} />
   <meta property="og:url" content={canonical} />
-  <meta property="og:type" content="website" />
+  <meta property="og:type" content={type} />
   <meta property="og:site_name" content={profile.name} />
-  <meta property="og:image" content={new URL('/og.jpg', Astro.site)} />
-  <meta property="og:image:width" content="1200" />
-  <meta property="og:image:height" content="630" />
-  <meta property="og:image:alt" content={`${profile.name}: ${profile.statement}`} />
+  <meta property="og:locale" content="en_IN" />
+  {published && <meta property="article:published_time" content={published.toISOString().slice(0, 10)} />}
+  <meta property="og:image" content={img} />
+  <meta property="og:image:width" content={String(image.w)} />
+  <meta property="og:image:height" content={String(image.h)} />
+  <meta property="og:image:alt" content={image.alt} />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content={title} />
   <meta name="twitter:description" content={description} />
-  <meta name="twitter:image" content={new URL('/og.jpg', Astro.site)} />
-  <meta name="twitter:image:alt" content={`${profile.name}: ${profile.statement}`} />
+  <meta name="twitter:image" content={img} />
+  <meta name="twitter:image:alt" content={image.alt} />
+  {json && <script type="application/ld+json" set:html={json} is:inline />}
   <!-- Inline so the browser sees the cross-document view-transition opt-in before any stylesheet loads. -->
   <style is:inline>@view-transition{navigation:auto}@media (prefers-reduced-motion:reduce){::view-transition-group(*),::view-transition-old(*),::view-transition-new(*){animation:none!important}}</style>
   <!-- Before first paint, so the demo never shows its no-JS list and then collapses. -->

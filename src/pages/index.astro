@@ -11,6 +11,7 @@ import record from '../data/hero-note.json'
 import { building } from '../data/building'
 import { homeDemos } from '../data/home-demos'
 import { profile } from '../data/profile'
+import { person, website } from '../lib/seo'
 import { STATUS_MEASURING, byDate, fmtMonth, iso, md, onHold, sortNotes, sortNow } from '../lib/site'
 
 // The trail holds the newest six systems; every one is on /work/.
@@ -32,7 +33,7 @@ const award = profile.awards.find(a => 'image' in a)
 // The newest Now entry; its brief, when it has one, takes the first line.
 const [now] = sortNow(await getCollection('now'))
 ---
-<Base title={`${profile.name}, ${profile.role}`} description={profile.description}>
+<Base title={`${profile.name}, ${profile.role}`} description={profile.description} ld={[website(Astro.site!), person(Astro.site!)]}>
   <main id="content">
     <header class="wrap intro">
       <div class="who">

@@ -339,14 +339,48 @@ const cssFiles = files.filter(f => f.endsWith('.css'))
 // Keyframes may start from invisible (that is the animation); resting styles may not.
 const resting = css => css.replace(/@keyframes[^{]+\{(?:[^{}]*\{[^}]*\})*[^}]*\}/g, '')
 for (const f of cssFiles) if (/(?<![-\w])opacity:\s*0[;}]|visibility:\s*hidden/.test(resting(read(f)))) fail(`${f.replace(DIST, '')}: hides content in CSS`)
-const js = [...home.matchAll(/<script(?![^>]*speculationrules)[^>]*>([\s\S]*?)<\/script>/g)].reduce((n, m) => n + Buffer.byteLength(m[1]), 0)
+const js = [...home.matchAll(/<script(?![^>]*(?:speculationrules|ld\+json))[^>]*>([\s\S]*?)<\/script>/g)].reduce((n, m) => n + Buffer.byteLength(m[1]), 0)
   + [...home.matchAll(/<script[^>]*src="([^"]+)"/g)].reduce((n, m) => n + statSync(join(DIST, m[1])).size, 0)
 if (js > 3072) fail(`home: ${js} bytes of JS (budget 3 KB)`)
+
+// 9. Search and sharing. Every page has one title and one description, each its own; an indexed page has a canonical
+//    link to itself, every image states its size, the share image exists at the size the page states, and structured
+//    data parses. The sitemap lists exactly the indexed pages; robots.txt points to it.
+const jpegSize = b => { for (let i = 2; i + 9 < b.length; i += 2 + b.readUInt16BE(i + 2)) { const m = b[i + 1]; if (m >= 0xc0 && m <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(m)) return [b.readUInt16BE(i + 7), b.readUInt16BE(i + 5)] } }
+const seen = { title: new Map(), description: new Map() }, indexed = []
+for (const f of pages) {
+  const h = read(f), name = f.replace(DIST, '/').replace(/index\.html$/, '')
+  if (/http-equiv="refresh"/.test(h)) continue
+  const one = (k, r) => { const all = [...h.matchAll(r)].map(m => m[1]); if (all.length !== 1 || all[0].trim().length < 10) fail(`${name}: needs exactly one ${k}`); else if (seen[k].has(all[0])) fail(`${name}: same ${k} as ${seen[k].get(all[0])}`); else seen[k].set(all[0], name) }
+  one('title', /<title>([^<]*)<\/title>/g)
+  one('description', /<meta name="description" content="([^"]*)"/g)
+  if (!/<meta name="robots" content="noindex"/.test(h)) {
+    indexed.push(name)
+    const can = h.match(/<link rel="canonical" href="([^"]+)"/)?.[1]
+    if (!can || new URL(can).pathname !== name) fail(`${name}: canonical is ${can ?? 'missing'}`)
+  }
+  for (const img of h.match(/<img[^>]*>/g) ?? []) if (!/\swidth="\d+"/.test(img) || !/\sheight="\d+"/.test(img)) fail(`${name}: img without width and height (${img.slice(0, 80)})`)
+  const meta = k => h.match(new RegExp(`<meta (?:property|name)="${k}" content="([^"]*)"`))?.[1]
+  const og = meta('og:image'), file = og && join(DIST, new URL(og).pathname)
+  if (!og || !existsSync(file)) fail(`${name}: share image missing (${og})`)
+  else if (String(jpegSize(readFileSync(file))) !== `${meta('og:image:width')},${meta('og:image:height')}`) fail(`${name}: share image is not ${meta('og:image:width')}×${meta('og:image:height')}`)
+  if (!meta('og:image:alt') || meta('twitter:card') !== 'summary_large_image' || meta('twitter:image') !== og) fail(`${name}: share card incomplete`)
+  for (const [, j] of h.matchAll(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/g)) { try { JSON.parse(j) } catch { fail(`${name}: structured data does not parse`) } }
+}
+const homeLd = home.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)?.[1]
+let graph = []
+try { graph = JSON.parse(homeLd ?? '{}')['@graph'] ?? [] } catch {} // a parse failure is already reported above
+const me = graph.find(x => x['@type'] === 'Person')
+if (!graph.some(x => x['@type'] === 'WebSite') || !me || me.name !== 'Harsh Soni' || !['https://github.com/Harshsoni-anlt', 'https://www.linkedin.com/in/harsh--soni/'].every(u => me.sameAs?.includes(u))) fail('home: structured data lacks the WebSite, or the Person with his GitHub and LinkedIn')
+const mapped = existsSync(join(DIST, 'sitemap.xml')) ? [...read(join(DIST, 'sitemap.xml')).matchAll(/<loc>([^<]+)<\/loc>/g)].map(m => new URL(m[1]).pathname) : []
+for (const p of indexed) if (!mapped.includes(p)) fail(`sitemap.xml: ${p} is missing`)
+for (const p of mapped) if (!indexed.includes(p)) fail(`sitemap.xml: ${p} is not an indexed page`)
+if (!/^Sitemap: https:\/\/\S+\/sitemap\.xml$/m.test(existsSync(join(DIST, 'robots.txt')) ? read(join(DIST, 'robots.txt')) : '')) fail('robots.txt: missing, or no Sitemap line')
 
 if (handedOn.length) console.log(`figures on hold still shown on pages built from other files (${handedOn.length}):\n  ` + handedOn.join('\n  '))
 console.log(`home: ${homeWords} words of copy in <main> (ceiling ${CEILING}; ${homeWords + chrome} with the shared header and footer), not counting ${cardWords} in the record card, a system's own output`)
 fails.forEach(m => console.log('FAIL', m))
 console.log(fails.length
   ? `html check failed (${fails.length})`
-  : `html check: ${pages.length} pages, five nav links on each, ${quests.length} systems (${shipped} shipped) on home's trail and as cards on /work/${funnel ? `, a strip of ${funnel} marks` : ''}, ${panelIds.length} demo${panelIds.length === 1 ? '' : 's'} with every step in the HTML, ${notes.length} notes each with both dates and a type, no employer and no figure on hold on home, every link resolves, nothing forbidden, home ${Buffer.byteLength(home)} B HTML, home JS ${js} B`)
+  : `html check: ${pages.length} pages, five nav links on each, ${quests.length} systems (${shipped} shipped) on home's trail and as cards on /work/${funnel ? `, a strip of ${funnel} marks` : ''}, ${panelIds.length} demo${panelIds.length === 1 ? '' : 's'} with every step in the HTML, ${notes.length} notes each with both dates and a type, no employer and no figure on hold on home, every link resolves, nothing forbidden, ${indexed.length} indexed pages each with its own title, description, canonical and share image, all in the sitemap, home ${Buffer.byteLength(home)} B HTML, home JS ${js} B`)
 process.exit(fails.length ? 1 : 0)

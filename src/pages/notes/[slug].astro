@@ -4,6 +4,7 @@ import Base from '../../layouts/Base.astro'
 import { profile } from '../../data/profile'
 import { openQuestions } from '../../data/research'
 import { NOTE_TYPE, fmtDate, iso, onHold, plain, sortNotes } from '../../lib/site'
+import { personId } from '../../lib/seo'
 
 export async function getStaticPaths() {
   const notes = sortNotes(await getCollection('notes'))
@@ -18,8 +19,13 @@ const found = d.question ? openQuestions.find(o => o.id === d.question) : undefi
 if (d.question && !found) throw new Error(`Note ${n.id}: no open question ${d.question}`)
 // A question that carries a figure on hold is not on /research/ for now, so there is nothing to link to.
 const q = found && !onHold(found.q, found.why, found.answer) ? found : undefined
+// A note about one system shares that system's screenshot.
+const m = sys?.data.media
+const share = m && { src: `/demos/${sys!.id}.jpg`, w: m.w, h: m.h, alt: m.alt }
+const url = new URL(`/notes/${n.id}/`, Astro.site).href
+const ld = [{ '@type': 'BlogPosting', headline: d.title, description: plain(d.summary), url, mainEntityOfPage: url, datePublished: iso(d.writtenDate), author: { '@type': 'Person', '@id': personId(Astro.site!), name: profile.name, url: new URL('/', Astro.site).href }, inLanguage: 'en-IN', ...(share && { image: new URL(share.src, Astro.site).href }) }]
 ---
-<Base title={`${d.title}, by ${profile.name}`} description={plain(d.summary)}>
+<Base title={`${d.title}, by ${profile.name}`} description={plain(d.summary)} type="article" published={d.writtenDate} image={share} ld={ld}>
   <main id="content" class="wrap">
     <article class="note">
       <header class="cs-head">

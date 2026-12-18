@@ -25,6 +25,7 @@ page. Every word and every number is in the HTML before any script runs; motion 
 | `/work/<slug>/` | One case study per system | `src/content/quests/*.md` |
 | `/about/` | Career, awards, certifications, education | `src/data/profile.ts`, `src/content/work/*.md` |
 | `/resume/`, `/profile.json`, `/llms.txt` | Résumé and machine-readable summaries | |
+| `/sitemap.xml`, `/robots.txt` | Every indexed page, for search engines; structured data (schema.org Person, WebSite) is in `src/lib/seo.ts` | `src/pages/sitemap.xml.ts` |
 
 ## Adding things
 
