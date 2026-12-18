@@ -638,5 +638,7 @@ html:not(.js) .tabs, html:not(.js) .bench .ctl { display: none; }
 
 @media print {
   .skip, .nav .site-nav, .close, .ctl, video { display: none !important; }
+  .plate { animation: none !important; }
+  .theme { display: none !important; }
   body { background: #fff; color: #000; }
 }
