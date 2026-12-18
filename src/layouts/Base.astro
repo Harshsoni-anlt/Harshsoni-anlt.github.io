@@ -4,6 +4,10 @@ import '../styles/site.css'
 import { getCollection } from 'astro:content'
 import { profile } from '../data/profile'
 import { NAV, fmtDate, sortDaily } from '../lib/site'
+// Home's introduction is set in look s3's heading face at 400. On a slow first load it painted in the fallback and then
+// dropped 32-41 px when the face arrived, so home preloads that one file, the same one the look's CSS names. Other pages
+// do not: there the swap moves the nav about 5 px, not worth a later first paint.
+import displayLatin from '@fontsource/stix-two-text/files/stix-two-text-latin-400-normal.woff2?url'
 
 // The look (astro.config.mjs) is imported once, above; its name is also on <html> for anything that needs to know.
 declare const __LOOK__: string
@@ -25,6 +29,7 @@ const [today] = sortDaily(await getCollection('daily'))
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
+  {__LOOK__ === 's3' && here === '/' && <link rel="preload" href={displayLatin} as="font" type="font/woff2" crossorigin />}
   <title>{title}</title>
   <meta name="description" content={description} />
   {noindex ? <meta name="robots" content="noindex" /> : <link rel="canonical" href={canonical} />}
