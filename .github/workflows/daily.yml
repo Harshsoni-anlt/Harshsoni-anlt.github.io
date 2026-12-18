@@ -1,21 +1,19 @@
 name: Daily list
 
-# Collects the public daily list, checks it, and (only when asked to publish) commits the day file and starts the
-# site's own deploy. A failed step stops before the commit, so yesterday's page stays up.
+# Collects the public daily list, checks it, and (on the timer, or by hand when asked to publish) commits the day
+# file and starts the site's own deploy. A failed step stops before the commit, so yesterday's page stays up.
 #
 # Two jobs on purpose. "collect" reads the web, calls the model, installs packages and builds the site, and holds
 # a read-only token. "publish" does none of that: it takes the exact file "collect" produced and commits it, and
 # is the only place a write token exists.
 #
-# Manual only for now. A run from the Actions tab is a dry run unless "publish" is ticked: it collects, runs every
-# check and builds the site, then keeps the day file and the built pages as an artifact to look at. The artifact
-# and this log are public, like the repository.
-# To switch the schedule on, uncomment the "schedule:" line and the morning cron line under it. Cron is in UTC and
-# GitHub often starts scheduled runs late, so nothing here depends on the hour.
+# Every morning on a timer, and by hand. A timed run publishes. A run from the Actions tab is a dry run unless
+# "publish" is ticked: it collects, runs every check and builds the site, then keeps the day file and the built
+# pages as an artifact to look at. The artifact and this log are public, like the repository.
+# Cron is in UTC and GitHub often starts scheduled runs late, so nothing here depends on the hour.
 on:
-  # schedule:
-  #   - cron: '30 1 * * *'  # 07:00 IST
-  #   - cron: '30 13 * * *' # 19:00 IST. Stays off for the first week; added after a week of clean morning runs.
+  schedule:
+    - cron: '0 1 * * *' # 06:30 IST
   workflow_dispatch:
     inputs:
       publish:
