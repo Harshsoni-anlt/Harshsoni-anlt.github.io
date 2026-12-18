@@ -124,8 +124,8 @@ details > summary { min-height: 44px; padding-block: .6rem; font-size: var(--sma
 /* The theme change spreads from the switch. Named elements are unnamed for it, so the whole page takes the wipe. */
 html.wipe * { view-transition-name: none !important; }
 html.wipe::view-transition-old(root) { animation: none; }
-html.wipe::view-transition-new(root) { animation: wipe .55s cubic-bezier(.2, 0, 0, 1); }
-@keyframes wipe { from { clip-path: circle(0 at var(--wx) var(--wy)); } to { clip-path: circle(150vmax at var(--wx) var(--wy)); } }
+html.wipe::view-transition-new(root) { animation: theme-wipe .55s cubic-bezier(.2, 0, 0, 1); }
+@keyframes theme-wipe { from { clip-path: circle(0 at var(--wx) var(--wy)); } to { clip-path: circle(150vmax at var(--wx) var(--wy)); } }
 @media (prefers-reduced-motion: reduce) { .knob { transition: none; } }
 .cs-head h1, .plain-page h1 { font: var(--w-display) var(--fs-h1)/1.06 var(--display); letter-spacing: var(--ls-h1); text-wrap: balance; }
 
@@ -626,10 +626,15 @@ html:not(.js) .tabs, html:not(.js) .bench .ctl { display: none; }
     .trail::after { animation-name: grow-y; animation-timing-function: linear; animation-fill-mode: both; animation-timeline: --trail; animation-range: entry 50% exit 50%; }
     .trail .record > div, .trail .card-foot { animation-timeline: view(); animation-range: entry 0% entry 100%; animation-delay: 0s; animation-duration: auto; }
   }
+  /* Recordings and photos below the first screen open from a mask as they scroll in (an iris, not a fade). */
+  @supports (animation-timeline: view()) {
+    .trail .plate, .prize .plate { animation-name: unmask; animation-timing-function: cubic-bezier(.2, 0, 0, 1); animation-fill-mode: both; animation-timeline: view(); animation-range: entry 0% cover 35%; }
+  }
   /* The page's one moment: the record's rows appear in order. Opacity only. */
   .record > div, .card-foot { animation: arrive .7s ease backwards; animation-delay: calc(.3s + var(--i, 5) * .3s); }
 }
 @keyframes arrive { from { opacity: 0; } }
+@keyframes unmask { from { clip-path: inset(14% 8% round 14px); } }
 
 @media print {
   .skip, .nav .site-nav, .close, .ctl, video { display: none !important; }

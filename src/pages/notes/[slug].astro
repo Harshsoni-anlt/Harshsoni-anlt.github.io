@@ -1,6 +1,7 @@
 ---
 import { getCollection, getEntry, render, type CollectionEntry } from 'astro:content'
 import Base from '../../layouts/Base.astro'
+import CopyLink from '../../components/CopyLink.astro'
 import { profile } from '../../data/profile'
 import { openQuestions } from '../../data/research'
 import { NOTE_TYPE, fmtDate, iso, onHold, plain, sortNotes } from '../../lib/site'
@@ -40,6 +41,7 @@ const ld = [{ '@type': 'BlogPosting', headline: d.title, description: plain(d.su
           {q && <div><dt>Question</dt><dd><a href={`/research/#${q.id}`}>{q.q}</a></dd></div>}
           {sys && <div><dt>System</dt><dd><a href={`/work/${sys.id}/`}>{sys.data.title}</a></dd></div>}
         </dl>
+        <CopyLink />
       </header>
       <div class="prose note-body"><Content /></div>
     </article>

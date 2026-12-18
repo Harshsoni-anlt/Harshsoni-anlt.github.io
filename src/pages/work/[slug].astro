@@ -1,6 +1,7 @@
 ---
 import { getCollection, type CollectionEntry } from 'astro:content'
 import Base from '../../layouts/Base.astro'
+import CopyLink from '../../components/CopyLink.astro'
 import Bench from '../../components/Bench.astro'
 import Evidence from '../../components/Evidence.astro'
 import Figure from '../../components/Figure.astro'
@@ -52,6 +53,7 @@ const bug = keep([`${d.bug.title} ${d.bug.story}`]).length > 0
         <p class="s-ask">{d.home.line}</p>
         <p class="pj-fact">{d.home.fact}</p>
         {d.status === 'measuring' && <p class="s-status">{STATUS_MEASURING}</p>}
+        <CopyLink />
       </div>
       {card ? <HeroCard /> : d.media && (
         <figure class="pj-shot">
