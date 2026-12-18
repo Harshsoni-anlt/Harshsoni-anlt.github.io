@@ -231,7 +231,7 @@ def candidates(now, seen):
     cands, urls = [], set(seen)
 
     def add(title, url, source, date, hint, note="", rank=9):
-        url = url.split("#")[0]
+        url = clean_url(url)
         if url in urls or not host_ok(url) or (now - date).total_seconds() > MAX_AGE_H * 3600:
             return False
         urls.add(url)
@@ -337,6 +337,15 @@ def ask_model(batch):
             return []
 
 
+def clean_url(url):
+    """The link without its fragment or campaign tags (utm_*, the BBC's at_medium and at_campaign), so a story is one
+    link, as the page's own canonical address has it. A query with no such tag is left exactly as it was."""
+    u = urllib.parse.urlsplit(url.split("#")[0])
+    pairs = urllib.parse.parse_qsl(u.query, keep_blank_values=True)
+    kept = [(k, v) for k, v in pairs if not k.lower().startswith(("utm_", "at_medium", "at_campaign"))]
+    return urllib.parse.urlunsplit(u._replace(query=urllib.parse.urlencode(kept))) if len(kept) < len(pairs) else urllib.parse.urlunsplit(u)
+
+
 def accept(cand, ans, banned):
     """The published row for a candidate and the model's answer, or (None, reason)."""
     if not isinstance(ans, dict) or ans.get("keep") is not True:
@@ -347,6 +356,11 @@ def accept(cand, ans, banned):
     if not title or re.search(r"\b(today|tonight|tomorrow|yesterday|this (week|morning|evening|month))\b", title, re.I):
         return None, "the title is empty or dated by a relative word"     # a headline is all a visitor reads
     github = cand["hint"] == "github"
+    # Three kinds the model sometimes keeps although its prompt refuses them, told by the headline alone: an advert
+    # ("Try the new ..."), a podcast episode ("Podcast: ..."), and an outlook piece asked as a question. A headline
+    # should report. "Try Hack Me raises ..." and "Podcast app ..." are news and stay.
+    if not github and re.search(r"^(?:try (?:the|our|it|out|a|an|new)\b|podcast\s*[:|])|\?[\"'\u201d\u2019]?$", title, re.I):
+        return None, "an advert, a podcast or a question"
     section = "github" if github else ans.get("section")
     if section not in PUBLIC or (section == "github" and not github):
         return None, "bad section"
@@ -459,6 +473,16 @@ def selftest():
     for fine in ("Startup ships MCP-style tools for agents", "Chip stocks rise 10% on data centre demand"):   # check-html only lists the 10%
         assert accept({**cand, "title": fine}, good, banned)[0], fine
     assert accept(cand, None, banned)[0] is None
+    for promo in ("Try the new Finance app on iOS for real-time data.", "Podcast: A plan to train AI on books",
+                  "How Will Fintechs Make Money In 2027?", "Is this the end of search?\u201d"):
+        assert accept({**cand, "title": promo}, good, banned) == (None, "an advert, a podcast or a question"), promo
+    for fine in ("Trying times for chip makers as demand slows", "A podcast app adds transcripts", "acme/try-it",
+                 "Podcast app Pocket Casts goes open source", "Try Hack Me raises $20M", "Try-on startup Doji raises $14M"):
+        assert accept({**cand, "title": fine, **({"hint": "github"} if "/" in fine else {})}, {**good, "section": "tech"}, banned)[0], fine
+    assert clean_url("https://www.bbc.co.uk/news/articles/x?at_medium=RSS&at_campaign=rss#top") == "https://www.bbc.co.uk/news/articles/x"
+    assert clean_url("https://x.org/a?id=3&utm_source=feed") == "https://x.org/a?id=3"
+    for same in ("https://x.org/a?amp", "https://x.org/a?q=a,b", "https://x.org/a?at_home=1", "https://x.org/a"):
+        assert clean_url(same) == same, same
     js_only = Retired(r"re: (?<!\bnot\s(?:\w+ly\s)?)\brefuses\b => It refuses.")   # varying-width look-behind
     assert js_only.rx is None and not js_only.search("It refuses.")
 
