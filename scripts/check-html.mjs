@@ -354,8 +354,35 @@ const cssFiles = files.filter(f => f.endsWith('.css'))
 // Keyframes may start from invisible (that is the animation); resting styles may not.
 const resting = css => css.replace(/@keyframes[^{]+\{(?:[^{}]*\{[^}]*\})*[^}]*\}/g, '')
 for (const f of cssFiles) if (/(?<![-\w])opacity:\s*0[;}]|visibility:\s*hidden/.test(resting(read(f)))) fail(`${f.replace(DIST, '')}: hides content in CSS`)
-const js = [...home.matchAll(/<script(?![^>]*(?:speculationrules|ld\+json))[^>]*>([\s\S]*?)<\/script>/g)].reduce((n, m) => n + Buffer.byteLength(m[1]), 0)
-  + [...home.matchAll(/<script[^>]*src="([^"]+)"/g)].reduce((n, m) => n + statSync(join(DIST, m[1])).size, 0)
+// 8b. The visitor counter (since 19 Dec 2026), the only thing on the site that talks to another server. With a code
+//     name set in src/lib/site.ts every page carries exactly two script elements for it, each matched character for
+//     character: GoatCounter's count.js (about 9 KB, async, so it never holds up the page) and the snippet that asks
+//     for the total (COUNTER_JS in src/lib/site.ts, under 512 B). The count line starts hidden and carries the
+//     counter's start date, which must be a real day that is not in the future. Any other <script src> that points
+//     outside the site fails, and so does anything else marked data-counter. With the placeholder there, no script,
+//     no request and no line ships.
+const { COUNTER, COUNTER_JS, counterOn } = await import('../src/lib/site.ts')
+const GC = `<script data-goatcounter="https://${COUNTER.code}.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>`
+const FILL = `<script data-counter>${COUNTER_JS}</script>`
+// A page with the counter's two exact elements taken out (only when it is on); what is left is the site's own.
+const own = h => (counterOn ? h.replace(GC, '').replace(FILL, '') : h)
+if (counterOn && Buffer.byteLength(COUNTER_JS) > 512) fail(`the counter's snippet is ${Buffer.byteLength(COUNTER_JS)} B (limit 512)`)
+if (counterOn && (!/^\d{4}-\d\d-\d\d$/.test(COUNTER.since) || Number.isNaN(Date.parse(COUNTER.since)) || COUNTER.since > new Date(Date.now() + 5.5 * 36e5).toISOString().slice(0, 10))) fail(`the counter's start date (${COUNTER.since}) is not a day, or is after today in India`)
+for (const f of pages) {
+  const h = read(f), name = f.replace(DIST, '/'), rest = own(h)
+  for (const [, src] of rest.matchAll(/<script\b[^>]*\ssrc\s*=\s*["']?\s*((?:https?:)?\/\/[^"'\s>]*)/gi)) fail(`${name}: a script from outside the site (${src})`)
+  // Looked for in tags and in script bodies only, so a headline or a note may name the service.
+  const code = (rest.match(/<script\b[\s\S]*?<\/script>|<[^>]+>/gi) ?? []).filter(t => !(counterOn && t.startsWith('<p class="visits" hidden '))).join('')
+  if (/data-counter|goatcounter|gc\.zgo\.at|data-visits|class="visits"/i.test(code)) fail(`${name}: ${counterOn ? 'more of the visitor counter than its two scripts and its one line' : 'part of the visitor counter ships although no code name is set'}`)
+  if (!counterOn || /http-equiv="refresh"/.test(h)) continue
+  if (h.split(GC).length !== 2 || h.split(FILL).length !== 2) fail(`${name}: the counter's two scripts are not each on the page exactly once, as written in src/lib/site.ts`)
+  if (!h.includes(`<p class="visits" hidden data-visits="https://${COUNTER.code}.goatcounter.com/counter/TOTAL.json?start=${COUNTER.since}"><span></span> since <time datetime="${COUNTER.since}">`)) fail(`${name}: the count line is missing, not hidden to start, or its date is not the counter's start`)
+}
+// The home page's own JS stays small. The counter's two exact scripts are left out (they are held to 8b); every
+// other script counts, inline or from a file.
+const homeOwn = own(home)
+const js = [...homeOwn.matchAll(/<script(?![^>]*(?:speculationrules|ld\+json))[^>]*>([\s\S]*?)<\/script>/g)].reduce((n, m) => n + Buffer.byteLength(m[1]), 0)
+  + [...homeOwn.matchAll(/<script[^>]*src="([^"]+)"/g)].filter(m => !/^(https?:)?\/\//.test(m[1])).reduce((n, m) => n + statSync(join(DIST, m[1])).size, 0)
 // 3.5 KB since 18 Dec 2026: the theme switch, on every page, is about 1.1 KB of it.
 if (js > 3584) fail(`home: ${js} bytes of JS (budget 3.5 KB)`)
 
@@ -398,5 +425,5 @@ console.log(`home: ${homeWords} words of copy in <main> (ceiling ${CEILING}; ${h
 fails.forEach(m => console.log('FAIL', m))
 console.log(fails.length
   ? `html check failed (${fails.length})`
-  : `html check: ${pages.length} pages, six nav links on each, ${quests.length} systems (${shipped} shipped) on home's trail and as cards on /work/${funnel ? `, a strip of ${funnel} marks` : ''}, ${panelIds.length} demo${panelIds.length === 1 ? '' : 's'} with every step in the HTML, ${notes.length} notes each with both dates and a type, ${days.length} daily page${days.length === 1 ? '' : 's'} by date, no employer and no figure on hold on home, every link resolves, nothing forbidden, ${indexed.length} indexed pages each with its own title, description, canonical and share image, all in the sitemap, home ${Buffer.byteLength(home)} B HTML, home JS ${js} B`)
+  : `html check: ${pages.length} pages, six nav links on each, ${quests.length} systems (${shipped} shipped) on home's trail and as cards on /work/${funnel ? `, a strip of ${funnel} marks` : ''}, ${panelIds.length} demo${panelIds.length === 1 ? '' : 's'} with every step in the HTML, ${notes.length} notes each with both dates and a type, ${days.length} daily page${days.length === 1 ? '' : 's'} by date, no employer and no figure on hold on home, every link resolves, nothing forbidden, ${indexed.length} indexed pages each with its own title, description, canonical and share image, all in the sitemap, home ${Buffer.byteLength(home)} B HTML, home JS ${js} B, visitor counter ${counterOn ? `on (${COUNTER.code}, since ${COUNTER.since}; its own snippet ${Buffer.byteLength(COUNTER_JS)} B plus GoatCounter's count.js)` : 'off (no code name set: no script, no request, no line)'}`)
 process.exit(fails.length ? 1 : 0)

@@ -3,7 +3,7 @@ import '@look'
 import '../styles/site.css'
 import { getCollection } from 'astro:content'
 import { profile } from '../data/profile'
-import { NAV, fmtDate, sortDaily } from '../lib/site'
+import { COUNTER, COUNTER_JS, NAV, counterOn, fmtDate, sortDaily } from '../lib/site'
 // Home's introduction is set in look s3's heading face at 400. On a slow first load it painted in the fallback and then
 // dropped 32-41 px when the face arrived, so home preloads that one file, the same one the look's CSS names. Other pages
 // do not: there the swap moves the nav about 5 px, not worth a later first paint.
@@ -92,9 +92,14 @@ const [today] = sortDaily(await getCollection('daily'))
             <li><a href={profile.github}>GitHub</a></li>
           </ul>
         </nav>
+        {/* The visitor count: hidden until the number arrives, and it stays hidden when it cannot load or is still zero. */}
+        {counterOn && <p class="visits" hidden data-visits={`https://${COUNTER.code}.goatcounter.com/counter/TOTAL.json?start=${COUNTER.since}`}><span></span> since <time datetime={COUNTER.since}>{fmtDate(new Date(COUNTER.since))}</time></p>}
       </div>
     </div>
   </footer>
+  {/* GoatCounter counts the page view (no cookies); the second script reads the site's total back into the footer. */}
+  {counterOn && <script is:inline data-goatcounter={`https://${COUNTER.code}.goatcounter.com/count`} async src="https://gc.zgo.at/count.js"></script>}
+  {counterOn && <script is:inline data-counter set:html={COUNTER_JS} />}
 </body>
 </html>
 

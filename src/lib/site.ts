@@ -93,3 +93,14 @@ export const NAV = [
   ['About', '/about/'],
   ['Résumé', '/resume/'],
 ] as const
+
+// The visitor count (GoatCounter: no cookies, nothing personal kept). `code` is the account's code name, the part
+// before .goatcounter.com; `since` is the day counting began, printed beside the number.
+// PLACEHOLDER: replace GOATCOUNTER_CODE below with the real code name. While it is the placeholder (or anything that
+// is not a valid code name) the site ships no counter at all: no script, no request, no line in the footer.
+export const COUNTER = { code: process.env.GOATCOUNTER_CODE ?? 'GOATCOUNTER_CODE', since: '2026-12-19' }
+export const counterOn = /^[a-z0-9][a-z0-9-]*$/.test(COUNTER.code)
+// The one script of the site's own that the counter adds: it asks for the total and, when a number above zero comes
+// back, writes it into the footer line and shows the line. Kept here so scripts/check-html.mjs can hold the page to
+// exactly this text.
+export const COUNTER_JS = `(function(p){p&&fetch(p.dataset.visits).then(function(r){return r.ok?r.json():0}).then(function(d){var n=d&&String(d.count);if(n&&/^\\d{1,3}([.,'\\s]?\\d{3})*$/.test(n)&&/[1-9]/.test(n)){p.firstChild.textContent=n+(n==='1'?' visit':' visits');p.hidden=false}}).catch(function(){})})(document.querySelector('[data-visits]'))`

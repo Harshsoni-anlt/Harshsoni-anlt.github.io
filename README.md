@@ -9,8 +9,9 @@ model invent instead of saying it can't tell, and can a cheap check outside the 
 Every finding carries its number, the sample it was measured on and its limit in the same row. Projects are the
 evidence; each one stands alone, and what they share is the question, not a system.
 
-Static [Astro](https://astro.build) site. No UI framework, one stylesheet, about 1 KB of JavaScript on the home
-page. Every word and every number is in the HTML before any script runs; motion only adds.
+Static [Astro](https://astro.build) site. No UI framework, one stylesheet, about 3 KB of its own JavaScript on the
+home page. Every word and every number of the content is in the HTML before any script runs; motion only adds. The
+one line a script fills in is the footer's [visitor count](#visitor-count).
 
 ## Pages
 
@@ -121,9 +122,47 @@ only. Ruled rows and a mono date gutter; no cards, no panel inside a panel.
   count on home, `/work/`, `profile.json` and `llms.txt` matches the content; a measured-only system is never
   counted as shipped and has no repo link; home has a dated "now" line; every note page shows both dates and its type and stays ≤ 500 words; `/about/` carries the career;
   `/research/` keeps its six areas; every internal link and anchor resolves; one h1 and ordered headings per page;
-  labelled navs; no `<video>` in the home HTML; home JS ≤ 3 KB; and nothing on the script's forbidden list ships.
+  labelled navs; no `<video>` in the home HTML; home JS ≤ 3.5 KB of the site's own (the visitor counter is held to its
+  own rules, below); and nothing on the script's forbidden list ships.
 
 `scripts/og.html` is the source of `public/og.jpg`; the command to re-render it is at its top.
+
+## Visitor count
+
+The footer can show a line such as "1,284 visits since 19 Dec 2026". The counting is done by
+[GoatCounter](https://www.goatcounter.com): no cookies, and nothing that identifies a visitor is kept. It is the
+only thing on the site that talks to another server. A visitor's browser loads GoatCounter's `count.js` (about 9 KB,
+async) from `gc.zgo.at`, sends one page view to the account, and asks it for the site's total. A page view carries
+the page's path and title, the referrer, the screen width, any query string and a flag for a browser that looks
+automated; like every request, it also arrives
+with the visitor's IP address and browser name; GoatCounter's documentation says it keeps those in memory for eight
+hours to tell visits apart and never writes them to disk. The site sets no
+Content-Security-Policy; if one is ever added it has to allow `https://gc.zgo.at` for scripts and
+`https://<code>.goatcounter.com` for images and connections.
+
+It is switched off until an account exists. The one place to set it is `COUNTER` in `src/lib/site.ts`:
+
+1. Create a free account at goatcounter.com and pick a code name (the part before `.goatcounter.com`).
+2. In GoatCounter, Settings → "Allow adding visitor counts on your website": turn it on. Without it the number
+   can't be read and the footer line stays hidden.
+3. In `src/lib/site.ts`, put the code name in place of the quoted `'GOATCOUNTER_CODE'` (leave
+   `process.env.GOATCOUNTER_CODE` as it is), and set `since` to the day the change goes live, so the line never
+   claims days that were not counted.
+
+While the placeholder is there, no script, no request and no line ships. Once set:
+
+- The line stays hidden until the number arrives, and stays hidden when it can't load (a blocker, GoatCounter
+  down, scripts off) or while the total is still zero.
+- GoatCounter caches the total for up to four hours, so the number runs a little behind.
+- A "visit" is GoatCounter's unit: one reader opening one page, counted once per eight hours. A reader who opens
+  six pages adds six. It is a count of pages read, not of people.
+- To leave your own visits out, open the site once with `#toggle-goatcounter` at the end of the address.
+- `GOATCOUNTER_CODE=<code> npm run build` builds with a code name without editing the file, for a local look.
+- `check-html.mjs` holds each page to the counter's two script elements exactly as written (`count.js`, and the
+  snippet that reads the total, `COUNTER_JS` in `src/lib/site.ts`). It fails on any other `<script src>` that points
+  outside the site, on a count line that does not start hidden, on a start date that is not a day or is in the
+  future, and on any of the counter's markup in a build with no code name. It reads `src` attributes; it does not
+  parse what an inline script imports.
 
 ## Run it
 
