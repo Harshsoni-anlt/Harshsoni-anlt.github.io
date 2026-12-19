@@ -1,0 +1,130 @@
+{
+ "date": "2026-12-19",
+ "items": [
+  {
+   "section": "github",
+   "title": "obra/superpowers",
+   "url": "https://github.com/obra/superpowers",
+   "source": "GitHub"
+  },
+  {
+   "section": "good_bad",
+   "title": "Staying in the loop: Measuring human oversight of agent-mediated AI research",
+   "url": "https://openai.com/index/human-oversight-of-ai-research",
+   "source": "OpenAI",
+   "event_date": "2026-12-18"
+  },
+  {
+   "section": "new_ai",
+   "title": "Google’s 2026 year in review: Research breakthroughs for the agentic era",
+   "url": "https://blog.google/innovation-and-ai/technology/ai/2026-google-year-in-review/",
+   "source": "Google",
+   "event_date": "2026-12-18"
+  },
+  {
+   "section": "tech",
+   "title": "Search open data portals and import data into Datasette (Datasette Advent Day 18)",
+   "url": "https://simonwillison.net/2026/Dec/18/search-open-data-portals/",
+   "source": "Simon Willison",
+   "event_date": "2026-12-19"
+  },
+  {
+   "section": "tech",
+   "title": "Flock To Delete Records That Show What Cops Use Flock For",
+   "url": "https://www.404media.co/flock-to-delete-records-that-show-what-cops-use-flock-for/",
+   "source": "404 Media",
+   "event_date": "2026-12-19"
+  },
+  {
+   "section": "good_bad",
+   "title": "Cybersecurity leaders are not alright",
+   "url": "https://techcrunch.com/2026/12/18/cybersecurity-leaders-are-not-alright/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-19"
+  },
+  {
+   "section": "tech",
+   "title": "Tiger Global-Backed Battery Smart Files DRHP For ₹1,650 Cr IPO",
+   "url": "https://inc42.com/buzz/tiger-global-backed-battery-smart-files-drhp-for-%e2%82%b91650-cr-ipo/",
+   "source": "Inc42",
+   "event_date": "2026-12-19"
+  },
+  {
+   "section": "new_ai",
+   "title": "Introducing EmbeddingGemma for Biomedicine",
+   "url": "https://blog.google/innovation-and-ai/technology/health/embeddinggemma-biomed/",
+   "source": "Google",
+   "event_date": "2026-12-17"
+  },
+  {
+   "section": "new_ai",
+   "title": "Granite Switch 4.1.2: Augmenting Frontier Models with Granite Switch",
+   "url": "https://huggingface.co/blog/ibm-granite/granite-switch-4-1-2",
+   "source": "Hugging Face",
+   "event_date": "2026-12-17"
+  },
+  {
+   "section": "tech",
+   "title": "datasette-import-from-url 0.1a1",
+   "url": "https://simonwillison.net/2026/Dec/18/datasette-import-from-url/",
+   "source": "Simon Willison",
+   "event_date": "2026-12-19"
+  },
+  {
+   "section": "good_bad",
+   "title": "EFF calls on Google to let everyone turn off AI in Search, launches an AI-removing extension",
+   "url": "https://techcrunch.com/2026/12/18/eff-calls-on-google-to-let-everyone-turn-off-ai-in-search-launches-an-ai-removing-extension/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-19"
+  },
+  {
+   "section": "tech",
+   "title": "FTC and DOJ say that reverse acquihires need to go through antitrust review",
+   "url": "https://www.theverge.com/policy/1059671/ftc-doj-reverse-acquihires-antitrust",
+   "source": "The Verge",
+   "event_date": "2026-12-19"
+  },
+  {
+   "section": "tech",
+   "title": "A new era of meaner, stealthier payment card skimming attacks is dawning",
+   "url": "https://arstechnica.com/security/2026/12/credit-card-skimmer-attacks-on-e-commerce-sites-are-back-in-a-big-way/",
+   "source": "Ars Technica",
+   "event_date": "2026-12-18"
+  },
+  {
+   "section": "tech",
+   "title": "What Colossal didn’t say about its dire wolves",
+   "url": "https://techcrunch.com/2026/12/18/what-colossal-didnt-say-about-its-dire-wolves/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-19"
+  },
+  {
+   "section": "tech",
+   "title": "WhatsApp starts rolling out SIM binding in India",
+   "url": "https://www.medianama.com/2026/12/223-whatsapp-rolling-out-sim-binding-india/",
+   "source": "MediaNama",
+   "event_date": "2026-12-18"
+  },
+  {
+   "section": "new_ai",
+   "title": "Introducing GPT-Live-1.2 with full-duplex video",
+   "url": "https://openai.com/index/introducing-gpt-live-1-2",
+   "source": "OpenAI",
+   "event_date": "2026-12-18"
+  },
+  {
+   "section": "good_bad",
+   "title": "We have never seen this many cyber-attacks. This is why they're happening",
+   "url": "https://www.bbc.co.uk/news/articles/cm879zv1v791o",
+   "source": "BBC",
+   "event_date": "2026-12-18"
+  },
+  {
+   "section": "new_ai",
+   "title": "One year after India’s real-money gaming ban, Dream11 pivots to AI sports platform",
+   "url": "https://www.medianama.com/2026/12/223-india-rmg-ban-dream11-ai-sports-platform/",
+   "source": "MediaNama",
+   "event_date": "2026-12-18"
+  }
+ ]
+}
