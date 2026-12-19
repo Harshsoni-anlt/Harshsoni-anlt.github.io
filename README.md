@@ -140,16 +140,13 @@ hours to tell visits apart and never writes them to disk. The site sets no
 Content-Security-Policy; if one is ever added it has to allow `https://gc.zgo.at` for scripts and
 `https://<code>.goatcounter.com` for images and connections.
 
-It is switched off until an account exists. The one place to set it is `COUNTER` in `src/lib/site.ts`:
+The one place to set it is `COUNTER` in `src/lib/site.ts`: the account's code name (`harshsoni`) and `since`, the
+day counting began (19 Dec 2026), so the line never claims days that were not counted. In GoatCounter, Settings →
+"Allow adding visitor counts on your website" has to be on; without it the number can't be read and the footer line
+stays hidden, though pages are still counted. With a code name that is not valid, no script, no request and no line
+ships.
 
-1. Create a free account at goatcounter.com and pick a code name (the part before `.goatcounter.com`).
-2. In GoatCounter, Settings → "Allow adding visitor counts on your website": turn it on. Without it the number
-   can't be read and the footer line stays hidden.
-3. In `src/lib/site.ts`, put the code name in place of the quoted `'GOATCOUNTER_CODE'` (leave
-   `process.env.GOATCOUNTER_CODE` as it is), and set `since` to the day the change goes live, so the line never
-   claims days that were not counted.
-
-While the placeholder is there, no script, no request and no line ships. Once set:
+How it behaves:
 
 - The line stays hidden until the number arrives, and stays hidden when it can't load (a blocker, GoatCounter
   down, scripts off) or while the total is still zero.

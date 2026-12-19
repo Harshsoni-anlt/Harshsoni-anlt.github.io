@@ -95,10 +95,10 @@ export const NAV = [
 ] as const
 
 // The visitor count (GoatCounter: no cookies, nothing personal kept). `code` is the account's code name, the part
-// before .goatcounter.com; `since` is the day counting began, printed beside the number.
-// PLACEHOLDER: replace GOATCOUNTER_CODE below with the real code name. While it is the placeholder (or anything that
-// is not a valid code name) the site ships no counter at all: no script, no request, no line in the footer.
-export const COUNTER = { code: process.env.GOATCOUNTER_CODE ?? 'GOATCOUNTER_CODE', since: '2026-12-19' }
+// before .goatcounter.com; `since` is the day counting began, printed beside the number. GOATCOUNTER_CODE in the
+// environment overrides the code for a local build. Anything that is not a valid code name ships no counter at all:
+// no script, no request, no line in the footer.
+export const COUNTER = { code: process.env.GOATCOUNTER_CODE ?? 'harshsoni', since: '2026-12-19' }
 export const counterOn = /^[a-z0-9][a-z0-9-]*$/.test(COUNTER.code)
 // The one script of the site's own that the counter adds: it asks for the total and, when a number above zero comes
 // back, writes it into the footer line and shows the line. Kept here so scripts/check-html.mjs can hold the page to
