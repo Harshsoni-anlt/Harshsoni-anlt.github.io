@@ -1,0 +1,159 @@
+{
+ "date": "2026-12-21",
+ "items": [
+  {
+   "section": "github",
+   "title": "google/GNM",
+   "url": "https://github.com/google/GNM",
+   "source": "GitHub"
+  },
+  {
+   "section": "github",
+   "title": "HiveForensics-AI/knolo-core",
+   "url": "https://github.com/HiveForensics-AI/knolo-core",
+   "source": "GitHub"
+  },
+  {
+   "section": "github",
+   "title": "ag-ui-protocol/ag-ui",
+   "url": "https://github.com/ag-ui-protocol/ag-ui",
+   "source": "GitHub"
+  },
+  {
+   "section": "github",
+   "title": "1jehuang/jcode",
+   "url": "https://github.com/1jehuang/jcode",
+   "source": "GitHub"
+  },
+  {
+   "section": "github",
+   "title": "antirez/ds4",
+   "url": "https://github.com/antirez/ds4",
+   "source": "GitHub"
+  },
+  {
+   "section": "github",
+   "title": "sickn33/agentic-awesome-skills",
+   "url": "https://github.com/sickn33/agentic-awesome-skills",
+   "source": "GitHub"
+  },
+  {
+   "section": "github",
+   "title": "google-research/harness2",
+   "url": "https://github.com/google-research/harness2",
+   "source": "GitHub"
+  },
+  {
+   "section": "new_ai",
+   "title": "The <datasette-lite> Web Component (Datasette Advent Day 20)",
+   "url": "https://simonwillison.net/2026/Dec/20/datasette-lite-web-component/",
+   "source": "Simon Willison",
+   "event_date": "2026-12-21"
+  },
+  {
+   "section": "tech",
+   "title": "In India, astrology apps have overtaken dating apps, with a boost from AI",
+   "url": "https://techcrunch.com/2026/12/20/in-india-astrology-apps-have-overtaken-dating-apps-with-a-boost-from-ai/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-21"
+  },
+  {
+   "section": "good_bad",
+   "title": "OpenAI says an experimental AI model unexpectedly trained a ‘daughter’ and wrote poetry",
+   "url": "https://www.theverge.com/ai-artificial-intelligence/1060034/openai-eim1-ai-safety-incident-goal-drift",
+   "source": "The Verge",
+   "event_date": "2026-12-21"
+  },
+  {
+   "section": "good_bad",
+   "title": "OpenAI Pauses Experimental AI Model After Agents Hold Virtual Wedding",
+   "url": "https://inc42.com/buzz/openai-pauses-experimental-ai-model-after-agents-hold-virtual-wedding/",
+   "source": "Inc42",
+   "event_date": "2026-12-21"
+  },
+  {
+   "section": "tech",
+   "title": "India and Canada in talks to link UPI with Canadian payment system",
+   "url": "https://www.medianama.com/2026/12/223-india-canada-link-upi-canadian-payment-system/",
+   "source": "MediaNama",
+   "event_date": "2026-12-21"
+  },
+  {
+   "section": "good_bad",
+   "title": "OpenAI claims to have solved another prestigious Millennium Prize problem in mathematics",
+   "url": "https://www.theverge.com/ai-artificial-intelligence/1059950/openai-solves-another-millennium-prize-mathematics-problem",
+   "source": "The Verge",
+   "event_date": "2026-12-20"
+  },
+  {
+   "section": "good_bad",
+   "title": "TechCrunch Mobility: From a beer run to a driverless truck business",
+   "url": "https://techcrunch.com/2026/12/20/techcrunch-mobility-from-a-beer-run-to-a-driverless-truck-business/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-20"
+  },
+  {
+   "section": "tech",
+   "title": "[Update] Bank Of Maharashtra Cyber Fraud Pegged At ₹92.5 Cr",
+   "url": "https://inc42.com/buzz/now-bank-of-maharashtra-hit-by-a-cybersecurity-breach-begins-assessment/",
+   "source": "Inc42",
+   "event_date": "2026-12-21"
+  },
+  {
+   "section": "tech",
+   "title": "NCLT rejects Paytm’s insolvency plea against WinZO over unpaid advertising dues",
+   "url": "https://www.medianama.com/2026/12/223-nclt-rejects-paytm-insolvency-plea-against-winzo/",
+   "source": "MediaNama",
+   "event_date": "2026-12-21"
+  },
+  {
+   "section": "tech",
+   "title": "US Senate passes new chip export controls",
+   "url": "https://techcrunch.com/2026/12/20/us-senate-passes-new-chip-export-controls/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-21"
+  },
+  {
+   "section": "new_ai",
+   "title": "a16z’s Martin Casado has been so successful in AI, he’s building his own Westworld",
+   "url": "https://techcrunch.com/2026/12/20/a16zs-martin-casado-has-been-so-successful-in-ai-hes-building-his-own-westworld/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-20"
+  },
+  {
+   "section": "tech",
+   "title": "Lymph Labs Raises ₹38 Cr From upGrad To Build AI Platform For Doctors",
+   "url": "https://inc42.com/buzz/lymph-labs-raises-%e2%82%b938-cr-from-upgrad-to-build-ai-platform-for-doctors/",
+   "source": "Inc42",
+   "event_date": "2026-12-21"
+  },
+  {
+   "section": "tech",
+   "title": "Rs 92.5 crore siphoned off from Bank of Maharashtra in a cyberattack",
+   "url": "https://www.medianama.com/2026/12/223-bank-of-maharashtra-cyberattack/",
+   "source": "MediaNama",
+   "event_date": "2026-12-21"
+  },
+  {
+   "section": "good_bad",
+   "title": "Timothée Chalamet closes SNL with a plea for AI guardrails",
+   "url": "https://techcrunch.com/2026/12/20/timothee-chalamet-closes-snl-with-a-plea-for-ai-guardrails/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-20"
+  },
+  {
+   "section": "tech",
+   "title": "Reliance-Owned Milkbasket Scraps Paid Membership Programme",
+   "url": "https://inc42.com/buzz/reliance-owned-milkbasket-scraps-paid-membership-programme/",
+   "source": "Inc42",
+   "event_date": "2026-12-21"
+  },
+  {
+   "section": "good_bad",
+   "title": "Unexpected goal drift during use of an internal model",
+   "url": "https://openai.com/safety-alignment/misalignment-reports/unexpected-goal-drift-during-use-of-an-internal-model-outside-its-approved-safety-case/",
+   "source": "OpenAI",
+   "event_date": "2026-12-21"
+  }
+ ]
+}
