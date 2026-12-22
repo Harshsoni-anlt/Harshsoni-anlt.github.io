@@ -1,0 +1,162 @@
+{
+ "date": "2026-12-22",
+ "items": [
+  {
+   "section": "github",
+   "title": "openhackai/OpenHack",
+   "url": "https://github.com/openhackai/OpenHack",
+   "source": "GitHub"
+  },
+  {
+   "section": "github",
+   "title": "debpalash/VoiceStudio",
+   "url": "https://github.com/debpalash/VoiceStudio",
+   "source": "GitHub"
+  },
+  {
+   "section": "github",
+   "title": "fastrepl/anarlog",
+   "url": "https://github.com/fastrepl/anarlog",
+   "source": "GitHub"
+  },
+  {
+   "section": "github",
+   "title": "HKUDS/Vibe-Trading",
+   "url": "https://github.com/HKUDS/Vibe-Trading",
+   "source": "GitHub"
+  },
+  {
+   "section": "new_ai",
+   "title": "Introducing OpenAI Voyager",
+   "url": "https://openai.com/index/voyager",
+   "source": "OpenAI",
+   "event_date": "2026-12-21"
+  },
+  {
+   "section": "new_ai",
+   "title": "Up to 4.5x faster LFM3 on laptops and phones with DFlash2 drafters",
+   "url": "https://huggingface.co/blog/LiquidAI/lfm3-dflash2",
+   "source": "Hugging Face",
+   "event_date": "2026-12-21"
+  },
+  {
+   "section": "good_bad",
+   "title": "Microsoft CEO blasts AI labs for creating a cybersecurity crisis —then cashing in on it",
+   "url": "https://techcrunch.com/2026/12/21/microsoft-ceo-blasts-ai-labs-for-creating-a-cybersecurity-crises-then-cashing-in-on-it/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-22"
+  },
+  {
+   "section": "tech",
+   "title": "Years of Flock data is slated for deletion",
+   "url": "https://www.404media.co/years-of-flock-data-is-slated-for-deletion/",
+   "source": "404 Media",
+   "event_date": "2026-12-21"
+  },
+  {
+   "section": "new_ai",
+   "title": "Why biologists sense an AI reckoning ahead",
+   "url": "https://www.technologyreview.com/2026/12/21/1154381/why-biologists-sense-an-ai-reckoning-ahead/",
+   "source": "MIT Technology Review",
+   "event_date": "2026-12-22"
+  },
+  {
+   "section": "tech",
+   "title": "US passes bill to ban prediction market bets on death and war",
+   "url": "https://www.bbc.co.uk/news/articles/c6y88941pj2vo",
+   "source": "BBC",
+   "event_date": "2026-12-22"
+  },
+  {
+   "section": "tech",
+   "title": "[Update] Exclusive: Traya Raises ₹500 Cr From Verlinvest",
+   "url": "https://inc42.com/buzz/update-exclusive-traya-raises-%e2%82%b9500-cr-from-verlinvest/",
+   "source": "Inc42",
+   "event_date": "2026-12-22"
+  },
+  {
+   "section": "tech",
+   "title": "BharatPe secures RBI’s final nod for offline, online payment aggregation",
+   "url": "https://www.medianama.com/2026/12/223-bharatpe-rbis-offline-online-payment-aggregation/",
+   "source": "MediaNama",
+   "event_date": "2026-12-22"
+  },
+  {
+   "section": "good_bad",
+   "title": "GPT-Ada helps physicists make progress on decades-old problems",
+   "url": "https://openai.com/index/gpt-ada-physics",
+   "source": "OpenAI",
+   "event_date": "2026-12-21"
+  },
+  {
+   "section": "new_ai",
+   "title": "OpenAI is loosening restrictions on its models for cybersecurity pros",
+   "url": "https://techcrunch.com/2026/12/21/openai-is-loosening-restrictions-on-its-models-for-cybersecurity-pros/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-22"
+  },
+  {
+   "section": "tech",
+   "title": "The Download: AI’s hidden methane problem and our hunt for young innovators",
+   "url": "https://www.technologyreview.com/2026/12/21/1154297/the-download-ai-methane-problem-innovators-under-35/",
+   "source": "MIT Technology Review",
+   "event_date": "2026-12-21"
+  },
+  {
+   "section": "good_bad",
+   "title": "OpenAI shuts down AI model after it created virtual world for 'wedding'",
+   "url": "https://www.bbc.co.uk/news/articles/ckqxxjdl92l7o",
+   "source": "BBC",
+   "event_date": "2026-12-22"
+  },
+  {
+   "section": "tech",
+   "title": "Razorpay’s Pre-IPO Year: When AI Became The Other Side Of The Payments Giant",
+   "url": "https://inc42.com/features/razorpays-pre-ipo-year-when-ai-became-the-other-side-of-the-payments-giant/",
+   "source": "Inc42",
+   "event_date": "2026-12-22"
+  },
+  {
+   "section": "tech",
+   "title": "Asked about AI and student privacy, Govt cites plagiarism checks and rules not yet in force",
+   "url": "https://www.medianama.com/2026/12/223-ai-student-data-privacy-india-schools/",
+   "source": "MediaNama",
+   "event_date": "2026-12-22"
+  },
+  {
+   "section": "new_ai",
+   "title": "The next generation of game development",
+   "url": "https://openai.com/index/next-generation-game-development",
+   "source": "OpenAI",
+   "event_date": "2026-12-21"
+  },
+  {
+   "section": "good_bad",
+   "title": "Google blames ‘editorial lapse’ for deleted blog post on AI search and traffic declines",
+   "url": "https://techcrunch.com/2026/12/21/google-blames-editorial-lapse-for-deleted-blog-post-on-ai-search-and-traffic-declines/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-22"
+  },
+  {
+   "section": "tech",
+   "title": "Slate Auto starts production of its low-cost analog EV pickup truck",
+   "url": "https://techcrunch.com/2026/12/21/slate-auto-starts-production-of-its-low-cost-analog-ev-pickup-truck/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-22"
+  },
+  {
+   "section": "new_ai",
+   "title": "Hebbia gets the right answer in 40% fewer steps with GPT-6.3",
+   "url": "https://openai.com/business/customer-stories/hebbia-gpt-6-3-astra",
+   "source": "OpenAI",
+   "event_date": "2026-12-21"
+  },
+  {
+   "section": "new_ai",
+   "title": "Instinct is the first AI agent given access to Amazon listings",
+   "url": "https://www.theverge.com/tech/1060096/amazon-shopping-instinct-ai-agent-integration",
+   "source": "The Verge",
+   "event_date": "2026-12-21"
+  }
+ ]
+}
