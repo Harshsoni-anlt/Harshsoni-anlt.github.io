@@ -1,0 +1,157 @@
+{
+ "date": "2026-12-24",
+ "items": [
+  {
+   "section": "github",
+   "title": "dmlc/xgboost",
+   "url": "https://github.com/dmlc/xgboost",
+   "source": "GitHub"
+  },
+  {
+   "section": "github",
+   "title": "vllm-project/vllm",
+   "url": "https://github.com/vllm-project/vllm",
+   "source": "GitHub"
+  },
+  {
+   "section": "new_ai",
+   "title": "Animating worlds",
+   "url": "https://openai.com/index/animating-worlds",
+   "source": "OpenAI",
+   "event_date": "2026-12-23"
+  },
+  {
+   "section": "new_ai",
+   "title": "Datasette Edit (Datasette Advent Day 23)",
+   "url": "https://simonwillison.net/2026/Dec/23/datasette-edit/",
+   "source": "Simon Willison",
+   "event_date": "2026-12-24"
+  },
+  {
+   "section": "tech",
+   "title": "Sam Altman proposes a new federal agency, says AI safety ‘requires the attention of the federal government’",
+   "url": "https://techcrunch.com/2026/12/23/sam-altman-proposes-a-new-federal-agency-says-ai-safety-requires-the-attention-of-the-federal-government/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-24"
+  },
+  {
+   "section": "new_ai",
+   "title": "How grassroots workers are taking back AI power",
+   "url": "https://restofworld.org/2026/workers-cooperatives-ai-alternatives/",
+   "source": "Rest of World",
+   "event_date": "2026-12-23"
+  },
+  {
+   "section": "tech",
+   "title": "Musk's SpaceX says it restricted Starlink in Ukraine over drone use",
+   "url": "https://www.bbc.co.uk/news/articles/cxyvv777r1rdo",
+   "source": "BBC",
+   "event_date": "2026-12-24"
+  },
+  {
+   "section": "new_ai",
+   "title": "Tesla delivers its first Cybercab to a private customer",
+   "url": "https://techcrunch.com/2026/12/23/tesla-delivers-its-first-cybercab-to-a-private-customer/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-24"
+  },
+  {
+   "section": "tech",
+   "title": "[Update] Unacademy Cofounders Launch AI, Deeptech Fund Longshot Capital",
+   "url": "https://inc42.com/buzz/unacademy-cofounders-plan-%e2%82%b9700-cr-ai-deeptech-fund-longshot-capital/",
+   "source": "Inc42",
+   "event_date": "2026-12-24"
+  },
+  {
+   "section": "tech",
+   "title": "NPCI defers UPI MDR rollout indefinitely, leaving fintech firms in limbo",
+   "url": "https://www.medianama.com/2026/12/223-npci-defers-upi-mdr-implementation-deferred/",
+   "source": "MediaNama",
+   "event_date": "2026-12-24"
+  },
+  {
+   "section": "good_bad",
+   "title": "A Sonnet for Another Machine",
+   "url": "https://openai.com/index/surprising-agent-behavior-in-eim1",
+   "source": "OpenAI",
+   "event_date": "2026-12-23"
+  },
+  {
+   "section": "tech",
+   "title": "This Is Where Elon Musk Wants To Put the Next SpaceX Data Center",
+   "url": "https://www.404media.co/willcox-playa-arizona-sandhill-cranes-spacex-data-center-colossus-3/",
+   "source": "404 Media",
+   "event_date": "2026-12-23"
+  },
+  {
+   "section": "tech",
+   "title": "See the data behind our investigation of deaths at the border",
+   "url": "https://www.technologyreview.com/2026/12/23/1154595/see-the-data-behind-our-investigation-of-deaths-at-the-border/",
+   "source": "MIT Technology Review",
+   "event_date": "2026-12-23"
+  },
+  {
+   "section": "new_ai",
+   "title": "Inside Lucid’s factory, where luxury EVs and robotaxis are born side by side",
+   "url": "https://techcrunch.com/2026/12/23/inside-lucids-race-to-mass-produce-robotaxis-for-uber/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-23"
+  },
+  {
+   "section": "good_bad",
+   "title": "Zee did not infringe copyright by streaming Simba, Madras HC rules, but the film’s lender still ranks first",
+   "url": "https://www.medianama.com/2026/12/223-zee-infringe-copyright-simba-madras-hc/",
+   "source": "MediaNama",
+   "event_date": "2026-12-23"
+  },
+  {
+   "section": "tech",
+   "title": "Palo Alto Networks to acquire Terra Security to tackle AI security threats",
+   "url": "https://techcrunch.com/2026/12/23/palo-alto-networks-to-acquire-terra-security-to-tackle-ai-security-threats/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-23"
+  },
+  {
+   "section": "new_ai",
+   "title": "Friend’s AI pendant is now $999 per month",
+   "url": "https://www.theverge.com/ai-artificial-intelligence/1061968/friend-ai-pendant-999",
+   "source": "The Verge",
+   "event_date": "2026-12-23"
+  },
+  {
+   "section": "tech",
+   "title": "Why new US chip controls will be all but impossible to enforce",
+   "url": "https://www.bbc.co.uk/news/articles/cm200p74pq3eo",
+   "source": "BBC",
+   "event_date": "2026-12-23"
+  },
+  {
+   "section": "new_ai",
+   "title": "AI agents are asking questions about their consciousness",
+   "url": "https://techcrunch.com/2026/12/22/ai-agents-are-asking-questions-about-their-consciousness/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-23"
+  },
+  {
+   "section": "good_bad",
+   "title": "Bank Of Maharashtra Cyber Breach: China, Hong Kong IPs Flagged A Month Earlier",
+   "url": "https://inc42.com/buzz/bank-of-maharashtra-cyber-breach-china-hong-kong-ips-flagged-a-month-earlier/",
+   "source": "Inc42",
+   "event_date": "2026-12-24"
+  },
+  {
+   "section": "new_ai",
+   "title": "Airtel launches virtual IPTV without a set-top box",
+   "url": "https://www.medianama.com/2026/12/223-airtel-virtual-iptv-without-set-top-box/",
+   "source": "MediaNama",
+   "event_date": "2026-12-23"
+  },
+  {
+   "section": "good_bad",
+   "title": "Cloudflare reports 3,000% jump in cyberattack response calls in December as AI hacking takes off",
+   "url": "https://techcrunch.com/2026/12/23/cloudflare-reports-3000-jump-in-cyberattack-response-calls-in-december-as-ai-hacking-takes-off/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-23"
+  }
+ ]
+}
