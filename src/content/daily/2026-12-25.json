@@ -1,0 +1,146 @@
+{
+ "date": "2026-12-25",
+ "items": [
+  {
+   "section": "github",
+   "title": "nextlevelbuilder/ui-ux-pro-max-skill",
+   "url": "https://github.com/nextlevelbuilder/ui-ux-pro-max-skill",
+   "source": "GitHub"
+  },
+  {
+   "section": "github",
+   "title": "google-gemini/demolab",
+   "url": "https://github.com/google-gemini/demolab",
+   "source": "GitHub"
+  },
+  {
+   "section": "github",
+   "title": "earendil-works/pi",
+   "url": "https://github.com/earendil-works/pi",
+   "source": "GitHub"
+  },
+  {
+   "section": "github",
+   "title": "stablyai/orca",
+   "url": "https://github.com/stablyai/orca",
+   "source": "GitHub"
+  },
+  {
+   "section": "github",
+   "title": "kalil0321/reverse-api-engineer",
+   "url": "https://github.com/kalil0321/reverse-api-engineer",
+   "source": "GitHub"
+  },
+  {
+   "section": "github",
+   "title": "f/prompts.chat",
+   "url": "https://github.com/f/prompts.chat",
+   "source": "GitHub"
+  },
+  {
+   "section": "tech",
+   "title": "Sharing SQLite databases with others on dbshare.town (Datasette Advent Day 24)",
+   "url": "https://simonwillison.net/2026/Dec/24/dbshare-town/",
+   "source": "Simon Willison",
+   "event_date": "2026-12-25"
+  },
+  {
+   "section": "good_bad",
+   "title": "In defense of OpenAI’s anti-capitalist poet AI agents",
+   "url": "https://techcrunch.com/2026/12/24/in-defense-of-openais-anti-capitalist-poet-ai-agents/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-25"
+  },
+  {
+   "section": "new_ai",
+   "title": "Rabbit R1 gets a ‘rebirth’ with OS3 software overhaul",
+   "url": "https://www.theverge.com/ai-artificial-intelligence/1062692/rabbit-r1-rebirth-os3-software-update",
+   "source": "The Verge",
+   "event_date": "2026-12-24"
+  },
+  {
+   "section": "good_bad",
+   "title": "Sale of Meta smart glasses banned in Netherlands",
+   "url": "https://www.bbc.co.uk/news/articles/cqdrrd642v36o",
+   "source": "BBC",
+   "event_date": "2026-12-24"
+  },
+  {
+   "section": "new_ai",
+   "title": "Maven Pet tracks your dog’s vitals so you can chew them over with AI",
+   "url": "https://techcrunch.com/2026/12/24/maven-pet-tracks-your-dogs-vitals-so-you-can-chew-them-over-with-ai/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-24"
+  },
+  {
+   "section": "tech",
+   "title": "MeitY’s online harms paper wants platforms to settle complaints first, then states, then Centre",
+   "url": "https://www.medianama.com/2026/12/223-meity-platforms-online-harms-complaints-first/",
+   "source": "MediaNama",
+   "event_date": "2026-12-24"
+  },
+  {
+   "section": "good_bad",
+   "title": "Meta employees knew AI answers might ‘drive traffic away from publishers’",
+   "url": "https://www.theverge.com/ai-artificial-intelligence/1062683/meta-entrepreneur-lawsuit-unredacted-quotes",
+   "source": "The Verge",
+   "event_date": "2026-12-24"
+  },
+  {
+   "section": "good_bad",
+   "title": "Meta Has Created a Circular Dead Internet of AI Advertising Hell",
+   "url": "https://www.404media.co/meta-has-created-a-circular-dead-internet-of-ai-advertising-hell/",
+   "source": "404 Media",
+   "event_date": "2026-12-24"
+  },
+  {
+   "section": "good_bad",
+   "title": "Roblox to pay $75M to settle Texas child safety lawsuit",
+   "url": "https://techcrunch.com/2026/12/24/roblox-to-pay-75m-to-settle-texas-child-safety-lawsuit/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-24"
+  },
+  {
+   "section": "good_bad",
+   "title": "Off the record: How sexually explicit AI deepfakes of Indian celebrities are being sold on Telegram",
+   "url": "https://www.medianama.com/2026/12/223-sexually-explicit-ai-deepfakes-indian-celebrities-sold-telegram/",
+   "source": "MediaNama",
+   "event_date": "2026-12-24"
+  },
+  {
+   "section": "tech",
+   "title": "The night sky is not your server farm",
+   "url": "https://www.theverge.com/science/1058124/spacex-orbital-data-centers-starmind-astronomy-night-sky",
+   "source": "The Verge",
+   "event_date": "2026-12-24"
+  },
+  {
+   "section": "tech",
+   "title": "Beautiful bird photos inside",
+   "url": "https://www.404media.co/beautiful-bird-photos-inside/",
+   "source": "404 Media",
+   "event_date": "2026-12-23"
+  },
+  {
+   "section": "good_bad",
+   "title": "Dutch court bans sale of Meta ‘pervert glasses,’ citing public privacy risks",
+   "url": "https://techcrunch.com/2026/12/24/dutch-court-bans-sale-of-meta-pervert-glasses-citing-public-privacy-risks/",
+   "source": "TechCrunch",
+   "event_date": "2026-12-24"
+  },
+  {
+   "section": "good_bad",
+   "title": "OpenAI resumes testing model that wrote poetry and held a wedding",
+   "url": "https://www.theverge.com/ai-artificial-intelligence/1062640/openai-eim-1-model-testing-security-incident",
+   "source": "The Verge",
+   "event_date": "2026-12-24"
+  },
+  {
+   "section": "tech",
+   "title": "Australia’s financial regulator halts services for over 10 days amidst growing cyber attacks",
+   "url": "https://www.medianama.com/2026/12/223-australia-financial-regulator-services-days-cyber-attacks/",
+   "source": "MediaNama",
+   "event_date": "2026-12-24"
+  }
+ ]
+}
